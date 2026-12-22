@@ -2,7 +2,7 @@
  * Sobre API Content, admin page only, no library: lines added and removed (routes, parameters), the two columns of
  * the field mapping, the lists with a search box and the choice of a fallback image in the Media Library.
  */
-(function () {
+(() => {
 	'use strict';
 
 	function key() {
@@ -10,7 +10,7 @@
 	}
 
 	function copy(templateId, row, route) {
-		var html = document.getElementById(templateId).innerHTML;
+		const html = document.getElementById(templateId).innerHTML;
 
 		return html.split('__ROW__').join(row).split('__ROUTE__').join(route || row);
 	}
@@ -21,10 +21,10 @@
 			return;
 		}
 		select.dataset.sobreReady = '1';
-		var box = document.createElement('div');
-		var input = document.createElement('input');
-		var list = document.createElement('ul');
-		var active = -1;
+		const box = document.createElement('div');
+		const input = document.createElement('input');
+		const list = document.createElement('ul');
+		let active = -1;
 		box.className = 'sobre-api-combo';
 		input.type = 'text';
 		input.className = 'regular-text code';
@@ -37,7 +37,7 @@
 		list.id = select.id + '-options';
 		list.setAttribute('role', 'listbox');
 		list.hidden = true;
-		var label = document.querySelector('label[for="' + select.id + '"]');
+		const label = document.querySelector('label[for="' + select.id + '"]');
 		if (label) {
 			label.htmlFor = input.id;
 		}
@@ -57,22 +57,22 @@
 		}
 
 		function open(filter) {
-			var words = filter.toLowerCase();
+			const words = filter.toLowerCase();
 			list.innerHTML = '';
 			active = -1;
-			Array.prototype.forEach.call(select.options, function (option) {
-				var sample = option.dataset.sample || '';
+			Array.from(select.options).forEach((option) => {
+				const sample = option.dataset.sample || '';
 				if (words && (option.value + ' ' + sample).toLowerCase().indexOf(words) === -1) {
 					return;
 				}
-				var item = document.createElement('li');
+				const item = document.createElement('li');
 				item.setAttribute('role', 'option');
 				item.dataset.value = option.value;
-				var path = document.createElement(option.value ? 'code' : 'em');
+				const path = document.createElement(option.value ? 'code' : 'em');
 				path.textContent = option.text;
 				item.appendChild(path);
 				if (sample) {
-					var example = document.createElement('span');
+					const example = document.createElement('span');
 					example.textContent = sample;
 					item.appendChild(example);
 				}
@@ -98,29 +98,29 @@
 		}
 
 		function move(step) {
-			var items = list.querySelectorAll('li');
+			const items = list.querySelectorAll('li');
 			if (!items.length) {
 				return;
 			}
 			active = (active + step + items.length) % items.length;
-			items.forEach(function (item, i) {
+			items.forEach((item, i) => {
 				item.classList.toggle('is-active', i === active);
 			});
 			items[active].scrollIntoView({ block: 'nearest' });
 		}
 
 		current();
-		input.addEventListener('focus', function () {
+		input.addEventListener('focus', () => {
 			input.select();
 			open('');
 		});
-		input.addEventListener('input', function () {
+		input.addEventListener('input', () => {
 			open(input.value);
 		});
-		input.addEventListener('blur', function () {
+		input.addEventListener('blur', () => {
 			setTimeout(close, 150);
 		});
-		input.addEventListener('keydown', function (event) {
+		input.addEventListener('keydown', (event) => {
 			if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 				event.preventDefault();
 				if (list.hidden) {
@@ -129,7 +129,7 @@
 				move(event.key === 'ArrowDown' ? 1 : -1);
 			} else if (event.key === 'Enter') {
 				event.preventDefault();
-				var item = list.querySelectorAll('li')[active < 0 ? 0 : active];
+				const item = list.querySelectorAll('li')[active < 0 ? 0 : active];
 				if (!list.hidden && item) {
 					choose(item.dataset.value);
 				}
@@ -137,8 +137,8 @@
 				close();
 			}
 		});
-		list.addEventListener('mousedown', function (event) {
-			var item = event.target.closest('li');
+		list.addEventListener('mousedown', (event) => {
+			const item = event.target.closest('li');
 			if (item) {
 				event.preventDefault();
 				choose(item.dataset.value);
@@ -152,38 +152,36 @@
 
 	/* Field mapping: one panel shown at a time, its entry marked in the list. */
 	function show(id) {
-		document.querySelectorAll('.sobre-api-panel').forEach(function (panel) {
+		document.querySelectorAll('.sobre-api-panel').forEach((panel) => {
 			panel.hidden = panel.id !== id;
 		});
-		document.querySelectorAll('.sobre-api-field-item').forEach(function (item) {
+		document.querySelectorAll('.sobre-api-field-item').forEach((item) => {
 			item.setAttribute('aria-current', item.dataset.sobreShow === id ? 'true' : 'false');
 		});
-		var panels = document.getElementById('sobre-api-field-panels');
+		const panels = document.getElementById('sobre-api-field-panels');
 		if (panels) {
 			panels.classList.toggle('has-panel', !!document.getElementById(id));
 		}
 	}
 
 	function entry(panel) {
-		var button = document.querySelector('[data-sobre-show="' + panel.id + '"]');
-
-		return button;
+		return document.querySelector(`[data-sobre-show="${panel.id}"]`);
 	}
 
-	document.addEventListener('click', function (event) {
-		var target = event.target;
-		var add = target.closest('[data-sobre-add]');
+	document.addEventListener('click', (event) => {
+		const target = event.target;
+		const add = target.closest('[data-sobre-add]');
 		if (add) {
-			var container = document.getElementById(add.dataset.sobreTarget);
+			const container = document.getElementById(add.dataset.sobreTarget);
 			container.insertAdjacentHTML('beforeend', copy(add.dataset.sobreAdd, key(), add.dataset.route));
 			searches(container.lastElementChild);
-			var first = container.lastElementChild.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select');
+			const first = container.lastElementChild.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select');
 			if (first) {
 				first.focus();
 			}
 			return;
 		}
-		var remove = target.closest('[data-sobre-remove]');
+		const remove = target.closest('[data-sobre-remove]');
 		if (remove) {
 			if (!remove.dataset.confirm || window.confirm(remove.dataset.confirm)) {
 				remove.closest(remove.dataset.sobreRemove).remove();
@@ -191,49 +189,49 @@
 			return;
 		}
 		if (target.closest('[data-sobre-add-field]')) {
-			var row = key();
+			const row = key();
 			document.getElementById('sobre-api-field-list').insertAdjacentHTML('beforeend', copy('sobre-api-tpl-item', row));
-			var panels = document.getElementById('sobre-api-field-panels');
+			const panels = document.getElementById('sobre-api-field-panels');
 			// After the other panels: the fields are saved in the order of the list
 			panels.querySelector('.sobre-api-mapping-empty').insertAdjacentHTML('beforebegin', copy('sobre-api-tpl-panel', row));
-			var added = document.getElementById('sobre-field-' + row);
+			const added = document.getElementById('sobre-field-' + row);
 			searches(added);
 			show(added.id);
-			var path = added.querySelector('input, select');
+			const path = added.querySelector('input, select');
 			if (path) {
 				path.focus();
 			}
 			return;
 		}
-		var item = target.closest('[data-sobre-show]');
+		const item = target.closest('[data-sobre-show]');
 		if (item) {
 			show(item.dataset.sobreShow);
 			// Back up to the settings, which may be far above with many fields
-			var heading = document.getElementById('sobre-api-other-fields');
+			const heading = document.getElementById('sobre-api-other-fields');
 			if (heading && heading.getBoundingClientRect().top < 0) {
 				heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
 			}
 			return;
 		}
-		var drop = target.closest('[data-sobre-remove-field]');
+		const drop = target.closest('[data-sobre-remove-field]');
 		if (drop && (!drop.dataset.confirm || window.confirm(drop.dataset.confirm))) {
-			var panel = document.getElementById(drop.dataset.sobreRemoveField);
+			const panel = document.getElementById(drop.dataset.sobreRemoveField);
 			entry(panel).closest('li').remove();
 			panel.remove();
-			var next = document.querySelector('.sobre-api-field-item');
+			const next = document.querySelector('.sobre-api-field-item');
 			show(next ? next.dataset.sobreShow : '');
 			return;
 		}
-		var media = target.closest('[data-sobre-media]');
+		const media = target.closest('[data-sobre-media]');
 		if (media && window.wp && wp.media) {
-			var frame = wp.media({ title: media.dataset.title, library: { type: 'image' }, multiple: false });
-			frame.on('select', function () {
-				var image = frame.state().get('selection').first().toJSON();
+			const frame = wp.media({ title: media.dataset.title, library: { type: 'image' }, multiple: false });
+			frame.on('select', () => {
+				const image = frame.state().get('selection').first().toJSON();
 				document.getElementById(media.dataset.sobreMedia).value = image.id;
-				var preview = document.getElementById(media.dataset.preview);
-				var url = image.sizes && image.sizes.thumbnail ? image.sizes.thumbnail.url : image.url;
+				const preview = document.getElementById(media.dataset.preview);
+				const url = image.sizes && image.sizes.thumbnail ? image.sizes.thumbnail.url : image.url;
 				preview.innerHTML = '';
-				var img = document.createElement('img');
+				const img = document.createElement('img');
 				img.src = url;
 				img.alt = '';
 				img.width = 60;
@@ -242,7 +240,7 @@
 			frame.open();
 			return;
 		}
-		var clear = target.closest('[data-sobre-media-clear]');
+		const clear = target.closest('[data-sobre-media-clear]');
 		if (clear) {
 			document.getElementById(clear.dataset.sobreMediaClear).value = '';
 			document.getElementById(clear.dataset.preview).innerHTML = '';
@@ -251,8 +249,8 @@
 
 	/* A long action (import, reading the API): a spinner and a message, and no second click. */
 	function busy(element) {
-		var spinner = document.createElement('span');
-		var message = document.createElement('span');
+		const spinner = document.createElement('span');
+		const message = document.createElement('span');
 		spinner.className = 'spinner is-active sobre-api-busy';
 		message.className = 'description';
 		message.setAttribute('role', 'status');
@@ -262,8 +260,8 @@
 		element.after(spinner, message);
 	}
 
-	document.addEventListener('submit', function (event) {
-		var button = event.submitter;
+	document.addEventListener('submit', (event) => {
+		const button = event.submitter;
 		if (!button || !button.dataset.sobreBusy) {
 			return;
 		}
@@ -276,8 +274,8 @@
 		busy(button);
 	});
 
-	document.addEventListener('click', function (event) {
-		var link = event.target.closest('a[data-sobre-busy]');
+	document.addEventListener('click', (event) => {
+		const link = event.target.closest('a[data-sobre-busy]');
 		if (link && !link.getAttribute('aria-disabled')) {
 			busy(link);
 		}
@@ -286,27 +284,27 @@
 	/* What is typed shows in the summary of its route or in its entry of the list of fields. */
 	function refresh(element) {
 		if (element.matches('[data-sobre-name]')) {
-			var summary = element.closest('details').querySelector('summary strong');
+			const summary = element.closest('details').querySelector('summary strong');
 			summary.textContent = element.value || summary.dataset.empty;
 		}
-		var panel = element.closest('.sobre-api-panel');
+		const panel = element.closest('.sobre-api-panel');
 		if (!panel) {
 			return;
 		}
-		var button = entry(panel);
-		var label = panel.querySelector('[data-sobre-label-input]').value;
-		var path = panel.querySelector('[name$="[path]"]').value;
-		var type = panel.querySelector('[name$="[type]"]');
+		const button = entry(panel);
+		const label = panel.querySelector('[data-sobre-label-input]').value;
+		const path = panel.querySelector('[name$="[path]"]').value;
+		const type = panel.querySelector('[name$="[type]"]');
 		button.querySelector('[data-sobre-path]').textContent = path;
 		button.querySelector('[data-sobre-type]').textContent = type.options[type.selectedIndex].text;
-		var strong = button.querySelector('[data-sobre-label]');
+		const strong = button.querySelector('[data-sobre-label]');
 		strong.textContent = label || path || strong.dataset.empty;
 	}
 
-	document.addEventListener('input', function (event) {
+	document.addEventListener('input', (event) => {
 		refresh(event.target);
 	});
-	document.addEventListener('change', function (event) {
+	document.addEventListener('change', (event) => {
 		refresh(event.target);
 		pagination(event.target);
 	});
@@ -316,27 +314,27 @@
 		if (radio.type !== 'radio' || !/\[pagination\]\[type\]$/.test(radio.name)) {
 			return;
 		}
-		var param = radio.closest('table').querySelector('input[name$="[pagination][param]"]');
-		var usual = { page: 'page', token: 'offset' };
+		const param = radio.closest('table').querySelector('input[name$="[pagination][param]"]');
+		const usual = { page: 'page', token: 'offset' };
 		if (param && usual[radio.value] && (param.value === '' || param.value === 'page' || param.value === 'offset')) {
 			param.value = usual[radio.value];
 		}
 	}
 
-	document.addEventListener('DOMContentLoaded', function () {
+	document.addEventListener('DOMContentLoaded', () => {
 		// An import runs in the background: its state is read again until it is finished
-		var refresh = document.querySelector('[data-sobre-refresh]');
+		const refresh = document.querySelector('[data-sobre-refresh]');
 		if (refresh) {
-			setTimeout(function () {
-				var url = new URL(window.location.href);
+			setTimeout(() => {
+				const url = new URL(window.location.href);
 				url.searchParams.delete('sobre-api-message');
 				window.location.replace(url.toString());
-			}, refresh.dataset.sobreRefresh * 1000);
+			}, waiting.dataset.sobreRefresh * 1000);
 		}
 		searches(document);
-		var first = document.querySelector('.sobre-api-field-item');
+		const first = document.querySelector('.sobre-api-field-item');
 		if (document.getElementById('sobre-api-field-panels')) {
 			show(first ? first.dataset.sobreShow : '');
 		}
 	});
-}());
+})();
