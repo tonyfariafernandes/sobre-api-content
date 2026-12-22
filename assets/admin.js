@@ -308,7 +308,20 @@
 	});
 	document.addEventListener('change', function (event) {
 		refresh(event.target);
+		pagination(event.target);
 	});
+
+	// Usual name of the parameter for the chosen pagination: page for a page number, offset for a token (Airtable)
+	function pagination(radio) {
+		if (radio.type !== 'radio' || !/\[pagination\]\[type\]$/.test(radio.name)) {
+			return;
+		}
+		var param = radio.closest('table').querySelector('input[name$="[pagination][param]"]');
+		var usual = { page: 'page', token: 'offset' };
+		if (param && usual[radio.value] && (param.value === '' || param.value === 'page' || param.value === 'offset')) {
+			param.value = usual[radio.value];
+		}
+	}
 
 	document.addEventListener('DOMContentLoaded', function () {
 		// An import runs in the background: its state is read again until it is finished

@@ -52,7 +52,7 @@ final class Importer {
 					$summary['errors']++;
 					continue;
 				}
-				$items = Client::items($api_id, $api, $route, $run);
+				$items = Client::items($api_id, $api, $route, $run, $whole);
 				if (is_wp_error($items)) {
 					/* translators: 1: route name, 2: error message */
 					Log::step($run, 'error', sprintf(__('Route "%1$s": %2$s', 'sobre-api-content'), $route['name'], $items->get_error_message()));
@@ -60,6 +60,7 @@ final class Importer {
 					$summary['errors']++;
 					continue;
 				}
+				$complete = $whole && $complete;
 				$fetched += count($items);
 				/* translators: 1: route name, 2: number of items */
 				Log::step($run, 'info', sprintf(__('Route "%1$s": %2$d items received.', 'sobre-api-content'), $route['name'], count($items)));

@@ -112,8 +112,13 @@ final class Client {
 		return self::get(self::url($route, $extra), $token);
 	}
 
-	/** All the items of a route, every page included, or an error (nothing is imported from an incomplete list). */
-	public static function items(string $api_id, array $api, array $route, string $run) {
+	/**
+	 * All the items of a route, every page included, or an error (nothing is imported from an incomplete list).
+	 * A page identical to the previous one means the API ignores the parameter of the page or token: the import
+	 * stops there with a warning, and $complete is set to false so that no content is deleted.
+	 */
+	public static function items(string $api_id, array $api, array $route, string $run, ?bool &$complete = null) {
+		$complete = true;
 		$token = self::token($api_id, $api);
 		if (is_wp_error($token)) {
 			return $token;
@@ -123,6 +128,7 @@ final class Client {
 		$max = (int) ($pagination['max'] ?? 0) ?: self::MAX_PAGES;
 		$page = (int) ($pagination['start'] ?? 1);
 		$next = null;
+		$previous = '';
 		$items = [];
 		for ($count = 1; $count <= $max; $count++) {
 			$extra = [];
@@ -141,6 +147,14 @@ final class Client {
 			if (!$found) {
 				break;
 			}
+			$hash = md5((string) wp_json_encode($found));
+			if ($hash === $previous) {
+				/* translators: 1: route name, 2: number of the page, 3: number of the previous page, 4: name of the parameter */
+				Log::step($run, 'warning', sprintf(__('Route "%1$s": page %2$d is the same as page %3$d, the API ignores the parameter "%4$s". Check the parameter of the page or token (offset for Airtable). The import stops here and no content is deleted.', 'sobre-api-content'), $route['name'] ?? '', $count, $count - 1, $pagination['param'] ?? ''));
+				$complete = false;
+				break;
+			}
+			$previous = $hash;
 			$items = array_merge($items, $found);
 			if ($type === 'page') {
 				$page++;

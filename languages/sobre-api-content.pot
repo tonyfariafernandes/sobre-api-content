@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T17:23:38+00:00\n"
+"POT-Creation-Date: 2026-12-22T21:40:41+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: sobre-api-content\n"
@@ -51,7 +51,7 @@ msgstr ""
 
 #: src/Admin/Connections.php:51
 #: src/Admin/History.php:42
-#: src/Admin/Imports.php:47
+#: src/Admin/Imports.php:46
 msgid "API"
 msgstr ""
 
@@ -373,12 +373,12 @@ msgid "Manual"
 msgstr ""
 
 #: src/Admin/History.php:28
-#: src/Admin/Imports.php:86
+#: src/Admin/Imports.php:85
 msgid "Success"
 msgstr ""
 
 #: src/Admin/History.php:29
-#: src/Admin/Imports.php:86
+#: src/Admin/Imports.php:85
 msgid "With errors"
 msgstr ""
 
@@ -439,180 +439,180 @@ msgstr ""
 msgid "This import is no longer in the history."
 msgstr ""
 
-#: src/Admin/Imports.php:33
+#: src/Admin/Imports.php:32
 msgid "No API yet."
 msgstr ""
 
-#: src/Admin/Imports.php:33
+#: src/Admin/Imports.php:32
 msgid "Add one in the Connections tab."
 msgstr ""
 
-#: src/Admin/Imports.php:38
+#: src/Admin/Imports.php:37
 msgid "State of the imports"
 msgstr ""
 
-#: src/Admin/Imports.php:48
+#: src/Admin/Imports.php:47
 msgid "Last import"
 msgstr ""
 
-#: src/Admin/Imports.php:49
+#: src/Admin/Imports.php:48
 msgid "Next import"
 msgstr ""
 
-#: src/Admin/Imports.php:50
+#: src/Admin/Imports.php:49
 msgid "Imported contents"
 msgstr ""
 
-#: src/Admin/Imports.php:51
+#: src/Admin/Imports.php:50
 msgid "Actions"
 msgstr ""
 
 #. translators: %s: duration, like "2 minutes"
-#: src/Admin/Imports.php:68
+#: src/Admin/Imports.php:67
 #, php-format
 msgid "Import running for %s"
 msgstr ""
 
-#: src/Admin/Imports.php:73
+#: src/Admin/Imports.php:72
 msgid "Import about to start"
 msgstr ""
 
-#: src/Admin/Imports.php:75
+#: src/Admin/Imports.php:74
 msgid "It has not started for more than a minute: the server may block the requests of the site to itself (see Tools > Site Health), or the WordPress cron is disabled."
 msgstr ""
 
-#: src/Admin/Imports.php:78
+#: src/Admin/Imports.php:77
 msgid "Import here without waiting"
 msgstr ""
 
-#: src/Admin/Imports.php:78
+#: src/Admin/Imports.php:77
 msgid "Import running: keep this page open."
 msgstr ""
 
-#: src/Admin/Imports.php:83
+#: src/Admin/Imports.php:82
 msgid "Never"
 msgstr ""
 
-#: src/Admin/Imports.php:93
+#: src/Admin/Imports.php:92
 msgid "Manual only"
 msgstr ""
 
-#: src/Admin/Imports.php:95
+#: src/Admin/Imports.php:94
 msgid "Now (waiting for the cron)"
 msgstr ""
 
-#: src/Admin/Imports.php:105
+#: src/Admin/Imports.php:104
 msgid "Import now"
 msgstr ""
 
-#: src/Admin/Imports.php:105
+#: src/Admin/Imports.php:104
 msgid "Import running: it can take a few minutes with many contents or images. Keep this page open."
 msgstr ""
 
-#: src/Admin/Imports.php:110
+#: src/Admin/Imports.php:109
 msgid "Delete for good all the contents imported from this API, with their images?"
 msgstr ""
 
-#: src/Admin/Imports.php:110
+#: src/Admin/Imports.php:109
 msgid "Delete the imported contents"
 msgstr ""
 
-#: src/Admin/Imports.php:118
+#: src/Admin/Imports.php:117
 msgid "A manual import runs in the background: you can leave the page. Contents no longer sent by the API are deleted after a complete import; never after an error or an empty answer."
 msgstr ""
 
-#: src/Admin/Imports.php:129
+#: src/Admin/Imports.php:127
 msgid "Imports on time (server cron)"
 msgstr ""
 
-#: src/Admin/Imports.php:133
+#: src/Admin/Imports.php:131
 msgid "The WordPress cron of this site is disabled (DISABLE_WP_CRON): one of the ways below must call it, or nothing is imported automatically."
 msgstr ""
 
-#: src/Admin/Imports.php:134
+#: src/Admin/Imports.php:132
 msgid "The WordPress cron of this site runs when the site gets visits: on a site with few visits, the imports may be late. One of the ways below makes them on time; none needs a dedicated server."
 msgstr ""
 
-#: src/Admin/Imports.php:139
+#: src/Admin/Imports.php:137
 msgid "An online cron service"
 msgstr ""
 
-#: src/Admin/Imports.php:140
+#: src/Admin/Imports.php:138
 msgid "(cron-job.org or another, free): create a job that calls this address every 5 minutes."
 msgstr ""
 
-#: src/Admin/Imports.php:141
+#: src/Admin/Imports.php:139
 msgid "Address of the WordPress cron"
 msgstr ""
 
-#: src/Admin/Imports.php:144
+#: src/Admin/Imports.php:142
 msgid "A scheduled task of the host"
 msgstr ""
 
-#: src/Admin/Imports.php:145
+#: src/Admin/Imports.php:143
 msgid "(cPanel, Plesk or the panel of the host, also on shared hosting): every 5 minutes, this command."
 msgstr ""
 
-#: src/Admin/Imports.php:146
+#: src/Admin/Imports.php:144
 msgid "Command of the scheduled task"
 msgstr ""
 
-#: src/Admin/Imports.php:149
+#: src/Admin/Imports.php:147
 msgid "A line in the crontab of the server"
 msgstr ""
 
-#: src/Admin/Imports.php:150
+#: src/Admin/Imports.php:148
 msgid "(with WP-CLI, when you manage the server):"
 msgstr ""
 
-#: src/Admin/Imports.php:151
+#: src/Admin/Imports.php:149
 msgid "Line of the crontab"
 msgstr ""
 
-#: src/Admin/Imports.php:154
+#: src/Admin/Imports.php:152
 msgid "Once one of them is in place, add define( 'DISABLE_WP_CRON', true ); to wp-config.php: the visits no longer start the cron, the site is a little faster. For an import as soon as the data changes, see the secret address of each API in the Connections tab."
 msgstr ""
 
-#: src/Admin/Imports.php:162
+#: src/Admin/Imports.php:159
 msgid "The WordPress cron is disabled on this site (DISABLE_WP_CRON): the automatic imports need a server cron that calls wp-cron.php."
 msgstr ""
 
-#: src/Admin/Imports.php:169
+#: src/Admin/Imports.php:166
 msgid "An automatic import is late: the WordPress cron only runs when the site gets visits. It will run at the next visit; to be on time, call wp-cron.php from a server cron."
 msgstr ""
 
 #. translators: %d: number of contents
-#: src/Admin/Imports.php:181
+#: src/Admin/Imports.php:178
 #, php-format
 msgid "%d created"
 msgstr ""
 
 #. translators: %d: number of contents
-#: src/Admin/Imports.php:183
+#: src/Admin/Imports.php:180
 #, php-format
 msgid "%d updated"
 msgstr ""
 
 #. translators: %d: number of contents
-#: src/Admin/Imports.php:185
+#: src/Admin/Imports.php:182
 #, php-format
 msgid "%d unchanged"
 msgstr ""
 
 #. translators: %d: number of items
-#: src/Admin/Imports.php:187
+#: src/Admin/Imports.php:184
 #, php-format
 msgid "%d skipped (no title)"
 msgstr ""
 
 #. translators: %d: number of contents
-#: src/Admin/Imports.php:189
+#: src/Admin/Imports.php:186
 #, php-format
 msgid "%d deleted"
 msgstr ""
 
 #. translators: %d: number of errors
-#: src/Admin/Imports.php:191
+#: src/Admin/Imports.php:188
 #, php-format
 msgid "%d errors"
 msgstr ""
@@ -1086,6 +1086,12 @@ msgstr ""
 msgid "The answer of the API is not valid JSON."
 msgstr ""
 
+#. translators: 1: route name, 2: number of the page, 3: number of the previous page, 4: name of the parameter
+#: src/Client.php:153
+#, php-format
+msgid "Route \"%1$s\": page %2$d is the same as page %3$d, the API ignores the parameter \"%4$s\". Check the parameter of the page or token (offset for Airtable). The import stops here and no content is deleted."
+msgstr ""
+
 #: src/Cron.php:27
 #: src/Settings.php:38
 msgid "Every 20 minutes"
@@ -1148,45 +1154,45 @@ msgid "Route \"%1$s\": %2$s"
 msgstr ""
 
 #. translators: 1: route name, 2: number of items
-#: src/Importer.php:65
+#: src/Importer.php:66
 #, php-format
 msgid "Route \"%1$s\": %2$d items received."
 msgstr ""
 
-#: src/Importer.php:79
+#: src/Importer.php:80
 msgid "The API sent no item: the imported contents are kept."
 msgstr ""
 
-#: src/Importer.php:81
+#: src/Importer.php:82
 msgid "Incomplete import: no content deleted."
 msgstr ""
 
-#: src/Importer.php:100
+#: src/Importer.php:101
 msgid "no address."
 msgstr ""
 
-#: src/Importer.php:102
+#: src/Importer.php:103
 msgid "the post type does not exist."
 msgstr ""
 
-#: src/Importer.php:104
+#: src/Importer.php:105
 msgid "no field mapping (the title is needed)."
 msgstr ""
 
 #. translators: 1: route name, 2: problem
-#: src/Importer.php:108
+#: src/Importer.php:109
 #, php-format
 msgid "Route \"%1$s\" skipped: %2$s"
 msgstr ""
 
 #. translators: 1: title, 2: error message
-#: src/Importer.php:167
+#: src/Importer.php:168
 #, php-format
 msgid "\"%1$s\" not saved: %2$s"
 msgstr ""
 
 #. translators: 1: term name, 2: taxonomy name
-#: src/Importer.php:324
+#: src/Importer.php:325
 #, php-format
 msgid "The term \"%1$s\" does not exist in %2$s and is not created: tick \"Create missing terms\" on its line of the field mapping."
 msgstr ""
