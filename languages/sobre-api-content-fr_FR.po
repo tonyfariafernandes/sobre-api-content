@@ -1,0 +1,1284 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Sobre API Content 1.0.0\n"
+"Language: fr_FR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+"X-Domain: sobre-api-content\n"
+
+#. Plugin Name of the plugin
+#: sobre-api-content.php
+#: src/Admin/Page.php:27
+#: src/Admin/Page.php:100
+msgid "Sobre API Content"
+msgstr "Sobre API Content"
+
+#. Plugin URI of the plugin
+#: sobre-api-content.php
+msgid "https://github.com/tonyfariafernandes/sobre-api-content"
+msgstr "https://github.com/tonyfariafernandes/sobre-api-content"
+
+#. Description of the plugin
+#: sobre-api-content.php
+msgid "Imports the contents of REST APIs into WordPress posts, on a schedule: field mapping without code, images in the Media Library, block bindings."
+msgstr "Importe les contenus d’API REST dans des publications WordPress, selon une fréquence : correspondance des champs sans code, images dans la médiathèque, liaisons de blocs."
+
+#. Author of the plugin
+#: sobre-api-content.php
+msgid "Tony Faria-Fernandes"
+msgstr "Tony Faria-Fernandes"
+
+#. Author URI of the plugin
+#: sobre-api-content.php
+msgid "https://adoptunsite.fr/"
+msgstr "https://adoptunsite.fr/"
+
+#: src/Admin/Connections.php:45
+msgid "Connected APIs"
+msgstr "API connectées"
+
+#: src/Admin/Connections.php:47
+msgid "No API yet. Add one with its authentication, then add a route for each list of contents to import."
+msgstr "Aucune API pour l’instant. Ajoutez-en une : donnez son authentification, puis ajoutez une route pour chaque liste de contenus à importer."
+
+#: src/Admin/Connections.php:51
+#: src/Admin/History.php:42
+#: src/Admin/Imports.php:47
+msgid "API"
+msgstr "API"
+
+#: src/Admin/Connections.php:52
+#: src/Admin/Connections.php:154
+msgid "Routes"
+msgstr "Routes"
+
+#: src/Admin/Connections.php:53
+msgid "Frequency"
+msgstr "Fréquence"
+
+#: src/Admin/Connections.php:58
+msgid "(no name)"
+msgstr "(sans nom)"
+
+#: src/Admin/Connections.php:63
+msgid "mapping to do"
+msgstr "correspondance à faire"
+
+#: src/Admin/Connections.php:74
+msgid "Add an API"
+msgstr "Ajouter une API"
+
+#: src/Admin/Connections.php:83
+msgid "All APIs"
+msgstr "Toutes les API"
+
+#: src/Admin/Connections.php:84
+msgid "New API"
+msgstr "Nouvelle API"
+
+#: src/Admin/Connections.php:89
+#: src/Admin/Connections.php:212
+#: src/Admin/Connections.php:242
+#: src/Admin/Connections.php:316
+msgid "Name"
+msgstr "Nom"
+
+#: src/Admin/Connections.php:93
+#: src/Admin/Connections.php:96
+msgid "Authentication"
+msgstr "Authentification"
+
+#: src/Admin/Connections.php:99
+msgid "None (public API)"
+msgstr "Aucune (API publique)"
+
+#: src/Admin/Connections.php:100
+msgid "Token (Authorization: Bearer header)"
+msgstr "Jeton (en-tête Authorization: Bearer)"
+
+#: src/Admin/Connections.php:101
+msgid "OAuth 2, client credentials (the token is requested and renewed by the plugin)"
+msgstr "OAuth 2, identifiants client (l’extension demande et renouvelle le jeton)"
+
+#: src/Admin/Connections.php:111
+msgid "Token"
+msgstr "Jeton"
+
+#: src/Admin/Connections.php:114
+msgid "The key given by the API, not its address. Airtable: a personal access token, which starts with \"pat\"."
+msgstr "La clé donnée par l’API, pas son adresse. Airtable : un jeton d’accès personnel, qui commence par « pat »."
+
+#: src/Admin/Connections.php:118
+msgid "Client ID"
+msgstr "Identifiant client"
+
+#: src/Admin/Connections.php:122
+msgid "Client secret"
+msgstr "Secret client"
+
+#: src/Admin/Connections.php:126
+msgid "Token address"
+msgstr "Adresse du jeton"
+
+#: src/Admin/Connections.php:130
+msgid "Automatic import"
+msgstr "Import automatique"
+
+#: src/Admin/Connections.php:137
+msgid "Through the WordPress cron: it runs when the site gets visits, or from a server cron if WordPress's is disabled."
+msgstr "Par le cron de WordPress : il tourne quand le site reçoit des visites, ou par un cron du serveur si celui de WordPress est désactivé."
+
+#: src/Admin/Connections.php:141
+#: src/Admin/Connections.php:146
+msgid "Secret address"
+msgstr "Adresse secrète"
+
+#: src/Admin/Connections.php:143
+msgid "Allow an import started by a secret address"
+msgstr "Autoriser un import lancé par une adresse secrète"
+
+#: src/Admin/Connections.php:144
+msgid "Calling this address starts the import at once, in the background. For an Airtable automation (when a record is created or updated, send a request to this address) or an external cron. The automatic import at the frequency goes on."
+msgstr "Appeler cette adresse lance l’import tout de suite, en tâche de fond. Pour une automatisation Airtable (quand une fiche est créée ou modifiée, envoyer une requête à cette adresse) ou un cron externe. L’import automatique à la fréquence continue."
+
+#: src/Admin/Connections.php:147
+msgid "Keep it private: anyone with it can start an import (nothing else). If it leaked, make a new key: the old address stops working."
+msgstr "Gardez-la privée : qui la connaît peut lancer un import (rien d’autre). Si elle a fuité, créez une nouvelle clé : l’ancienne adresse cesse de fonctionner."
+
+#: src/Admin/Connections.php:148
+msgid "Make a new key? The current secret address will stop working."
+msgstr "Créer une nouvelle clé ? L’adresse secrète actuelle cessera de fonctionner."
+
+#: src/Admin/Connections.php:148
+msgid "Make a new key"
+msgstr "Créer une nouvelle clé"
+
+#: src/Admin/Connections.php:155
+msgid "A route is an address of the API that gives a list of contents, imported into one post type."
+msgstr "Une route est une adresse de l’API qui renvoie une liste de contenus, importés dans un type de publication."
+
+#: src/Admin/Connections.php:163
+msgid "Add a route"
+msgstr "Ajouter une route"
+
+#: src/Admin/Connections.php:164
+msgid "Add the API"
+msgstr "Ajouter l’API"
+
+#: src/Admin/Connections.php:164
+msgid "Save"
+msgstr "Enregistrer"
+
+#: src/Admin/Connections.php:171
+msgid "Delete this API"
+msgstr "Supprimer cette API"
+
+#: src/Admin/Connections.php:174
+msgid "The settings of the API and its routes are deleted; the contents already imported stay (delete them first from the Imports tab if needed)."
+msgstr "Les réglages de l’API et ses routes sont supprimés ; les contenus déjà importés restent (supprimez-les d’abord depuis l’onglet Imports si besoin)."
+
+#: src/Admin/Connections.php:175
+msgid "Delete this API and its routes?"
+msgstr "Supprimer cette API et ses routes ?"
+
+#: src/Admin/Connections.php:175
+msgid "Delete the API"
+msgstr "Supprimer l’API"
+
+#: src/Admin/Connections.php:183
+msgid "Saved: leave empty to keep it"
+msgstr "Enregistré : laissez vide pour le garder"
+
+#: src/Admin/Connections.php:184
+msgid "Never shown again once saved. Stored in the database of the site, like the other settings."
+msgstr "Jamais réaffiché une fois enregistré. Conservé dans la base de données du site, comme les autres réglages."
+
+#: src/Admin/Connections.php:196
+msgid "New route"
+msgstr "Nouvelle route"
+
+#. translators: %d: number of fields
+#: src/Admin/Connections.php:203
+#, php-format
+msgid "title and %d field"
+msgid_plural "title and %d fields"
+msgstr[0] "titre et %d champ"
+msgstr[1] "titre et %d champs"
+
+#: src/Admin/Connections.php:204
+msgid "field mapping to do"
+msgstr "correspondance à faire"
+
+#: src/Admin/Connections.php:213
+msgid "Job offers"
+msgstr "Offres d’emploi"
+
+#: src/Admin/Connections.php:216
+msgid "Address"
+msgstr "Adresse"
+
+#: src/Admin/Connections.php:220
+msgid "Imported into"
+msgstr "Importé dans"
+
+#: src/Admin/Connections.php:223
+msgid "Choose a post type"
+msgstr "Choisir un type de publication"
+
+#: src/Admin/Connections.php:233
+msgid "Register the post type in your theme or with a plugin before, if it does not exist yet."
+msgstr "S’il n’existe pas encore, déclarez d’abord le type de publication dans votre thème ou avec une extension."
+
+#: src/Admin/Connections.php:237
+msgid "Parameters"
+msgstr "Paramètres"
+
+#: src/Admin/Connections.php:241
+#: src/Admin/Connections.php:315
+msgid "Active"
+msgstr "Actif"
+
+#: src/Admin/Connections.php:243
+#: src/Admin/Connections.php:317
+msgid "Value"
+msgstr "Valeur"
+
+#: src/Admin/Connections.php:244
+#: src/Admin/Connections.php:318
+msgid "Description (optional)"
+msgstr "Description (facultative)"
+
+#: src/Admin/Connections.php:245
+#: src/Admin/Connections.php:319
+msgid "Remove"
+msgstr "Retirer"
+
+#: src/Admin/Connections.php:255
+msgid "Add a parameter"
+msgstr "Ajouter un paramètre"
+
+#: src/Admin/Connections.php:256
+msgid "Added to the address (?name=value). An unticked line is kept but not sent."
+msgstr "Ajoutés à l’adresse (?nom=valeur). Une ligne décochée est gardée mais pas envoyée."
+
+#: src/Admin/Connections.php:260
+#: src/Admin/Connections.php:263
+msgid "Pagination"
+msgstr "Pagination"
+
+#: src/Admin/Connections.php:266
+msgid "None: everything comes in one answer"
+msgstr "Aucune : tout arrive en une réponse"
+
+#: src/Admin/Connections.php:267
+msgid "Page number (?page=1, ?page=2…)"
+msgstr "Numéro de page (?page=1, ?page=2…)"
+
+#: src/Admin/Connections.php:268
+msgid "Token given by each answer (offset, cursor: Airtable, Stripe…)"
+msgstr "Jeton donné par chaque réponse (offset, cursor : Airtable, Stripe…)"
+
+#: src/Admin/Connections.php:278
+msgid "Parameter of the page or token"
+msgstr "Paramètre de la page ou du jeton"
+
+#: src/Admin/Connections.php:282
+msgid "First page"
+msgstr "Première page"
+
+#: src/Admin/Connections.php:284
+msgid "Some APIs start at 0, others at 1. The import stops at the first empty page."
+msgstr "Certaines API commencent à 0, d’autres à 1. L’import s’arrête à la première page vide."
+
+#: src/Admin/Connections.php:287
+msgid "Token in the answer"
+msgstr "Jeton dans la réponse"
+
+#: src/Admin/Connections.php:289
+msgid "Path of the next token in the answer: offset (Airtable), meta.next_cursor… The import stops when there is none."
+msgstr "Chemin du jeton suivant dans la réponse : offset (Airtable), meta.next_cursor… L’import s’arrête quand il n’y en a plus."
+
+#: src/Admin/Connections.php:292
+msgid "Maximum pages"
+msgstr "Pages au maximum"
+
+#. translators: %d: safety limit of pages
+#: src/Admin/Connections.php:297
+#, php-format
+msgid "0: no maximum (safety limit of %d pages)."
+msgstr "0 : pas de maximum (limite de sécurité de %d pages)."
+
+#: src/Admin/Connections.php:303
+#: src/Admin/Connections.php:304
+#: src/Admin/Mapping.php:103
+msgid "Reading the API…"
+msgstr "Lecture de l’API…"
+
+#: src/Admin/Connections.php:303
+msgid "Save and map the fields"
+msgstr "Enregistrer et faire la correspondance"
+
+#: src/Admin/Connections.php:304
+msgid "Save and test"
+msgstr "Enregistrer et tester"
+
+#: src/Admin/Connections.php:305
+msgid "Remove this route? It is deleted when you save."
+msgstr "Retirer cette route ? Elle est supprimée à l’enregistrement."
+
+#: src/Admin/Connections.php:305
+msgid "Remove the route"
+msgstr "Retirer la route"
+
+#: src/Admin/Connections.php:338
+msgid "Test failed."
+msgstr "Échec du test."
+
+#: src/Admin/Connections.php:345
+msgid "Test passed."
+msgstr "Test réussi."
+
+#. translators: 1: number of items, 2: path of the list
+#: src/Admin/Connections.php:348
+#, php-format
+msgid "%1$d items on the first page, list found at: %2$s"
+msgstr "%1$d éléments sur la première page, liste trouvée à : %2$s"
+
+#. translators: 1: number of items, 2: path of the list
+#: src/Admin/Connections.php:348
+msgid "the answer itself"
+msgstr "la réponse elle-même"
+
+#: src/Admin/Connections.php:354
+msgid "First item"
+msgstr "Premier élément"
+
+#. translators: %s: path found
+#: src/Admin/History.php:26
+#: src/Admin/Mapping.php:114
+#: src/Admin/Mapping.php:300
+msgid "Automatic"
+msgstr "Automatique"
+
+#: src/Admin/History.php:26
+msgid "Manual"
+msgstr "Manuel"
+
+#: src/Admin/History.php:28
+#: src/Admin/Imports.php:86
+msgid "Success"
+msgstr "Réussi"
+
+#: src/Admin/History.php:29
+#: src/Admin/Imports.php:86
+msgid "With errors"
+msgstr "Avec des erreurs"
+
+#: src/Admin/History.php:30
+msgid "Skipped"
+msgstr "Ignoré"
+
+#: src/Admin/History.php:31
+msgid "Interrupted"
+msgstr "Interrompu"
+
+#: src/Admin/History.php:34
+msgid "Last imports"
+msgstr "Derniers imports"
+
+#: src/Admin/History.php:36
+msgid "No import yet."
+msgstr "Aucun import pour l’instant."
+
+#: src/Admin/History.php:41
+#: src/Settings.php:68
+msgid "Date"
+msgstr "Date"
+
+#: src/Admin/History.php:43
+msgid "Trigger"
+msgstr "Déclenchement"
+
+#: src/Admin/History.php:44
+msgid "Result"
+msgstr "Résultat"
+
+#: src/Admin/History.php:45
+msgid "Log"
+msgstr "Journal"
+
+#: src/Admin/History.php:52
+msgid "(deleted API)"
+msgstr "(API supprimée)"
+
+#. translators: %d: number of steps
+#: src/Admin/History.php:71
+#, php-format
+msgid "%d step"
+msgid_plural "%d steps"
+msgstr[0] "%d étape"
+msgstr[1] "%d étapes"
+
+#: src/Admin/History.php:88
+msgid "Download (.txt)"
+msgstr "Télécharger (.txt)"
+
+#: src/Admin/History.php:95
+msgid "Clear the history"
+msgstr "Vider l’historique"
+
+#: src/Admin/History.php:107
+msgid "This import is no longer in the history."
+msgstr "Cet import n’est plus dans l’historique."
+
+#: src/Admin/Imports.php:33
+msgid "No API yet."
+msgstr "Aucune API pour l’instant."
+
+#: src/Admin/Imports.php:33
+msgid "Add one in the Connections tab."
+msgstr "Ajoutez-en une dans l’onglet Connexions."
+
+#: src/Admin/Imports.php:38
+msgid "State of the imports"
+msgstr "État des imports"
+
+#: src/Admin/Imports.php:48
+msgid "Last import"
+msgstr "Dernier import"
+
+#: src/Admin/Imports.php:49
+msgid "Next import"
+msgstr "Prochain import"
+
+#: src/Admin/Imports.php:50
+msgid "Imported contents"
+msgstr "Contenus importés"
+
+#: src/Admin/Imports.php:51
+msgid "Actions"
+msgstr "Actions"
+
+#. translators: %s: duration, like "2 minutes"
+#: src/Admin/Imports.php:68
+#, php-format
+msgid "Import running for %s"
+msgstr "Import en cours depuis %s"
+
+#: src/Admin/Imports.php:73
+msgid "Import about to start"
+msgstr "Import sur le point de démarrer"
+
+#: src/Admin/Imports.php:75
+msgid "It has not started for more than a minute: the server may block the requests of the site to itself (see Tools > Site Health), or the WordPress cron is disabled."
+msgstr "Il n’a pas démarré depuis plus d’une minute : le serveur bloque peut-être les requêtes du site vers lui-même (voir Outils > Santé du site), ou le cron de WordPress est désactivé."
+
+#: src/Admin/Imports.php:78
+msgid "Import here without waiting"
+msgstr "Importer ici sans attendre"
+
+#: src/Admin/Imports.php:78
+msgid "Import running: keep this page open."
+msgstr "Import en cours : gardez cette page ouverte."
+
+#: src/Admin/Imports.php:83
+msgid "Never"
+msgstr "Jamais"
+
+#: src/Admin/Imports.php:93
+msgid "Manual only"
+msgstr "Manuel seulement"
+
+#: src/Admin/Imports.php:95
+msgid "Now (waiting for the cron)"
+msgstr "Maintenant (en attente du cron)"
+
+#: src/Admin/Imports.php:105
+msgid "Import now"
+msgstr "Importer maintenant"
+
+#: src/Admin/Imports.php:105
+msgid "Import running: it can take a few minutes with many contents or images. Keep this page open."
+msgstr "Import en cours : cela peut prendre quelques minutes avec beaucoup de contenus ou d’images. Gardez cette page ouverte."
+
+#: src/Admin/Imports.php:110
+msgid "Delete for good all the contents imported from this API, with their images?"
+msgstr "Supprimer définitivement tous les contenus importés de cette API, avec leurs images ?"
+
+#: src/Admin/Imports.php:110
+msgid "Delete the imported contents"
+msgstr "Supprimer les contenus importés"
+
+#: src/Admin/Imports.php:118
+msgid "A manual import runs in the background: you can leave the page. Contents no longer sent by the API are deleted after a complete import; never after an error or an empty answer."
+msgstr "Un import manuel tourne en tâche de fond : vous pouvez quitter la page. Les contenus que l’API n’envoie plus sont supprimés après un import complet ; jamais après une erreur ou une réponse vide."
+
+#: src/Admin/Imports.php:129
+msgid "Imports on time (server cron)"
+msgstr "Imports à l’heure (cron serveur)"
+
+#: src/Admin/Imports.php:133
+msgid "The WordPress cron of this site is disabled (DISABLE_WP_CRON): one of the ways below must call it, or nothing is imported automatically."
+msgstr "Le cron de WordPress de ce site est désactivé (DISABLE_WP_CRON) : l’une des solutions ci-dessous doit l’appeler, sinon rien n’est importé automatiquement."
+
+#: src/Admin/Imports.php:134
+msgid "The WordPress cron of this site runs when the site gets visits: on a site with few visits, the imports may be late. One of the ways below makes them on time; none needs a dedicated server."
+msgstr "Le cron de WordPress de ce site tourne quand le site reçoit des visites : sur un site peu visité, les imports peuvent être en retard. L’une des solutions ci-dessous les met à l’heure ; aucune ne demande de serveur dédié."
+
+#: src/Admin/Imports.php:139
+msgid "An online cron service"
+msgstr "Un service de cron en ligne"
+
+#: src/Admin/Imports.php:140
+msgid "(cron-job.org or another, free): create a job that calls this address every 5 minutes."
+msgstr "(cron-job.org ou un autre, gratuit) : créez une tâche qui appelle cette adresse toutes les 5 minutes."
+
+#: src/Admin/Imports.php:141
+msgid "Address of the WordPress cron"
+msgstr "Adresse du cron de WordPress"
+
+#: src/Admin/Imports.php:144
+msgid "A scheduled task of the host"
+msgstr "Une tâche planifiée de l’hébergeur"
+
+#: src/Admin/Imports.php:145
+msgid "(cPanel, Plesk or the panel of the host, also on shared hosting): every 5 minutes, this command."
+msgstr "(cPanel, Plesk ou le panneau de l’hébergeur, aussi en mutualisé) : toutes les 5 minutes, cette commande."
+
+#: src/Admin/Imports.php:146
+msgid "Command of the scheduled task"
+msgstr "Commande de la tâche planifiée"
+
+#: src/Admin/Imports.php:149
+msgid "A line in the crontab of the server"
+msgstr "Une ligne dans la crontab du serveur"
+
+#: src/Admin/Imports.php:150
+msgid "(with WP-CLI, when you manage the server):"
+msgstr "(avec WP-CLI, quand vous gérez le serveur) :"
+
+#: src/Admin/Imports.php:151
+msgid "Line of the crontab"
+msgstr "Ligne de la crontab"
+
+#: src/Admin/Imports.php:154
+msgid "Once one of them is in place, add define( 'DISABLE_WP_CRON', true ); to wp-config.php: the visits no longer start the cron, the site is a little faster. For an import as soon as the data changes, see the secret address of each API in the Connections tab."
+msgstr "Une fois l’une d’elles en place, ajoutez define( 'DISABLE_WP_CRON', true ); dans wp-config.php : les visites ne lancent plus le cron, le site est un peu plus rapide. Pour un import dès que les données changent, voir l’adresse secrète de chaque API dans l’onglet Connexions."
+
+#: src/Admin/Imports.php:162
+msgid "The WordPress cron is disabled on this site (DISABLE_WP_CRON): the automatic imports need a server cron that calls wp-cron.php."
+msgstr "Le cron de WordPress est désactivé sur ce site (DISABLE_WP_CRON) : les imports automatiques ont besoin d’un cron du serveur qui appelle wp-cron.php."
+
+#: src/Admin/Imports.php:169
+msgid "An automatic import is late: the WordPress cron only runs when the site gets visits. It will run at the next visit; to be on time, call wp-cron.php from a server cron."
+msgstr "Un import automatique est en retard : le cron de WordPress ne tourne que quand le site reçoit des visites. Il partira à la prochaine visite ; pour être à l’heure, appelez wp-cron.php par un cron du serveur."
+
+#. translators: %d: number of contents
+#: src/Admin/Imports.php:181
+#, php-format
+msgid "%d created"
+msgstr "%d créés"
+
+#. translators: %d: number of contents
+#: src/Admin/Imports.php:183
+#, php-format
+msgid "%d updated"
+msgstr "%d mis à jour"
+
+#. translators: %d: number of contents
+#: src/Admin/Imports.php:185
+#, php-format
+msgid "%d unchanged"
+msgstr "%d inchangés"
+
+#. translators: %d: number of items
+#: src/Admin/Imports.php:187
+#, php-format
+msgid "%d skipped (no title)"
+msgstr "%d ignorés (sans titre)"
+
+#. translators: %d: number of contents
+#: src/Admin/Imports.php:189
+#, php-format
+msgid "%d deleted"
+msgstr "%d supprimés"
+
+#. translators: %d: number of errors
+#: src/Admin/Imports.php:191
+#, php-format
+msgid "%d errors"
+msgstr "%d erreurs"
+
+#: src/Admin/Mapping.php:50
+msgid "list"
+msgstr "liste"
+
+#: src/Admin/Mapping.php:51
+msgid "object"
+msgstr "objet"
+
+#: src/Admin/Mapping.php:52
+msgid "text"
+msgstr "texte"
+
+#: src/Admin/Mapping.php:53
+msgid "number"
+msgstr "nombre"
+
+#: src/Admin/Mapping.php:54
+msgid "true or false"
+msgstr "vrai ou faux"
+
+#: src/Admin/Mapping.php:55
+msgid "empty"
+msgstr "vide"
+
+#: src/Admin/Mapping.php:59
+msgid "Field mapping"
+msgstr "Correspondance des champs"
+
+#. translators: 1: route address, 2: post type
+#: src/Admin/Mapping.php:63
+#, php-format
+msgid "Each item of %1$s becomes a post of the type %2$s."
+msgstr "Chaque élément de %1$s devient une publication de type %2$s."
+
+#: src/Admin/Mapping.php:74
+msgid "The API could not be read:"
+msgstr "L’API n’a pas pu être lue :"
+
+#: src/Admin/Mapping.php:74
+msgid "The paths can still be typed by hand."
+msgstr "Les chemins peuvent quand même être saisis à la main."
+
+#: src/Admin/Mapping.php:76
+msgid "No list of items found in the answer: give its path in \"List of items\" below."
+msgstr "Aucune liste d’éléments trouvée dans la réponse : donnez son chemin dans « Liste des éléments » ci-dessous."
+
+#. translators: %d: number of items
+#: src/Admin/Mapping.php:82
+#, php-format
+msgid "Fields of the first item (%d items on the first page)"
+msgstr "Champs du premier élément (%d éléments sur la première page)"
+
+#: src/Admin/Mapping.php:87
+msgid "Path"
+msgstr "Chemin"
+
+#: src/Admin/Mapping.php:88
+msgid "Kind"
+msgstr "Nature"
+
+#: src/Admin/Mapping.php:89
+msgid "Example"
+msgstr "Exemple"
+
+#: src/Admin/Mapping.php:103
+msgid "Read the API again"
+msgstr "Relire l’API"
+
+#: src/Admin/Mapping.php:109
+msgid "List of items"
+msgstr "Liste des éléments"
+
+#. translators: %s: path found
+#: src/Admin/Mapping.php:114
+#, php-format
+msgid "Automatic (%s)"
+msgstr "Automatique (%s)"
+
+#: src/Admin/Mapping.php:116
+msgid "The list to go through, in the answer of the API: each of its entries becomes a post. Automatic: the answer itself, or its data, records, items or results key."
+msgstr "La liste à parcourir dans la réponse de l’API : chacune de ses entrées devient une publication. Automatique : la réponse elle-même, ou sa clé data, records, items ou results."
+
+#: src/Admin/Mapping.php:120
+msgid "Title"
+msgstr "Titre"
+
+#: src/Admin/Mapping.php:122
+#: src/Admin/Mapping.php:244
+msgid "Choose a field"
+msgstr "Choisir un champ"
+
+#: src/Admin/Mapping.php:123
+msgid "Required: the title of the post. An item without a title is not imported."
+msgstr "Obligatoire : le titre de la publication. Un élément sans titre n’est pas importé."
+
+#: src/Admin/Mapping.php:127
+msgid "Identifier"
+msgstr "Identifiant"
+
+#: src/Admin/Mapping.php:129
+msgid "The title"
+msgstr "Le titre"
+
+#: src/Admin/Mapping.php:130
+msgid "Finds the post again at each import, to update it instead of creating another one. Choose a field that never changes (id). With the title, a renamed item becomes a new post."
+msgstr "Retrouve la publication à chaque import, pour la mettre à jour au lieu d’en créer une autre. Choisissez un champ qui ne change jamais (id). Avec le titre, un élément renommé devient une nouvelle publication."
+
+#: src/Admin/Mapping.php:135
+msgid "Other fields"
+msgstr "Autres champs"
+
+#: src/Admin/Mapping.php:137
+msgid "Save the field mapping"
+msgstr "Enregistrer la correspondance"
+
+#. translators: %d: number of entries
+#: src/Admin/Mapping.php:145
+#, php-format
+msgid "%d entry"
+msgid_plural "%d entries"
+msgstr[0] "%d entrée"
+msgstr[1] "%d entrées"
+
+#: src/Admin/Mapping.php:185
+msgid "Add a field"
+msgstr "Ajouter un champ"
+
+#: src/Admin/Mapping.php:187
+msgid "Besides the title: post meta (text, number, image…), featured image, publication date, terms."
+msgstr "En plus du titre : métadonnées (texte, nombre, image…), image mise en avant, date de publication, termes."
+
+#: src/Admin/Mapping.php:196
+msgid "Choose a field in the list, or add one."
+msgstr "Choisissez un champ dans la liste, ou ajoutez-en un."
+
+#: src/Admin/Mapping.php:209
+msgid "New field"
+msgstr "Nouveau champ"
+
+#: src/Admin/Mapping.php:223
+msgid "Plain text, without tags. A list of texts is joined with commas."
+msgstr "Texte brut, sans balises. Une liste de textes est jointe par des virgules."
+
+#: src/Admin/Mapping.php:224
+msgid "The HTML is kept, filtered by WordPress: no script nor event attribute."
+msgstr "Le HTML est gardé, filtré par WordPress : ni script ni attribut d’événement."
+
+#: src/Admin/Mapping.php:225
+msgid "Converts headings (### Title), lists, paragraphs, **bold**, *italics* and [link](address) to HTML, filtered by WordPress. In a bound paragraph, headings become bold lines."
+msgstr "Convertit en HTML les titres (### Titre), listes, paragraphes, **gras**, *italique* et [lien](adresse), filtré par WordPress. Dans un paragraphe lié, les titres deviennent des lignes en gras."
+
+#: src/Admin/Mapping.php:226
+msgid "The content of the post (Post Content block), converted from Markdown: headings, lists, paragraphs, bold, italics, links. For a long text, better than a bound paragraph."
+msgstr "Le contenu de la publication (bloc Contenu), converti depuis le Markdown : titres, listes, paragraphes, gras, italique, liens. Pour un long texte, mieux qu’un paragraphe lié."
+
+#: src/Admin/Mapping.php:227
+msgid "The content of the post (Post Content block), as HTML filtered by WordPress."
+msgstr "Le contenu de la publication (bloc Contenu), en HTML filtré par WordPress."
+
+#: src/Admin/Mapping.php:228
+msgid "The excerpt of the post (Post Excerpt block, for the cards of a Query Loop): plain text, without any sign of Markdown (**, ###, links) nor tag. It can come from the same field as the content."
+msgstr "L’extrait de la publication (bloc Extrait, pour les cartes d’une boucle de requête) : texte brut, sans aucun signe de Markdown (**, ###, liens) ni balise. Il peut venir du même champ que le contenu."
+
+#: src/Admin/Mapping.php:229
+msgid "A cleaned address: javascript: and invalid addresses are removed."
+msgstr "Une adresse nettoyée : javascript: et les adresses invalides sont retirés."
+
+#: src/Admin/Mapping.php:230
+msgid "A whole or decimal number. Any other value leaves the field empty."
+msgstr "Un nombre entier ou décimal. Toute autre valeur laisse le champ vide."
+
+#: src/Admin/Mapping.php:231
+msgid "Kept as sent. Shown in the date format of the site through block bindings."
+msgstr "Gardée telle qu’envoyée. Affichée au format de date du site par les liaisons de blocs."
+
+#: src/Admin/Mapping.php:232
+msgid "Kept as JSON text, for a use in PHP (json_decode)."
+msgstr "Gardé en texte JSON, pour un usage en PHP (json_decode)."
+
+#: src/Admin/Mapping.php:233
+msgid "The address of an image, in a field. With \"In the Media Library\", the image is downloaded and its attachment ID is also saved, in <key>_attachment_id."
+msgstr "L’adresse d’une image, dans un champ. Avec « Dans la médiathèque », l’image est téléchargée et l’ID de son fichier est aussi enregistré, dans <clé>_attachment_id."
+
+#: src/Admin/Mapping.php:234
+msgid "Downloaded to the Media Library and set as the featured image. Downloaded again only when the image changes (see Image identifier): the file is replaced under the same attachment ID, so the references to it stay valid, and its metadata and cache are updated. Deleted with the post."
+msgstr "Téléchargée dans la médiathèque et définie comme image mise en avant. Retéléchargée seulement quand l’image change (voir Identifiant de l’image) : le fichier est remplacé sous le même ID, les références restent donc valides, et ses métadonnées et son cache sont mis à jour. Supprimée avec la publication."
+
+#: src/Admin/Mapping.php:235
+msgid "The date of the post. A future date schedules the post."
+msgstr "La date de la publication. Une date future programme la publication."
+
+#: src/Admin/Mapping.php:236
+msgid "The terms of the post in a taxonomy of its post type: a text, a list of texts or a list of objects. They replace the terms of the post at each import."
+msgstr "Les termes de la publication dans une taxonomie de son type : un texte, une liste de textes ou une liste d’objets. Ils remplacent les termes de la publication à chaque import."
+
+#: src/Admin/Mapping.php:242
+msgid "Field of the item"
+msgstr "Champ de l’élément"
+
+#: src/Admin/Mapping.php:245
+msgid "The value of the API to import, read in each item. In a list (Airtable attachments), the first entry: fields.Logo.url; fields.Logo.1.url for the second one. Without a field, the line is not saved."
+msgstr "La valeur de l’API à importer, lue dans chaque élément. Dans une liste (pièces jointes Airtable), la première entrée : fields.Logo.url ; fields.Logo.1.url pour la deuxième. Sans champ, la ligne n’est pas enregistrée."
+
+#: src/Admin/Mapping.php:249
+msgid "Index in the list"
+msgstr "Index dans la liste"
+
+#: src/Admin/Mapping.php:252
+msgid "If the field gives a list of values like [\"value1\", \"value2\"], the one to take: 0 for the first, 1 for the second… Leave empty for a field that is not a list, or to keep the whole list (joined with commas in a text, one term each in a taxonomy)."
+msgstr "Si le champ donne une liste de valeurs comme [\"valeur1\", \"valeur2\"], celle à prendre : 0 pour la première, 1 pour la deuxième… Laissez vide pour un champ qui n’est pas une liste, ou pour garder toute la liste (jointe par des virgules dans un texte, un terme par valeur dans une taxonomie)."
+
+#: src/Admin/Mapping.php:256
+msgid "Type"
+msgstr "Type"
+
+#: src/Admin/Mapping.php:273
+msgid "Label"
+msgstr "Libellé"
+
+#: src/Admin/Mapping.php:276
+msgid "A readable name, to find the field in this list. For a post meta, also its description in the REST API."
+msgstr "Un nom lisible, pour retrouver le champ dans cette liste. Pour une métadonnée, c’est aussi sa description dans l’API REST."
+
+#: src/Admin/Mapping.php:280
+#: src/Admin/Mapping.php:287
+msgid "Field key"
+msgstr "Clé du champ"
+
+#: src/Admin/Mapping.php:283
+msgid "The value is saved as a custom field (post meta) under this key, shown in the REST API: usable in block bindings and with get_post_meta(). Lowercase letters, digits, - and _. Empty: made from the label (Opening hours gives opening_hours)."
+msgstr "La valeur est enregistrée comme champ personnalisé (métadonnée) sous cette clé, visible dans l’API REST : utilisable dans les liaisons de blocs et avec get_post_meta(). Minuscules, chiffres, - et _. Vide : tirée du libellé (« Heures d’ouverture » donne heures_d_ouverture)."
+
+#: src/Admin/Mapping.php:288
+msgid "None: this type fills WordPress itself (the content, the excerpt, the terms, the featured image or the date of the post), not a custom field."
+msgstr "Aucune : ce type remplit WordPress lui-même (le contenu, l’extrait, les termes, l’image mise en avant ou la date de la publication), pas un champ personnalisé."
+
+#: src/Admin/Mapping.php:291
+msgid "Media Library"
+msgstr "Médiathèque"
+
+#: src/Admin/Mapping.php:293
+msgid "In the Media Library"
+msgstr "Dans la médiathèque"
+
+#: src/Admin/Mapping.php:294
+msgid "The image is downloaded to the site, so it stays visible when the addresses of the API expire (Airtable: after a few hours). It is downloaded again only when the image changes (see Image identifier), under the same attachment ID, and deleted with the post. Unticked: only the address given by the API is kept."
+msgstr "L’image est téléchargée sur le site, pour rester visible quand les adresses de l’API expirent (Airtable : au bout de quelques heures). Elle n’est retéléchargée que si l’image change (voir Identifiant de l’image), sous le même ID, et elle est supprimée avec la publication. Décoché : seule l’adresse donnée par l’API est gardée."
+
+#: src/Admin/Mapping.php:298
+msgid "Image identifier"
+msgstr "Identifiant de l’image"
+
+#: src/Admin/Mapping.php:301
+msgid "A value that stays the same as long as the image is the same, even when its address changes (Airtable gives a new address every few hours): the image is downloaded again only when this value changes. Airtable: fields.Logo.id. Automatic: the id next to the address (Logo.id for Logo.url) when there is one, else the address without its parameters."
+msgstr "Une valeur qui reste la même tant que l’image ne change pas, même quand son adresse change (Airtable donne une nouvelle adresse toutes les quelques heures) : l’image n’est retéléchargée que si cette valeur change. Airtable : fields.Logo.id. Automatique : l’id voisin de l’adresse (Logo.id pour Logo.url) s’il existe, sinon l’adresse sans ses paramètres."
+
+#: src/Admin/Mapping.php:305
+#: src/Admin/Mapping.php:309
+msgid "Fallback image"
+msgstr "Image de secours"
+
+#: src/Admin/Mapping.php:309
+msgid "Choose an image"
+msgstr "Choisir une image"
+
+#: src/Admin/Mapping.php:310
+msgid "Remove the image"
+msgstr "Retirer l’image"
+
+#: src/Admin/Mapping.php:311
+msgid "Used when the API sends no image for an item. Optional."
+msgstr "Utilisée quand l’API n’envoie pas d’image pour un élément. Facultatif."
+
+#: src/Admin/Mapping.php:315
+msgid "Date format"
+msgstr "Format de la date"
+
+#: src/Admin/Mapping.php:319
+msgid "Detected"
+msgstr "Détecté"
+
+#: src/Admin/Mapping.php:319
+msgid "Unix timestamp"
+msgstr "Horodatage Unix"
+
+#: src/Admin/Mapping.php:322
+msgid "Detected: ISO 8601 (2026-12-15T10:30:00Z) and most usual formats, or a Unix timestamp in seconds or milliseconds. Choose a format only for dates like 15/12/2026, which could be read the other way round."
+msgstr "Détecté : ISO 8601 (2026-12-15T10:30:00Z) et la plupart des formats courants, ou un horodatage Unix en secondes ou millisecondes. Choisissez un format seulement pour des dates comme 15/12/2026, qui pourraient être lues à l’envers."
+
+#: src/Admin/Mapping.php:326
+msgid "Taxonomy"
+msgstr "Taxonomie"
+
+#: src/Admin/Mapping.php:333
+msgid "The taxonomies of the post type of the route."
+msgstr "Les taxonomies du type de publication de la route."
+
+#: src/Admin/Mapping.php:334
+msgid "Create missing terms"
+msgstr "Créer les termes manquants"
+
+#: src/Admin/Mapping.php:335
+msgid "Unticked: only the terms that already exist are given to the post."
+msgstr "Décoché : seuls les termes qui existent déjà sont donnés à la publication."
+
+#: src/Admin/Mapping.php:339
+msgid "Key in each object"
+msgstr "Clé dans chaque objet"
+
+#: src/Admin/Mapping.php:342
+msgid "When the API sends a list of objects, like [{\"name\": \"Full time\"}], the key of the term name in each object. Empty for a text or a list of texts."
+msgstr "Quand l’API envoie une liste d’objets, comme [{\"name\": \"Temps plein\"}], la clé du nom du terme dans chaque objet. Vide pour un texte ou une liste de textes."
+
+#: src/Admin/Mapping.php:346
+msgid "Field of the parent term"
+msgstr "Champ du terme parent"
+
+#: src/Admin/Mapping.php:348
+msgid "No parent"
+msgstr "Pas de parent"
+
+#: src/Admin/Mapping.php:349
+msgid "For a hierarchical taxonomy (like categories), when the API sends the parent in another field: Category \"Fashion\" and Sub-category \"Leather goods\". The terms of this line are placed under the term of that field (created if asked). The post gets them; map the parent field on its own line too if the post must also get the parent."
+msgstr "Pour une taxonomie hiérarchique (comme les catégories), quand l’API envoie le parent dans un autre champ : Catégorie « Mode » et Sous-catégorie « Maroquinerie ». Les termes de cette ligne sont rangés sous le terme de ce champ (créé si demandé). La publication les reçoit ; ajoutez aussi une ligne pour le champ parent si la publication doit recevoir le parent."
+
+#: src/Admin/Mapping.php:353
+msgid "Parent and child separator"
+msgstr "Séparateur parent et enfant"
+
+#: src/Admin/Mapping.php:356
+msgid "For a hierarchical taxonomy (like categories), when the API sends the parent and the child in one value, like \"Clothes > Women\": the sign between them. The post gets the deepest term, placed under its parent (created if asked). Empty: each value is one term. Leave it empty when the names contain the sign, like \"Leather goods / Luggage\"."
+msgstr "Pour une taxonomie hiérarchique (comme les catégories), quand l’API envoie le parent et l’enfant dans une même valeur, comme « Vêtements > Femmes » : le signe entre les deux. La publication reçoit le terme le plus profond, rangé sous son parent (créé si demandé). Vide : chaque valeur est un terme. Laissez vide quand les noms contiennent le signe, comme « Maroquinerie / Bagagerie »."
+
+#: src/Admin/Mapping.php:360
+msgid "Remove this field? It is deleted when you save."
+msgstr "Retirer ce champ ? Il est supprimé à l’enregistrement."
+
+#: src/Admin/Mapping.php:360
+msgid "Remove this field"
+msgstr "Retirer ce champ"
+
+#: src/Admin/Mapping.php:371
+msgid "Show the fields in the site"
+msgstr "Afficher les champs sur le site"
+
+#: src/Admin/Mapping.php:373
+msgid "In Appearance > Editor, open the template of this post type (single), or a Query Loop that lists it (cards)."
+msgstr "Dans Apparence > Éditeur, ouvrez le modèle de ce type de publication (single), ou une boucle de requête qui l’affiche (cartes)."
+
+#: src/Admin/Mapping.php:374
+msgid "Select a Paragraph, Heading, Image or Button block, then in its settings, Attributes panel, bind its text, image or link to one of the fields above: they are listed by their label."
+msgstr "Sélectionnez un bloc Paragraphe, Titre, Image ou Bouton, puis dans ses réglages, panneau Attributs, liez son texte, son image ou son lien à l’un des champs ci-dessus : ils sont listés par leur libellé."
+
+#: src/Admin/Mapping.php:376
+msgid "The fields are native custom fields (post meta shown in the REST API): dates show in the date format of the site, HTML and Markdown fit in the block. For a long text, map it to the post content and use the Post Content block. In PHP: get_post_meta( $post_id, 'key', true )."
+msgstr "Les champs sont des champs personnalisés natifs (métadonnées visibles dans l’API REST) : les dates s’affichent au format du site, le HTML et le Markdown s’adaptent au bloc. Pour un long texte, envoyez-le dans le contenu de la publication et utilisez le bloc Contenu. En PHP : get_post_meta( $post_id, 'cle', true )."
+
+#: src/Admin/MetaBox.php:22
+msgid "Imported from an API"
+msgstr "Importé d’une API"
+
+#: src/Admin/MetaBox.php:35
+msgid "The API of this content has been deleted."
+msgstr "L’API de ce contenu a été supprimée."
+
+#: src/Admin/MetaBox.php:38
+msgid "The title and the imported fields are rewritten when the API sends a change. Your status (draft, private) is kept."
+msgstr "Le titre et les champs importés sont réécrits quand l’API envoie une modification. Votre statut (brouillon, privé) est gardé."
+
+#: src/Admin/Page.php:45
+msgid "Settings"
+msgstr "Réglages"
+
+#: src/Admin/Page.php:67
+msgid "You are not allowed to do this."
+msgstr "Vous n’avez pas le droit de faire cela."
+
+#: src/Admin/Page.php:82
+msgid "Connections"
+msgstr "Connexions"
+
+#: src/Admin/Page.php:83
+msgid "Imports"
+msgstr "Imports"
+
+#: src/Admin/Page.php:84
+msgid "History"
+msgstr "Historique"
+
+#: src/Admin/Page.php:101
+msgid "Imports the contents of REST APIs into WordPress posts, on a schedule."
+msgstr "Importe les contenus d’API REST dans des publications WordPress, selon une fréquence."
+
+#: src/Admin/Page.php:103
+msgid "Sections"
+msgstr "Sections"
+
+#: src/Admin/Page.php:123
+msgid "API saved."
+msgstr "API enregistrée."
+
+#: src/Admin/Page.php:124
+msgid "API saved, but not its token: an address was pasted instead of the key. The addresses go in the routes."
+msgstr "API enregistrée, mais pas son jeton : une adresse a été collée à la place de la clé. Les adresses se mettent dans les routes."
+
+#: src/Admin/Page.php:125
+msgid "API deleted. Its imported contents are kept: delete them first from the Imports tab if needed."
+msgstr "API supprimée. Ses contenus importés sont gardés : supprimez-les d’abord depuis l’onglet Imports si besoin."
+
+#: src/Admin/Page.php:126
+msgid "Field mapping saved. The contents will be updated at the next import."
+msgstr "Correspondance enregistrée. Les contenus seront mis à jour au prochain import."
+
+#: src/Admin/Page.php:127
+msgid "Field mapping saved, with problems: see below."
+msgstr "Correspondance enregistrée, avec des problèmes : voir ci-dessous."
+
+#: src/Admin/Page.php:128
+msgid "Import started in the background: you can leave this page. Its result shows below when it is finished, and in the History tab."
+msgstr "Import lancé en tâche de fond : vous pouvez quitter cette page. Son résultat s’affiche ci-dessous quand il est terminé, et dans l’onglet Historique."
+
+#: src/Admin/Page.php:129
+msgid "Import finished: see the result below and the details in the History tab."
+msgstr "Import terminé : voir le résultat ci-dessous et le détail dans l’onglet Historique."
+
+#: src/Admin/Page.php:130
+msgid "Another import is running: try again in a few minutes."
+msgstr "Un autre import est en cours : réessayez dans quelques minutes."
+
+#: src/Admin/Page.php:131
+msgid "Imported contents deleted."
+msgstr "Contenus importés supprimés."
+
+#: src/Admin/Page.php:132
+msgid "History cleared."
+msgstr "Historique vidé."
+
+#: src/Admin/Page.php:133
+msgid "This API or route no longer exists."
+msgstr "Cette API ou cette route n’existe plus."
+
+#: src/Client.php:24
+msgid "No token saved for this API."
+msgstr "Aucun jeton enregistré pour cette API."
+
+#: src/Client.php:27
+msgid "The OAuth client ID, secret and token address are needed."
+msgstr "L’identifiant client, le secret et l’adresse du jeton OAuth sont nécessaires."
+
+#. translators: %d: HTTP status code
+#: src/Client.php:48
+#, php-format
+msgid "The token address gave no access token (HTTP %d)."
+msgstr "L’adresse du jeton n’a donné aucun jeton d’accès (HTTP %d)."
+
+#: src/Client.php:90
+msgid "The API refuses the requests: quota or rate limit exceeded (HTTP 429). Nothing was deleted; the import will be tried again at the next turn."
+msgstr "L’API refuse les requêtes : quota ou limite de débit dépassé (HTTP 429). Rien n’a été supprimé ; l’import sera retenté au prochain passage."
+
+#. translators: %d: HTTP status code
+#: src/Client.php:94
+#, php-format
+msgid "The API answered with the HTTP code %d."
+msgstr "L’API a répondu avec le code HTTP %d."
+
+#: src/Client.php:98
+msgid "The answer of the API is not valid JSON."
+msgstr "La réponse de l’API n’est pas du JSON valide."
+
+#: src/Cron.php:27
+#: src/Settings.php:38
+msgid "Every 20 minutes"
+msgstr "Toutes les 20 minutes"
+
+#: src/Cron.php:28
+#: src/Settings.php:40
+msgid "Three times a day"
+msgstr "Trois fois par jour"
+
+#: src/Cron.php:29
+#: src/Settings.php:44
+msgid "Once a month"
+msgstr "Une fois par mois"
+
+#. translators: %s: label of an image field
+#: src/Fields.php:63
+#, php-format
+msgid "%s (attachment ID)"
+msgstr "%s (ID du fichier)"
+
+#: src/Health.php:19
+msgid "Automatic imports of Sobre API Content"
+msgstr "Imports automatiques de Sobre API Content"
+
+#: src/Health.php:48
+msgid "The automatic imports of Sobre API Content run on time"
+msgstr "Les imports automatiques de Sobre API Content sont à l’heure"
+
+#: src/Health.php:50
+msgid "Performance"
+msgstr "Performance"
+
+#: src/Health.php:51
+msgid "Each API is imported at its frequency."
+msgstr "Chaque API est importée à sa fréquence."
+
+#: src/Health.php:58
+msgid "Automatic imports of Sobre API Content are late"
+msgstr "Des imports automatiques de Sobre API Content sont en retard"
+
+#. translators: %s: names of the APIs
+#: src/Health.php:62
+#, php-format
+msgid "Late: %s. The WordPress cron only runs when the site gets visits, or not at all when it is disabled. A server cron, a scheduled task of the host or an online cron service calling wp-cron.php every 5 minutes keeps the imports on time."
+msgstr "En retard : %s. Le cron de WordPress ne tourne que quand le site reçoit des visites, ou pas du tout s’il est désactivé. Un cron serveur, une tâche planifiée de l’hébergeur ou un service de cron en ligne qui appelle wp-cron.php toutes les 5 minutes garde les imports à l’heure."
+
+#: src/Health.php:65
+msgid "See how in Tools > Sobre API Content"
+msgstr "Voir comment dans Outils > Sobre API Content"
+
+#: src/Importer.php:29
+msgid "Another import is running: this one is skipped."
+msgstr "Un autre import est en cours : celui-ci est ignoré."
+
+#. translators: 1: route name, 2: error message
+#: src/Importer.php:58
+#, php-format
+msgid "Route \"%1$s\": %2$s"
+msgstr "Route « %1$s » : %2$s"
+
+#. translators: 1: route name, 2: number of items
+#: src/Importer.php:65
+#, php-format
+msgid "Route \"%1$s\": %2$d items received."
+msgstr "Route « %1$s » : %2$d éléments reçus."
+
+#: src/Importer.php:79
+msgid "The API sent no item: the imported contents are kept."
+msgstr "L’API n’a envoyé aucun élément : les contenus importés sont gardés."
+
+#: src/Importer.php:81
+msgid "Incomplete import: no content deleted."
+msgstr "Import incomplet : aucun contenu supprimé."
+
+#: src/Importer.php:100
+msgid "no address."
+msgstr "pas d’adresse."
+
+#: src/Importer.php:102
+msgid "the post type does not exist."
+msgstr "le type de publication n’existe pas."
+
+#: src/Importer.php:104
+msgid "no field mapping (the title is needed)."
+msgstr "pas de correspondance des champs (le titre est nécessaire)."
+
+#. translators: 1: route name, 2: problem
+#: src/Importer.php:108
+#, php-format
+msgid "Route \"%1$s\" skipped: %2$s"
+msgstr "Route « %1$s » ignorée : %2$s"
+
+#. translators: 1: title, 2: error message
+#: src/Importer.php:167
+#, php-format
+msgid "\"%1$s\" not saved: %2$s"
+msgstr "« %1$s » non enregistré : %2$s"
+
+#. translators: 1: term name, 2: taxonomy name
+#: src/Importer.php:324
+#, php-format
+msgid "The term \"%1$s\" does not exist in %2$s and is not created: tick \"Create missing terms\" on its line of the field mapping."
+msgstr "Le terme « %1$s » n’existe pas dans %2$s et n’est pas créé : cochez « Créer les termes manquants » sur sa ligne de la correspondance."
+
+#: src/Media.php:147
+msgid "The new image file could not be written."
+msgstr "Le nouveau fichier de l’image n’a pas pu être écrit."
+
+#: src/Media.php:178
+msgid "The file is not an image (JPEG, PNG, GIF, WebP or AVIF)."
+msgstr "Le fichier n’est pas une image (JPEG, PNG, GIF, WebP ou AVIF)."
+
+#: src/Settings.php:37
+msgid "Disabled (manual import only)"
+msgstr "Désactivé (import manuel seulement)"
+
+#: src/Settings.php:39
+msgid "Every hour"
+msgstr "Toutes les heures"
+
+#: src/Settings.php:41
+msgid "Twice a day"
+msgstr "Deux fois par jour"
+
+#: src/Settings.php:42
+msgid "Once a day"
+msgstr "Une fois par jour"
+
+#: src/Settings.php:43
+msgid "Once a week"
+msgstr "Une fois par semaine"
+
+#: src/Settings.php:56
+msgid "Fills the post (native WordPress)"
+msgstr "Remplit la publication (WordPress natif)"
+
+#: src/Settings.php:57
+msgid "Custom field (for block bindings)"
+msgstr "Champ personnalisé (pour les liaisons de blocs)"
+
+#: src/Settings.php:63
+msgid "Text"
+msgstr "Texte"
+
+#: src/Settings.php:64
+msgid "Text with HTML"
+msgstr "Texte avec HTML"
+
+#: src/Settings.php:65
+msgid "Markdown, converted to HTML"
+msgstr "Markdown, converti en HTML"
+
+#: src/Settings.php:66
+msgid "Address (URL)"
+msgstr "Adresse (URL)"
+
+#: src/Settings.php:67
+msgid "Number"
+msgstr "Nombre"
+
+#: src/Settings.php:69
+msgid "JSON (kept as is)"
+msgstr "JSON (gardé tel quel)"
+
+#: src/Settings.php:70
+msgid "Image"
+msgstr "Image"
+
+#: src/Settings.php:71
+msgid "Post content, from Markdown"
+msgstr "Contenu de la publication, depuis du Markdown"
+
+#: src/Settings.php:72
+msgid "Post content, from HTML"
+msgstr "Contenu de la publication, depuis du HTML"
+
+#: src/Settings.php:73
+msgid "Post excerpt (plain text)"
+msgstr "Extrait de la publication (texte brut)"
+
+#: src/Settings.php:74
+msgid "Featured image"
+msgstr "Image mise en avant"
+
+#: src/Settings.php:75
+msgid "Publication date"
+msgstr "Date de publication"
+
+#: src/Settings.php:76
+msgid "Terms of a taxonomy"
+msgstr "Termes d’une taxonomie"
+
+#. translators: %s: field key
+#: src/Settings.php:221
+#, php-format
+msgid "The field key \"%s\" is reserved or used twice: that field was not saved."
+msgstr "La clé de champ « %s » est réservée ou utilisée deux fois : ce champ n’a pas été enregistré."
+
+#: src/Settings.php:249
+msgid "Choose the field of the title: without it, nothing can be imported."
+msgstr "Choisissez le champ du titre : sans lui, rien ne peut être importé."

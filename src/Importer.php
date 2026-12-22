@@ -1,0 +1,426 @@
+<?php
+/**
+ * Import of an API: every route, every item. A post is found again by the identifier field chosen in the mapping
+ * (or its title), and rewritten only when the item or the mapping has changed. After a complete import, the posts of
+ * the API that are no longer in its answers are deleted; never after an error or an empty answer.
+ * One import at a time (lock of 30 minutes at most).
+ */
+
+namespace Sobre\ApiContent;
+
+defined('ABSPATH') || exit;
+
+final class Importer {
+
+	const SOURCE = '_sobre_api_source';
+	const ROUTE = '_sobre_api_route';
+	const KEY = '_sobre_api_key';
+	const HASH = '_sobre_api_hash';
+	const LOCK = 'sobre_api_content_lock';
+
+	/** Imports an API. Returns the summary (created, updated, unchanged, skipped, deleted, errors) or null when locked. */
+	public static function import(string $api_id, string $trigger): ?array {
+		$api = Settings::api($api_id);
+		if (!$api) {
+			return null;
+		}
+		if (get_transient(self::LOCK)) {
+			$run = Log::start($trigger, $api_id);
+			Log::step($run, 'warning', __('Another import is running: this one is skipped.', 'sobre-api-content'));
+			Log::finish($run, 'skipped');
+
+			return null;
+		}
+		set_transient(self::LOCK, ['api' => $api_id, 'time' => time()], 30 * MINUTE_IN_SECONDS);
+		self::on_fatal();
+		// A long import goes on even if the page or the cron request that started it is closed
+		ignore_user_abort(true);
+		if (function_exists('set_time_limit')) {
+			@set_time_limit(15 * MINUTE_IN_SECONDS); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- long imports; may be disabled by the host
+		}
+		wp_raise_memory_limit('admin');
+
+		$run = Log::start($trigger, $api_id);
+		$summary = ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'skipped' => 0, 'deleted' => 0, 'errors' => 0];
+		$seen = [];
+		$complete = true;
+		$fetched = 0;
+		try {
+			foreach ($api['routes'] ?? [] as $route_id => $route) {
+				if (!self::route_ready($route, $run)) {
+					$complete = false;
+					$summary['errors']++;
+					continue;
+				}
+				$items = Client::items($api_id, $api, $route, $run);
+				if (is_wp_error($items)) {
+					/* translators: 1: route name, 2: error message */
+					Log::step($run, 'error', sprintf(__('Route "%1$s": %2$s', 'sobre-api-content'), $route['name'], $items->get_error_message()));
+					$complete = false;
+					$summary['errors']++;
+					continue;
+				}
+				$fetched += count($items);
+				/* translators: 1: route name, 2: number of items */
+				Log::step($run, 'info', sprintf(__('Route "%1$s": %2$d items received.', 'sobre-api-content'), $route['name'], count($items)));
+				foreach ($items as $item) {
+					[$action, $post_id, $images] = is_array($item) ? self::item($item, $api_id, $route_id, $route, $run) : ['skipped', 0, true];
+					$summary[$action === 'error' ? 'errors' : $action]++;
+					// An image not downloaded is an error, but the post itself is there
+					$summary['errors'] += $images ? 0 : 1;
+					if ($post_id) {
+						$seen[$post_id] = true;
+					}
+				}
+			}
+			if ($complete && ($fetched > 0 || !self::count($api_id))) {
+				$summary['deleted'] = self::delete($api_id, array_keys($seen));
+			} elseif ($complete) {
+				Log::step($run, 'warning', __('The API sent no item: the imported contents are kept.', 'sobre-api-content'));
+			} else {
+				Log::step($run, 'warning', __('Incomplete import: no content deleted.', 'sobre-api-content'));
+			}
+		} catch (\Throwable $e) {
+			Log::step($run, 'error', $e->getMessage());
+			$summary['errors']++;
+		}
+		$status = $summary['errors'] ? 'error' : 'success';
+		Settings::set_status($api_id, ['result' => $status] + $summary);
+		// The next automatic import comes one frequency after this one, manual or automatic
+		Cron::schedule($api_id, $api, time());
+		Log::finish($run, $status, $summary);
+		delete_transient(self::LOCK);
+
+		return $summary;
+	}
+
+	private static function route_ready(array $route, string $run): bool {
+		$problem = '';
+		if (empty($route['url'])) {
+			$problem = __('no address.', 'sobre-api-content');
+		} elseif (empty($route['post_type']) || !post_type_exists($route['post_type'])) {
+			$problem = __('the post type does not exist.', 'sobre-api-content');
+		} elseif (empty($route['title_path'])) {
+			$problem = __('no field mapping (the title is needed).', 'sobre-api-content');
+		}
+		if ($problem) {
+			/* translators: 1: route name, 2: problem */
+			Log::step($run, 'error', sprintf(__('Route "%1$s" skipped: %2$s', 'sobre-api-content'), $route['name'] ?? '', $problem));
+		}
+
+		return $problem === '';
+	}
+
+	/** Creates or updates the post of an item. Returns [created|updated|unchanged|skipped|error, post ID, images all downloaded]. */
+	private static function item(array $item, string $api_id, string $route_id, array $route, string $run): array {
+		$title = Client::value($item, $route['title_path']);
+		$title = is_scalar($title) ? sanitize_text_field((string) $title) : '';
+		if ($title === '') {
+			return ['skipped', 0, true];
+		}
+		$identifier = $route['key_path'] ? Client::value($item, $route['key_path']) : null;
+		$identifier = $identifier === null || $identifier === '' ? $title : (is_scalar($identifier) ? (string) $identifier : wp_json_encode($identifier));
+		$key = md5($route_id . '|' . $identifier);
+		$hash = self::hash($item, $title, $identifier, $route);
+		$post_id = self::find($key);
+		if ($post_id && get_post_meta($post_id, self::HASH, true) === $hash) {
+			return ['unchanged', $post_id, true];
+		}
+
+		$data = ['post_title' => $title, 'post_type' => $route['post_type']];
+		foreach ($route['fields'] as $field) {
+			if ($field['type'] === 'publication_date') {
+				$date = self::date(Client::field($item, $field), $field['format'] ?? 'auto');
+				if ($date) {
+					$data['post_date'] = $date;
+					$data['post_date_gmt'] = get_gmt_from_date($date);
+					$data['edit_date'] = true;
+				}
+			} elseif (in_array($field['type'], ['content_markdown', 'content_html', 'excerpt'], true)) {
+				$text = self::text(Client::field($item, $field));
+				if ($field['type'] === 'excerpt') {
+					$data['post_excerpt'] = Markdown::text($text);
+				} else {
+					$data['post_content'] = $field['type'] === 'content_markdown' ? Markdown::html($text) : wp_kses_post($text);
+				}
+			}
+		}
+		$future = isset($data['post_date_gmt']) && strtotime($data['post_date_gmt'] . ' UTC') > time();
+		if ($post_id) {
+			$data['ID'] = $post_id;
+			$status = get_post_status($post_id);
+			// The status chosen by hand (draft, private) is kept; only the scheduling follows the date
+			if ($future && $status === 'publish') {
+				$data['post_status'] = 'future';
+			} elseif (!$future && $status === 'future') {
+				$data['post_status'] = 'publish';
+			}
+			$result = wp_update_post(wp_slash($data), true);
+			$action = 'updated';
+		} else {
+			$data['post_status'] = $future ? 'future' : 'publish';
+			$result = wp_insert_post(wp_slash($data), true);
+			$action = 'created';
+		}
+		if (is_wp_error($result)) {
+			/* translators: 1: title, 2: error message */
+			Log::step($run, 'error', sprintf(__('"%1$s" not saved: %2$s', 'sobre-api-content'), $title, $result->get_error_message()));
+
+			return ['error', $post_id, true];
+		}
+		$post_id = (int) $result;
+		update_post_meta($post_id, self::SOURCE, $api_id);
+		update_post_meta($post_id, self::ROUTE, $route_id);
+		update_post_meta($post_id, self::KEY, $key);
+
+		$terms = [];
+		$complete = true;
+		foreach ($route['fields'] as $field) {
+			$value = Client::field($item, $field);
+			switch ($field['type']) {
+				case 'publication_date':
+				case 'content_markdown':
+				case 'content_html':
+				case 'excerpt':
+					break;
+				case 'taxonomy':
+					if (!empty($field['taxonomy']) && is_object_in_taxonomy($route['post_type'], $field['taxonomy'])) {
+						$terms[$field['taxonomy']] = array_merge($terms[$field['taxonomy']] ?? [], self::terms($value, $field, $item, $run));
+					}
+					break;
+				case 'featured_image':
+					$complete = Media::featured($post_id, $item, $field, $run) && $complete;
+					break;
+				case 'image':
+					$complete = Media::field($post_id, $item, $field, $run) && $complete;
+					break;
+				default:
+					self::meta($post_id, $field, $value);
+			}
+		}
+		foreach ($terms as $taxonomy => $ids) {
+			wp_set_object_terms($post_id, array_values(array_unique($ids)), $taxonomy);
+		}
+		// An image not downloaded: the item will be imported again next time
+		if ($complete) {
+			update_post_meta($post_id, self::HASH, $hash);
+		} else {
+			delete_post_meta($post_id, self::HASH);
+		}
+
+		return [$action, $post_id, $complete];
+	}
+
+	/**
+	 * Fingerprint of what the import writes for an item: its mapped values (an image counts by its identity, not by
+	 * its address, which may change at each request) and the mapping itself. The other fields of the API are ignored.
+	 */
+	private static function hash(array $item, string $title, string $identifier, array $route): string {
+		$values = [$title, $identifier, $route['post_type'], $route['fields']];
+		foreach ($route['fields'] as $field) {
+			$images = $field['type'] === 'featured_image' || ($field['type'] === 'image' && !empty($field['library']));
+			$values[] = $images ? Media::identity($item, $field) : Client::field($item, $field);
+			if (!empty($field['parent_path'])) {
+				$values[] = Client::value($item, $field['parent_path']);
+			}
+		}
+
+		return md5((string) wp_json_encode($values));
+	}
+
+	/** Post of an identifier, or 0. */
+	private static function find(string $key): int {
+		$ids = get_posts([
+			'post_type' => array_values(get_post_types()),
+			'post_status' => 'any',
+			'meta_key' => self::KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- indexed key, one post
+			'meta_value' => $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+			'numberposts' => 1,
+			'fields' => 'ids',
+			'no_found_rows' => true,
+		]);
+
+		return $ids ? (int) $ids[0] : 0;
+	}
+
+	/** Saves a field as post meta, cleaned for its type. An empty value removes the meta. */
+	private static function meta(int $post_id, array $field, $value): void {
+		if ($value === null || $value === '' || $value === []) {
+			delete_post_meta($post_id, $field['key']);
+
+			return;
+		}
+		switch ($field['type']) {
+			case 'html':
+				$value = wp_kses_post(self::text($value));
+				break;
+			case 'markdown':
+				$value = Markdown::html(self::text($value));
+				break;
+			case 'url':
+				$value = esc_url_raw(self::text($value));
+				break;
+			case 'number':
+				$value = is_numeric($value) ? $value + 0 : null;
+				break;
+			case 'json':
+				$value = wp_json_encode($value);
+				break;
+			default:
+				$value = sanitize_text_field(self::text($value));
+		}
+		if ($value === null || $value === '') {
+			delete_post_meta($post_id, $field['key']);
+
+			return;
+		}
+		update_post_meta($post_id, $field['key'], wp_slash($value));
+	}
+
+	/** Text of a value: a list of texts is joined with commas. */
+	private static function text($value): string {
+		if (is_array($value)) {
+			return implode(', ', array_filter($value, 'is_scalar'));
+		}
+
+		return is_scalar($value) ? (string) $value : '';
+	}
+
+	/**
+	 * IDs of the terms of a value: a text, a list of texts, or a list of objects with the given key. In a
+	 * hierarchical taxonomy, the terms go under the term named by the parent field of the item (Category: Fashion,
+	 * Sub-category: Leather goods), and a value split by the separator ("Fashion > Leather goods") goes level by level.
+	 */
+	private static function terms($value, array $field, array $item, string $run): array {
+		$names = [];
+		foreach (is_array($value) && Client::is_list($value) ? $value : [$value] as $entry) {
+			if (is_array($entry) && !empty($field['object_key'])) {
+				$entry = Client::value($entry, $field['object_key']);
+			}
+			if (is_scalar($entry) && trim((string) $entry) !== '') {
+				$names[] = sanitize_text_field(trim((string) $entry));
+			}
+		}
+		$hierarchical = is_taxonomy_hierarchical($field['taxonomy']);
+		$separator = ($field['separator'] ?? '') !== '' && $hierarchical ? $field['separator'] : '';
+		$top = $hierarchical ? self::parent_term($item, $field) : 0;
+		$placed = $separator !== '' || $top > 0;
+		$ids = [];
+		foreach ($names as $name) {
+			// Each level under the previous one; the post gets the deepest term
+			$parent = $top;
+			$term = null;
+			foreach ($separator !== '' ? array_filter(array_map('trim', explode($separator, $name)), 'strlen') : [$name] as $level) {
+				$term = term_exists($level, $field['taxonomy'], $placed ? $parent : null);
+				if (!$term && !empty($field['create'])) {
+					$term = wp_insert_term($level, $field['taxonomy'], ['parent' => $parent]);
+				}
+				if (!is_array($term)) {
+					// Said once per run and term, so that a silent empty taxonomy is understood
+					static $said = [];
+					if (empty($said[$run . $field['taxonomy'] . $level])) {
+						$said[$run . $field['taxonomy'] . $level] = true;
+						/* translators: 1: term name, 2: taxonomy name */
+						Log::step($run, 'warning', sprintf(__('The term "%1$s" does not exist in %2$s and is not created: tick "Create missing terms" on its line of the field mapping.', 'sobre-api-content'), $level, $field['taxonomy']));
+					}
+					$term = null;
+					break;
+				}
+				$parent = (int) $term['term_id'];
+			}
+			if ($term) {
+				$ids[] = (int) $term['term_id'];
+			}
+		}
+
+		return $ids;
+	}
+
+	/** ID of the parent term named by the parent field of the item (found anywhere, else created at the top if asked), or 0. */
+	private static function parent_term(array $item, array $field): int {
+		if (($field['parent_path'] ?? '') === '') {
+			return 0;
+		}
+		$name = Client::value($item, $field['parent_path']);
+		$name = is_array($name) ? reset($name) : $name;
+		$name = is_scalar($name) ? sanitize_text_field(trim((string) $name)) : '';
+		if ($name === '') {
+			return 0;
+		}
+		$term = term_exists($name, $field['taxonomy']);
+		if (!$term && !empty($field['create'])) {
+			$term = wp_insert_term($name, $field['taxonomy']);
+		}
+
+		return is_array($term) ? (int) $term['term_id'] : 0;
+	}
+
+	/** Local date (Y-m-d H:i:s) of a value, or null. */
+	private static function date($value, string $format): ?string {
+		if (!is_scalar($value) || (string) $value === '') {
+			return null;
+		}
+		$value = (string) $value;
+		$timezone = wp_timezone();
+		if ($format === 'timestamp' || ($format === 'auto' && ctype_digit($value) && strlen($value) >= 9)) {
+			// Milliseconds (13 digits) are common in JavaScript APIs
+			$timestamp = strlen($value) >= 13 ? (int) substr($value, 0, -3) : (int) $value;
+
+			return wp_date('Y-m-d H:i:s', $timestamp, $timezone);
+		}
+		if ($format !== 'auto') {
+			$date = \DateTimeImmutable::createFromFormat('!' . $format, $value, $timezone);
+		} else {
+			try {
+				$date = new \DateTimeImmutable($value, $timezone);
+			} catch (\Exception $e) {
+				$date = false;
+			}
+		}
+
+		return $date ? $date->setTimezone($timezone)->format('Y-m-d H:i:s') : null;
+	}
+
+	/** Query of the posts of an API. */
+	private static function query(string $api_id, array $extra = []): \WP_Query {
+		return new \WP_Query($extra + [
+			'post_type' => array_values(get_post_types()),
+			'post_status' => 'any',
+			'meta_key' => self::SOURCE, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'meta_value' => $api_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+			'fields' => 'ids',
+		]);
+	}
+
+	public static function count(string $api_id): int {
+		return (int) self::query($api_id, ['posts_per_page' => 1])->found_posts;
+	}
+
+	/** Deletes the posts of an API except the given ones (with their images). Returns the number deleted. */
+	public static function delete(string $api_id, array $keep = []): int {
+		$deleted = 0;
+		foreach (self::query($api_id, ['posts_per_page' => -1, 'no_found_rows' => true])->posts as $post_id) {
+			if (!in_array((int) $post_id, $keep, true) && wp_delete_post((int) $post_id, true)) {
+				$deleted++;
+			}
+		}
+
+		return $deleted;
+	}
+
+	/** A fatal error during an import: the history keeps what was done and the lock is released. */
+	private static function on_fatal(): void {
+		static $registered = false;
+		if ($registered) {
+			return;
+		}
+		$registered = true;
+		register_shutdown_function(function () {
+			$error = error_get_last();
+			if ($error && in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+				Log::finish_all($error['message']);
+				delete_transient(self::LOCK);
+			}
+		});
+	}
+}

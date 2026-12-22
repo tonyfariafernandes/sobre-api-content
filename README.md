@@ -1,0 +1,113 @@
+# Sobre API Content
+
+Imports the contents of REST APIs into WordPress posts, on a schedule: field mapping without code, images in the Media Library, block bindings. No script on the public site; in the admin, native WordPress screens with a small stylesheet and script (no jQuery) on the plugin's page only.
+
+Requires WordPress 6.7 and PHP 7.4.
+
+## How it works
+
+Everything is in **Tools > Sobre API Content**, in three tabs.
+
+### Connections
+
+* **An API**: a name, an authentication and the frequency of its automatic import.
+  * Authentication: none (public API), a token sent in the `Authorization: Bearer` header, or OAuth 2 client credentials (the plugin asks the token address for an access token and keeps it until it expires).
+  * Secrets (token, client secret) are never shown again once saved: a field left empty keeps them.
+  * Frequency: disabled (manual import only), every 20 minutes, every hour, three times a day, twice a day, once a day, once a week, once a month.
+* **Its routes**, on the same page and saved with it, one folding block each: an address of the API that gives a list of contents, imported into one post type. Routes, parameters and fields are added with a button.
+  * Parameters added to the address (`?name=value`), with an optional description; each one can be turned off without deleting it.
+  * Pagination: none, page number (`?page=1`, `?page=2`… until the first empty page), or a token given by each answer (`offset` for Airtable, `meta.next_cursor`…, until there is none). Optional maximum of pages, safety limit of 500.
+  * **Save and test**: asks the API for the first page and shows its first item. Nothing is imported.
+* **The field mapping of a route** (button **Save and map the fields**): the first item of the API is shown as a list of paths with an example value. Two columns: the list of the fields, and the settings of the chosen one, one under the other with their explanations. Paths are chosen in lists with a search box, showing the example value of each one (a text field when the API cannot be read); the options of a type show as soon as it is chosen; the fallback image is chosen in the Media Library.
+  * **List of items**: path of the list in the answer. Automatic: the answer itself, or its `data`, `records`, `items` or `results` key.
+  * **Title** (required) and **identifier**: a field that never changes (`id`) finds the post again at each import. Without it, the title is used, so a renamed item becomes a new post.
+  * **Other fields**, with a dotted path read in each item (`fields.Price`). In a list of objects, like Airtable attachments, a key is read in the first entry: `fields.Logo.url` (`fields.Logo.1.url` for the second one). For a list of values (`["value1", "value2"]`), an optional **index in the list** takes one of them (0 for the first); without it the whole list is used:
+
+Types come in two groups in the list: the ones that **fill the post** (native content, excerpt, featured image, date, terms, shown by their own blocks), and the **custom fields** (a value of its own, shown by binding a block to it).
+
+| Type | Saved as |
+|---|---|
+| Text | post meta, plain text (a list of texts is joined with commas) |
+| Text with HTML | post meta, filtered by `wp_kses_post()` |
+| Markdown, converted to HTML | post meta: headings (`### Title`), lists, paragraphs, bold, italics, inline code, links, then filtered by `wp_kses_post()` |
+| Address (URL) | post meta, cleaned URL (`javascript:` and the like are removed) |
+| Number | post meta, number |
+| Date | post meta, as sent; shown in the date format of the site through block bindings |
+| JSON (kept as is) | post meta, JSON text |
+| Image | post meta: the address of the image, and the attachment ID in `<key>_attachment_id` when it is in the Media Library (option, on by default); fallback image |
+| Post content, from Markdown | the content of the post (Post Content block), converted like above |
+| Post content, from HTML | the content of the post, filtered by `wp_kses_post()` |
+| Post excerpt (plain text) | the excerpt of the post (Post Excerpt block, for the cards): plain text without any sign of Markdown nor tag |
+| Featured image | the featured image of the post, from the Media Library; fallback image |
+| Publication date | the date of the post (detected, Unix timestamp in seconds or milliseconds, or a given format); a future date schedules the post |
+| Terms of a taxonomy | the terms of the post in a taxonomy of its post type: a text, a list of texts, or a list of objects with the given key; missing terms created if asked; in a hierarchical taxonomy, the terms go under the term of a **parent field** (Category `Fashion`, Sub-category `Leather goods`), or level by level with a **separator** (`Clothes > Women`). They replace the terms of the post at each import: a term removed in the API is removed from the post |
+
+### Imports
+
+The state of each API: last import and its result (created, updated, unchanged, skipped, deleted, errors), next automatic import (its last import, manual or automatic, plus its frequency: imported by hand at 18:10 every 20 minutes, next at 18:30), a warning when an import is more than 10 minutes late (the WordPress cron only runs when the site gets visits), number of imported contents, and two actions: **Import now** and **Delete the imported contents** (with their images).
+
+**Import now** runs in the background, through the WordPress cron started at once: the page does not wait, so a long import cannot be cut by the timeout of the web server, and the tab shows the import running until it is finished. If it has not started after a minute (WordPress cron disabled, or a server that blocks the requests of the site to itself), a button runs it in the page instead.
+
+### Imports on time
+
+The WordPress cron runs when the site gets visits. A section of the Imports tab gives three ways to call it every 5 minutes, with the address and the commands of the site, none needing a dedicated server: an online cron service (cron-job.org…), a scheduled task of the host (cPanel, Plesk, also on shared hosting), or a line of the server crontab with WP-CLI. Then `DISABLE_WP_CRON` can go in `wp-config.php`. A test of **Tools > Site Health** warns when imports are more than 30 minutes late, or when the WordPress cron is disabled and nothing has been imported for twice the frequency of an API.
+
+### Secret address
+
+Each API can have a secret address, off by default: `/wp-json/sobre-api-content/v1/import/<API>?key=<key>` (GET or POST, or the key in an `X-Sobre-Key` header). Calling it starts the import in the background and answers at once (`202`). For an Airtable automation (when a record is created or updated, send a request) or an external cron. One key of 32 characters per API, compared in constant time, a new one on request; a wrong key gets a `401` and starts nothing. The automatic import at the frequency goes on.
+
+### History
+
+The last 50 imports, newest first: their result, their errors shown at once, their steps (pages read, errors, images refused) and a text file to download for each one. Steps of debugging (each page and its address, secret parameters hidden) are kept when `WP_DEBUG` is on.
+
+## What an import does
+
+* Each API has its own WordPress cron event, at its frequency, set again after each of its imports; a lost event is recreated as soon as an administrator opens the admin.
+* One import at a time: a lock of 30 minutes at most; an automatic import that finds another one running is tried again 5 minutes later. A fatal error writes what was done to the history and releases the lock.
+* A post is rewritten only when a mapped value or the mapping has changed (an image counts by its identity, not by its address): an unchanged item touches nothing (no new modification date, no notification to IndexNow or other plugins).
+* The status chosen by hand (draft, private) is kept. Only the scheduling follows the publication date.
+* After a complete import, the posts of the API no longer in its answers are deleted, with their images. Never after an error (a route that fails, a wrong token, a refusal for quota or rate limit, HTTP 429, tried again once after the wait asked by the API) nor after an empty answer.
+* A field that the API no longer sends (many APIs leave out the empty fields) is emptied: custom field removed, content or excerpt emptied, terms removed, featured image removed or replaced by the fallback image.
+* Images:
+  * each image belongs to its post (one file per post and per field) and is deleted with it;
+  * it is downloaded again only when the image changes: the value of the **image identifier** chosen in the mapping, else the `id` next to its address (Airtable: `fields.Logo.id` next to `fields.Logo.url`), else its address without query string. Addresses that change at each request (Airtable, signed addresses) do not download the image again;
+  * when the file changes, the attachment keeps its ID;
+  * only real images are kept (JPEG, PNG, GIF, WebP, AVIF), checked on the file itself;
+  * no intermediate sizes by default, to keep the imports light (filter `sobre_api_content_image_sizes`). An image not downloaded counts as an error and is tried again at the next import.
+* Requests go through `wp_safe_remote_get()`: addresses of the local network are refused.
+
+## Show the fields in the site
+
+The fields are native custom fields: post meta registered for their post type, with their label, shown in the REST API and in the Custom fields panel of the editor. They are chosen in the editor, without code:
+
+1. In Appearance > Editor, open the template of the post type (single), or a Query Loop that lists it (cards).
+2. Select a Paragraph, Heading, Image or Button block, then in its settings, **Attributes** panel, bind its text, image or link to a field: they are listed by their label (native "Post meta" source, `core/post-meta`).
+
+Through block bindings, dates show in the date format of the site, and HTML or Markdown fields fit in the bound block: paragraphs become line breaks, headings bold lines, list items lines. For a long text, map it to the **post content** and use the Post Content block; for the cards, map it to the **post excerpt** (plain text). In PHP: `get_post_meta( $post_id, 'price', true )`.
+
+Each imported post has a small "Imported from an API" box on its edit screen.
+
+## Frequently asked questions
+
+**The automatic imports do not run.** They go through the WordPress cron, which runs when the site gets visits. If it is disabled (`DISABLE_WP_CRON`), a server cron must call `wp-cron.php`: the Imports tab says so.
+
+**My API is on the local network and is refused.** Requests go through `wp_safe_remote_get()`, which refuses local addresses. Allow its host with the WordPress filter `http_request_host_is_external`.
+
+## Data
+
+* Settings: option `sobre_api_content_apis`; import results: `sobre_api_content_status`; history: `sobre_api_content_log` (not loaded on every page).
+* Imported posts: meta `_sobre_api_source` (API), `_sobre_api_route`, `_sobre_api_key` (identifier), `_sobre_api_hash` (to skip unchanged items).
+* Imported images: meta `_sobre_api_post` (their post) and `_sobre_api_image` (identity of the image).
+* Deactivation removes the schedule. Deleting the plugin removes its settings, results, history and temporary data; the imported contents and their images stay.
+
+## Filters
+
+* `sobre_api_content_image_sizes` (bool, default `false`): generate the intermediate sizes of the imported images.
+
+## Translations
+
+English, French included (`languages/`).
+
+## Licence
+
+GPL-2.0-or-later. Author: Tony Faria-Fernandes ([Adopt'un site](https://adoptunsite.fr/)).

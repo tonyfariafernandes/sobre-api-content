@@ -1,0 +1,203 @@
+/* Sobre API Content, admin page only. */
+
+/* Only the fields of the chosen option (CSS :has) */
+.sobre-api-auth:has([value="none"]:checked) .sobre-api-bearer,
+.sobre-api-auth:has([value="none"]:checked) .sobre-api-oauth,
+.sobre-api-auth:has([value="bearer"]:checked) .sobre-api-oauth,
+.sobre-api-auth:has([value="oauth"]:checked) .sobre-api-bearer,
+.sobre-api-route:not(:has(.sobre-api-paging [value="page"]:checked)) .sobre-api-page,
+.sobre-api-route:not(:has(.sobre-api-paging [value="token"]:checked)) .sobre-api-token,
+.sobre-api-route:has(.sobre-api-paging [value="none"]:checked) .sobre-api-paged {
+	display: none;
+}
+
+/* Routes: one folding block each */
+.sobre-api-route {
+	margin: 0 0 12px;
+	padding: 0 12px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+}
+
+.sobre-api-route > summary {
+	padding: 12px 0;
+	cursor: pointer;
+}
+
+.sobre-api-route .form-table {
+	margin-top: 0;
+}
+
+.sobre-api-rows td {
+	vertical-align: middle;
+}
+
+/* Field mapping: the list of the fields, and the settings of the chosen one */
+.sobre-api-mapping {
+	display: grid;
+	grid-template-columns: minmax(220px, 1fr) 3fr;
+	gap: 20px;
+	align-items: start;
+}
+
+@media (max-width: 960px) {
+	.sobre-api-mapping {
+		grid-template-columns: 1fr;
+	}
+}
+
+.sobre-api-mapping-list ul {
+	margin: 0;
+	border: 1px solid #c3c4c7;
+	background: #fff;
+}
+
+.sobre-api-mapping-list li {
+	margin: 0;
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.sobre-api-field-item {
+	display: block;
+	width: 100%;
+	padding: 10px 12px;
+	border: 0;
+	border-left: 4px solid transparent;
+	background: none;
+	text-align: left;
+	cursor: pointer;
+}
+
+.sobre-api-field-item:hover,
+.sobre-api-field-item[aria-current="true"] {
+	background: #f6f7f7;
+	border-left-color: var(--wp-admin-theme-color, #2271b1);
+}
+
+.sobre-api-field-item code,
+.sobre-api-field-item span {
+	display: block;
+	margin-top: 4px;
+	padding: 0;
+	background: none;
+	color: #646970;
+	font-size: 12px;
+}
+
+.sobre-api-mapping-panels {
+	padding: 0 16px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+}
+
+.sobre-api-mapping-panels.has-panel .sobre-api-mapping-empty {
+	display: none;
+}
+
+.sobre-api-panel .form-table {
+	margin-top: 0;
+}
+
+.sobre-api-panel .sobre-api-opt {
+	display: none;
+}
+
+.sobre-api-panel:has(.sobre-api-type :is([value="content_markdown"], [value="content_html"], [value="excerpt"], [value="featured_image"], [value="publication_date"], [value="taxonomy"]):checked) .sobre-api-meta {
+	display: none;
+}
+
+.sobre-api-panel:has(.sobre-api-type [value="text"]:checked) .sobre-api-desc-text,
+.sobre-api-panel:has(.sobre-api-type [value="html"]:checked) .sobre-api-desc-html,
+.sobre-api-panel:has(.sobre-api-type [value="markdown"]:checked) .sobre-api-desc-markdown,
+.sobre-api-panel:has(.sobre-api-type [value="url"]:checked) .sobre-api-desc-url,
+.sobre-api-panel:has(.sobre-api-type [value="number"]:checked) .sobre-api-desc-number,
+.sobre-api-panel:has(.sobre-api-type [value="date"]:checked) .sobre-api-desc-date,
+.sobre-api-panel:has(.sobre-api-type [value="json"]:checked) .sobre-api-desc-json,
+.sobre-api-panel:has(.sobre-api-type [value="image"]:checked) .sobre-api-desc-image,
+.sobre-api-panel:has(.sobre-api-type [value="content_markdown"]:checked) .sobre-api-desc-content_markdown,
+.sobre-api-panel:has(.sobre-api-type [value="content_html"]:checked) .sobre-api-desc-content_html,
+.sobre-api-panel:has(.sobre-api-type [value="excerpt"]:checked) .sobre-api-desc-excerpt,
+.sobre-api-panel:has(.sobre-api-type [value="featured_image"]:checked) .sobre-api-desc-featured_image,
+.sobre-api-panel:has(.sobre-api-type [value="publication_date"]:checked) .sobre-api-desc-publication_date,
+.sobre-api-panel:has(.sobre-api-type [value="taxonomy"]:checked) .sobre-api-desc-taxonomy {
+	display: block;
+}
+
+.sobre-api-panel:has(.sobre-api-type :is([value="content_markdown"], [value="content_html"], [value="excerpt"], [value="featured_image"], [value="publication_date"], [value="taxonomy"]):checked) .sobre-api-opt-native,
+.sobre-api-panel:has(.sobre-api-type [value="image"]:checked) .sobre-api-opt-image,
+.sobre-api-panel:has(.sobre-api-type :is([value="image"], [value="featured_image"]):checked) .sobre-api-opt-fallback,
+.sobre-api-panel:has(.sobre-api-type [value="publication_date"]:checked) .sobre-api-opt-date,
+.sobre-api-panel:has(.sobre-api-type [value="taxonomy"]:checked) .sobre-api-opt-taxonomy {
+	display: table-row;
+}
+
+.sobre-api-media-preview img {
+	display: inline-block;
+	margin-right: 8px;
+	vertical-align: middle;
+	border: 1px solid #dcdcde;
+}
+
+/* Lists with a search box */
+.sobre-api-combo {
+	position: relative;
+	display: inline-block;
+	max-width: 100%;
+}
+
+.sobre-api-combo ul {
+	position: absolute;
+	z-index: 100;
+	top: 100%;
+	left: 0;
+	min-width: 100%;
+	max-width: 40em;
+	max-height: 18em;
+	margin: 2px 0 0;
+	overflow: auto;
+	background: #fff;
+	border: 1px solid #8c8f94;
+	border-radius: 4px;
+	box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+.sobre-api-combo li {
+	margin: 0;
+	padding: 6px 10px;
+	cursor: pointer;
+}
+
+.sobre-api-combo li:hover,
+.sobre-api-combo li.is-active {
+	background: #f0f6fc;
+}
+
+.sobre-api-combo li[aria-selected="true"] code {
+	font-weight: 600;
+}
+
+.sobre-api-combo li code {
+	padding: 0;
+	background: none;
+}
+
+.sobre-api-combo li span {
+	display: block;
+	overflow: hidden;
+	color: #646970;
+	font-size: 12px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+/* Below the admin bar when the page scrolls back to the fields */
+#sobre-api-other-fields {
+	scroll-margin-top: 50px;
+}
+
+/* Spinner of a long action, next to its button */
+.sobre-api-busy {
+	float: none;
+	margin: 0 6px;
+	vertical-align: middle;
+}

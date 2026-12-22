@@ -1,0 +1,398 @@
+<?php
+/**
+ * Field mapping of a route, in two columns: the list of the fields, and the settings of the chosen one, one under
+ * the other with their explanations. Paths are chosen in lists with a search box, with the example value of each
+ * one; the options of a type show as soon as it is chosen. The sample of the API is kept 10 minutes, so that the
+ * screen does not call the API at each display.
+ */
+
+namespace Sobre\ApiContent\Admin;
+
+use Sobre\ApiContent\Client;
+use Sobre\ApiContent\Settings;
+
+defined('ABSPATH') || exit;
+
+final class Mapping {
+
+	const SAVE = 'sobre_api_content_save_mapping';
+
+	public static function hooks(): void {
+		add_action('admin_post_' . self::SAVE, [self::class, 'save']);
+	}
+
+	/** First page of the route, from the cache unless asked again. */
+	private static function sample(string $api_id, array $api, string $route_id, array $route) {
+		$key = 'sobre_api_content_sample_' . md5($api_id . '/' . $route_id);
+		$refresh = !empty($_GET['refresh']); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reads the API again, changes nothing
+		$data = $refresh ? false : get_transient($key);
+		if ($data === false) {
+			$data = Client::first_page($api_id, $api, $route);
+			if (!is_wp_error($data)) {
+				set_transient($key, $data, 10 * MINUTE_IN_SECONDS);
+			}
+		}
+
+		return $data;
+	}
+
+	public static function render(string $api_id, array $api, string $route_id, array $route): void {
+		$data = self::sample($api_id, $api, $route_id, $route);
+		$items = is_wp_error($data) ? [] : Client::list($data, $route['items_path']);
+		$paths = $items ? Client::paths($items[0]) : [];
+		$lists = is_wp_error($data) ? [] : array_filter(Client::paths($data), function ($path) {
+			return $path[0] === 'list';
+		});
+		$errors = get_transient('sobre_api_content_mapping_' . get_current_user_id());
+		delete_transient('sobre_api_content_mapping_' . get_current_user_id());
+		$type = get_post_type_object($route['post_type']);
+		$kinds = [
+			'list' => __('list', 'sobre-api-content'),
+			'object' => __('object', 'sobre-api-content'),
+			'text' => __('text', 'sobre-api-content'),
+			'number' => __('number', 'sobre-api-content'),
+			'boolean' => __('true or false', 'sobre-api-content'),
+			'null' => __('empty', 'sobre-api-content'),
+		];
+		?>
+		<p><a href="<?php echo esc_url(Page::url(['api' => $api_id]) . '#route-' . $route_id); ?>">&larr; <?php echo esc_html($api['name'] . ' / ' . $route['name']); ?></a></p>
+		<h2><?php esc_html_e('Field mapping', 'sobre-api-content'); ?></h2>
+		<p>
+			<?php
+			/* translators: 1: route address, 2: post type */
+			printf(esc_html__('Each item of %1$s becomes a post of the type %2$s.', 'sobre-api-content'), '<code>' . esc_html($route['url']) . '</code>', '<strong>' . esc_html($type ? $type->labels->singular_name : $route['post_type']) . '</strong>');
+			?>
+		</p>
+		<?php if (is_array($errors) && $errors) : ?>
+			<div class="notice notice-warning inline"><ul>
+				<?php foreach ($errors as $error) : ?>
+					<li><?php echo esc_html($error); ?></li>
+				<?php endforeach; ?>
+			</ul></div>
+		<?php endif; ?>
+		<?php if (is_wp_error($data)) : ?>
+			<div class="notice notice-error inline"><p><strong><?php esc_html_e('The API could not be read:', 'sobre-api-content'); ?></strong> <?php echo esc_html($data->get_error_message()); ?> <?php esc_html_e('The paths can still be typed by hand.', 'sobre-api-content'); ?></p></div>
+		<?php elseif (!$items) : ?>
+			<div class="notice notice-warning inline"><p><?php esc_html_e('No list of items found in the answer: give its path in "List of items" below.', 'sobre-api-content'); ?></p></div>
+		<?php else : ?>
+			<details<?php echo $route['title_path'] === '' ? ' open' : ''; ?>>
+				<summary>
+					<?php
+					/* translators: %d: number of items */
+					echo esc_html(sprintf(__('Fields of the first item (%d items on the first page)', 'sobre-api-content'), count($items)));
+					?>
+				</summary>
+				<table class="widefat striped">
+					<thead><tr>
+						<th scope="col"><?php esc_html_e('Path', 'sobre-api-content'); ?></th>
+						<th scope="col"><?php esc_html_e('Kind', 'sobre-api-content'); ?></th>
+						<th scope="col"><?php esc_html_e('Example', 'sobre-api-content'); ?></th>
+					</tr></thead>
+					<tbody>
+					<?php foreach ($paths as $path => [$kind, $sample]) : ?>
+						<tr>
+							<td><code><?php echo esc_html($path); ?></code></td>
+							<td><?php echo esc_html($kinds[$kind] ?? $kind); ?></td>
+							<td><?php echo esc_html(self::sample_text($kind, $sample)); ?></td>
+						</tr>
+					<?php endforeach; ?>
+					</tbody>
+				</table>
+			</details>
+		<?php endif; ?>
+		<p><a href="<?php echo esc_url(Page::url(['api' => $api_id, 'route' => $route_id, 'refresh' => 1])); ?>" data-sobre-busy="<?php esc_attr_e('Reading the API…', 'sobre-api-content'); ?>"><?php esc_html_e('Read the API again', 'sobre-api-content'); ?></a></p>
+
+		<form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+			<?php Page::form_fields(self::SAVE, ['api' => $api_id, 'route' => $route_id]); ?>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="sobre-map-items"><?php esc_html_e('List of items', 'sobre-api-content'); ?></label></th>
+					<td>
+						<?php
+						$found = is_wp_error($data) ? '' : Client::list_path($data);
+						/* translators: %s: path found */
+						self::path('sobre-map-items', 'mapping[items_path]', $route['items_path'], $lists, $found !== '' ? sprintf(__('Automatic (%s)', 'sobre-api-content'), $found) : __('Automatic', 'sobre-api-content'));
+						?>
+						<p class="description"><?php esc_html_e('The list to go through, in the answer of the API: each of its entries becomes a post. Automatic: the answer itself, or its data, records, items or results key.', 'sobre-api-content'); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="sobre-map-title"><?php esc_html_e('Title', 'sobre-api-content'); ?></label></th>
+					<td>
+						<?php self::path('sobre-map-title', 'mapping[title_path]', $route['title_path'], $paths, __('Choose a field', 'sobre-api-content'), true); ?>
+						<p class="description"><?php esc_html_e('Required: the title of the post. An item without a title is not imported.', 'sobre-api-content'); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="sobre-map-key"><?php esc_html_e('Identifier', 'sobre-api-content'); ?></label></th>
+					<td>
+						<?php self::path('sobre-map-key', 'mapping[key_path]', $route['key_path'], $paths, __('The title', 'sobre-api-content')); ?>
+						<p class="description"><?php esc_html_e('Finds the post again at each import, to update it instead of creating another one. Choose a field that never changes (id). With the title, a renamed item becomes a new post.', 'sobre-api-content'); ?></p>
+					</td>
+				</tr>
+			</table>
+
+			<h3 id="sobre-api-other-fields"><?php esc_html_e('Other fields', 'sobre-api-content'); ?></h3>
+			<?php self::fields($route, $paths); ?>
+			<?php submit_button(__('Save the field mapping', 'sobre-api-content')); ?>
+		</form>
+		<?php self::help($route); ?>
+		<?php
+	}
+
+	private static function sample_text(string $kind, string $sample): string {
+		/* translators: %d: number of entries */
+		return $kind === 'list' ? sprintf(_n('%d entry', '%d entries', (int) $sample, 'sobre-api-content'), (int) $sample) : $sample;
+	}
+
+	/**
+	 * Choice of a path, in a list with a search box (the script turns the select into one), with the example value
+	 * of each path. A text field when the API could not be read.
+	 */
+	private static function path(string $id, string $name, string $value, array $paths, string $empty, bool $required = false): void {
+		if (!$paths) {
+			printf('<input type="text" id="%s" name="%s" value="%s" class="regular-text code"%s>', esc_attr($id), esc_attr($name), esc_attr($value), $required ? ' required' : '');
+
+			return;
+		}
+		if ($value !== '' && !isset($paths[$value])) {
+			$paths = [$value => ['', '']] + $paths;
+		}
+		?>
+		<select id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>" class="regular-text" data-sobre-search<?php echo $required ? ' required' : ''; ?>>
+			<option value=""><?php echo esc_html($empty); ?></option>
+			<?php foreach ($paths as $path => [$kind, $sample]) : ?>
+				<option value="<?php echo esc_attr($path); ?>" data-sample="<?php echo esc_attr(self::sample_text($kind, $sample)); ?>" <?php selected($value, $path); ?>><?php echo esc_html($path); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<?php
+	}
+
+	/** Two columns: the list of the fields, and the settings of the chosen one. */
+	private static function fields(array $route, array $paths): void {
+		$taxonomies = get_object_taxonomies($route['post_type'], 'objects');
+		$types = Settings::type_labels();
+		?>
+		<div class="sobre-api-mapping">
+			<div class="sobre-api-mapping-list">
+				<ul id="sobre-api-field-list">
+					<?php
+					foreach ($route['fields'] as $i => $field) {
+						self::item((string) $i, $field, $types);
+					}
+					?>
+				</ul>
+				<p><button type="button" class="button" data-sobre-add-field><?php esc_html_e('Add a field', 'sobre-api-content'); ?></button></p>
+				<?php if (!$route['fields']) : ?>
+					<p class="description"><?php esc_html_e('Besides the title: post meta (text, number, image…), featured image, publication date, terms.', 'sobre-api-content'); ?></p>
+				<?php endif; ?>
+			</div>
+			<div class="sobre-api-mapping-panels" id="sobre-api-field-panels">
+				<?php
+				foreach ($route['fields'] as $i => $field) {
+					self::panel((string) $i, $field, $paths, $taxonomies);
+				}
+				?>
+				<p class="description sobre-api-mapping-empty"><?php esc_html_e('Choose a field in the list, or add one.', 'sobre-api-content'); ?></p>
+			</div>
+		</div>
+		<template id="sobre-api-tpl-item"><?php self::item('__ROW__', ['path' => '', 'type' => 'text'], $types); ?></template>
+		<template id="sobre-api-tpl-panel"><?php self::panel('__ROW__', ['path' => '', 'type' => 'text'], $paths, $taxonomies); ?></template>
+		<?php
+	}
+
+	/** Entry of the list of fields: its label, its path and its type, updated while typing. */
+	private static function item(string $row, array $field, array $types): void {
+		?>
+		<li>
+			<button type="button" class="sobre-api-field-item" data-sobre-show="<?php echo esc_attr('sobre-field-' . $row); ?>">
+				<strong data-sobre-label data-empty="<?php esc_attr_e('New field', 'sobre-api-content'); ?>"><?php echo esc_html(($field['label'] ?? '') !== '' ? $field['label'] : ($field['path'] !== '' ? $field['path'] : __('New field', 'sobre-api-content'))); ?></strong>
+				<code data-sobre-path><?php echo esc_html($field['path']); ?></code>
+				<span data-sobre-type><?php echo esc_html($types[$field['type']] ?? ''); ?></span>
+			</button>
+		</li>
+		<?php
+	}
+
+	/** Settings of a field, one under the other, each with its explanation. */
+	private static function panel(string $row, array $field, array $paths, array $taxonomies): void {
+		$name = 'mapping[fields][' . $row . ']';
+		$id = 'sobre-field-' . $row;
+		$fallback = (int) ($field['fallback'] ?? 0);
+		$descriptions = [
+			'text' => __('Plain text, without tags. A list of texts is joined with commas.', 'sobre-api-content'),
+			'html' => __('The HTML is kept, filtered by WordPress: no script nor event attribute.', 'sobre-api-content'),
+			'markdown' => __('Converts headings (### Title), lists, paragraphs, **bold**, *italics* and [link](address) to HTML, filtered by WordPress. In a bound paragraph, headings become bold lines.', 'sobre-api-content'),
+			'content_markdown' => __('The content of the post (Post Content block), converted from Markdown: headings, lists, paragraphs, bold, italics, links. For a long text, better than a bound paragraph.', 'sobre-api-content'),
+			'content_html' => __('The content of the post (Post Content block), as HTML filtered by WordPress.', 'sobre-api-content'),
+			'excerpt' => __('The excerpt of the post (Post Excerpt block, for the cards of a Query Loop): plain text, without any sign of Markdown (**, ###, links) nor tag. It can come from the same field as the content.', 'sobre-api-content'),
+			'url' => __('A cleaned address: javascript: and invalid addresses are removed.', 'sobre-api-content'),
+			'number' => __('A whole or decimal number. Any other value leaves the field empty.', 'sobre-api-content'),
+			'date' => __('Kept as sent. Shown in the date format of the site through block bindings.', 'sobre-api-content'),
+			'json' => __('Kept as JSON text, for a use in PHP (json_decode).', 'sobre-api-content'),
+			'image' => __('The address of an image, in a field. With "In the Media Library", the image is downloaded and its attachment ID is also saved, in <key>_attachment_id.', 'sobre-api-content'),
+			'featured_image' => __('Downloaded to the Media Library and set as the featured image. Downloaded again only when the image changes (see Image identifier): the file is replaced under the same attachment ID, so the references to it stay valid, and its metadata and cache are updated. Deleted with the post.', 'sobre-api-content'),
+			'publication_date' => __('The date of the post. A future date schedules the post.', 'sobre-api-content'),
+			'taxonomy' => __('The terms of the post in a taxonomy of its post type: a text, a list of texts or a list of objects. They replace the terms of the post at each import.', 'sobre-api-content'),
+		];
+		?>
+		<div class="sobre-api-panel" id="<?php echo esc_attr($id); ?>">
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="<?php echo esc_attr($id . '-path'); ?>"><?php esc_html_e('Field of the item', 'sobre-api-content'); ?></label></th>
+					<td>
+						<?php self::path($id . '-path', $name . '[path]', $field['path'], $paths, __('Choose a field', 'sobre-api-content')); ?>
+						<p class="description"><?php esc_html_e('The value of the API to import, read in each item. In a list (Airtable attachments), the first entry: fields.Logo.url; fields.Logo.1.url for the second one. Without a field, the line is not saved.', 'sobre-api-content'); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="<?php echo esc_attr($id . '-index'); ?>"><?php esc_html_e('Index in the list', 'sobre-api-content'); ?></label></th>
+					<td>
+						<input type="number" id="<?php echo esc_attr($id . '-index'); ?>" name="<?php echo esc_attr($name . '[index]'); ?>" value="<?php echo esc_attr(isset($field['index']) ? (string) $field['index'] : ''); ?>" class="small-text" min="0">
+						<p class="description"><?php esc_html_e('If the field gives a list of values like ["value1", "value2"], the one to take: 0 for the first, 1 for the second… Leave empty for a field that is not a list, or to keep the whole list (joined with commas in a text, one term each in a taxonomy).', 'sobre-api-content'); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="<?php echo esc_attr($id . '-type'); ?>"><?php esc_html_e('Type', 'sobre-api-content'); ?></label></th>
+					<td class="sobre-api-type">
+						<select id="<?php echo esc_attr($id . '-type'); ?>" name="<?php echo esc_attr($name . '[type]'); ?>">
+							<?php foreach (Settings::type_groups() as $group => $types) : ?>
+								<optgroup label="<?php echo esc_attr($group); ?>">
+									<?php foreach ($types as $value => $label) : ?>
+										<option value="<?php echo esc_attr($value); ?>" <?php selected($field['type'] ?: 'text', $value); ?>><?php echo esc_html($label); ?></option>
+									<?php endforeach; ?>
+								</optgroup>
+							<?php endforeach; ?>
+						</select>
+						<?php foreach ($descriptions as $value => $text) : ?>
+							<p class="description sobre-api-opt sobre-api-desc-<?php echo esc_attr($value); ?>"><?php echo esc_html($text); ?></p>
+						<?php endforeach; ?>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="<?php echo esc_attr($id . '-label'); ?>"><?php esc_html_e('Label', 'sobre-api-content'); ?></label></th>
+					<td>
+						<input type="text" id="<?php echo esc_attr($id . '-label'); ?>" name="<?php echo esc_attr($name . '[label]'); ?>" value="<?php echo esc_attr($field['label'] ?? ''); ?>" class="regular-text" data-sobre-label-input>
+						<p class="description"><?php esc_html_e('A readable name, to find the field in this list. For a post meta, also its description in the REST API.', 'sobre-api-content'); ?></p>
+					</td>
+				</tr>
+				<tr class="sobre-api-meta">
+					<th scope="row"><label for="<?php echo esc_attr($id . '-key'); ?>"><?php esc_html_e('Field key', 'sobre-api-content'); ?></label></th>
+					<td>
+						<input type="text" id="<?php echo esc_attr($id . '-key'); ?>" name="<?php echo esc_attr($name . '[key]'); ?>" value="<?php echo esc_attr($field['key'] ?? ''); ?>" class="regular-text code">
+						<p class="description"><?php esc_html_e('The value is saved as a custom field (post meta) under this key, shown in the REST API: usable in block bindings and with get_post_meta(). Lowercase letters, digits, - and _. Empty: made from the label (Opening hours gives opening_hours).', 'sobre-api-content'); ?></p>
+					</td>
+				</tr>
+				<tr class="sobre-api-opt sobre-api-opt-native">
+					<th scope="row"><?php esc_html_e('Field key', 'sobre-api-content'); ?></th>
+					<td><p class="description"><?php esc_html_e('None: this type fills WordPress itself (the content, the excerpt, the terms, the featured image or the date of the post), not a custom field.', 'sobre-api-content'); ?></p></td>
+				</tr>
+				<tr class="sobre-api-opt sobre-api-opt-image">
+					<th scope="row"><?php esc_html_e('Media Library', 'sobre-api-content'); ?></th>
+					<td>
+						<label><input type="checkbox" name="<?php echo esc_attr($name . '[library]'); ?>" value="1" <?php checked($field['library'] ?? true); ?>> <?php esc_html_e('In the Media Library', 'sobre-api-content'); ?></label>
+						<p class="description"><?php esc_html_e('The image is downloaded to the site, so it stays visible when the addresses of the API expire (Airtable: after a few hours). It is downloaded again only when the image changes (see Image identifier), under the same attachment ID, and deleted with the post. Unticked: only the address given by the API is kept.', 'sobre-api-content'); ?></p>
+					</td>
+				</tr>
+				<tr class="sobre-api-opt sobre-api-opt-fallback">
+					<th scope="row"><label for="<?php echo esc_attr($id . '-image-key'); ?>"><?php esc_html_e('Image identifier', 'sobre-api-content'); ?></label></th>
+					<td>
+						<?php self::path($id . '-image-key', $name . '[image_key]', $field['image_key'] ?? '', $paths, __('Automatic', 'sobre-api-content')); ?>
+						<p class="description"><?php esc_html_e('A value that stays the same as long as the image is the same, even when its address changes (Airtable gives a new address every few hours): the image is downloaded again only when this value changes. Airtable: fields.Logo.id. Automatic: the id next to the address (Logo.id for Logo.url) when there is one, else the address without its parameters.', 'sobre-api-content'); ?></p>
+					</td>
+				</tr>
+				<tr class="sobre-api-opt sobre-api-opt-fallback">
+					<th scope="row"><?php esc_html_e('Fallback image', 'sobre-api-content'); ?></th>
+					<td>
+						<input type="hidden" id="<?php echo esc_attr($id . '-fallback'); ?>" name="<?php echo esc_attr($name . '[fallback]'); ?>" value="<?php echo esc_attr($fallback ? (string) $fallback : ''); ?>">
+						<span class="sobre-api-media-preview" id="<?php echo esc_attr($id . '-preview'); ?>"><?php echo $fallback ? wp_kses_post(wp_get_attachment_image($fallback, [60, 60])) : ''; ?></span>
+						<button type="button" class="button" data-sobre-media="<?php echo esc_attr($id . '-fallback'); ?>" data-preview="<?php echo esc_attr($id . '-preview'); ?>" data-title="<?php esc_attr_e('Fallback image', 'sobre-api-content'); ?>"><?php esc_html_e('Choose an image', 'sobre-api-content'); ?></button>
+						<button type="button" class="button-link" data-sobre-media-clear="<?php echo esc_attr($id . '-fallback'); ?>" data-preview="<?php echo esc_attr($id . '-preview'); ?>"><?php esc_html_e('Remove the image', 'sobre-api-content'); ?></button>
+						<p class="description"><?php esc_html_e('Used when the API sends no image for an item. Optional.', 'sobre-api-content'); ?></p>
+					</td>
+				</tr>
+				<tr class="sobre-api-opt sobre-api-opt-date">
+					<th scope="row"><label for="<?php echo esc_attr($id . '-format'); ?>"><?php esc_html_e('Date format', 'sobre-api-content'); ?></label></th>
+					<td>
+						<select id="<?php echo esc_attr($id . '-format'); ?>" name="<?php echo esc_attr($name . '[format]'); ?>">
+							<?php foreach (Settings::DATE_FORMATS as $format) : ?>
+								<option value="<?php echo esc_attr($format); ?>" <?php selected($field['format'] ?? 'auto', $format); ?>><?php echo esc_html($format === 'auto' ? __('Detected', 'sobre-api-content') : ($format === 'timestamp' ? __('Unix timestamp', 'sobre-api-content') : $format)); ?></option>
+							<?php endforeach; ?>
+						</select>
+						<p class="description"><?php esc_html_e('Detected: ISO 8601 (2026-12-15T10:30:00Z) and most usual formats, or a Unix timestamp in seconds or milliseconds. Choose a format only for dates like 15/12/2026, which could be read the other way round.', 'sobre-api-content'); ?></p>
+					</td>
+				</tr>
+				<tr class="sobre-api-opt sobre-api-opt-taxonomy">
+					<th scope="row"><label for="<?php echo esc_attr($id . '-taxonomy'); ?>"><?php esc_html_e('Taxonomy', 'sobre-api-content'); ?></label></th>
+					<td>
+						<select id="<?php echo esc_attr($id . '-taxonomy'); ?>" name="<?php echo esc_attr($name . '[taxonomy]'); ?>">
+							<?php foreach ($taxonomies as $taxonomy) : ?>
+								<option value="<?php echo esc_attr($taxonomy->name); ?>" <?php selected($field['taxonomy'] ?? '', $taxonomy->name); ?>><?php echo esc_html($taxonomy->labels->name); ?></option>
+							<?php endforeach; ?>
+						</select>
+						<p class="description"><?php esc_html_e('The taxonomies of the post type of the route.', 'sobre-api-content'); ?></p>
+						<p><label><input type="checkbox" name="<?php echo esc_attr($name . '[create]'); ?>" value="1" <?php checked($field['create'] ?? true); ?>> <?php esc_html_e('Create missing terms', 'sobre-api-content'); ?></label></p>
+						<p class="description"><?php esc_html_e('Unticked: only the terms that already exist are given to the post.', 'sobre-api-content'); ?></p>
+					</td>
+				</tr>
+				<tr class="sobre-api-opt sobre-api-opt-taxonomy">
+					<th scope="row"><label for="<?php echo esc_attr($id . '-object'); ?>"><?php esc_html_e('Key in each object', 'sobre-api-content'); ?></label></th>
+					<td>
+						<input type="text" id="<?php echo esc_attr($id . '-object'); ?>" name="<?php echo esc_attr($name . '[object_key]'); ?>" value="<?php echo esc_attr($field['object_key'] ?? ''); ?>" class="regular-text code" placeholder="name">
+						<p class="description"><?php esc_html_e('When the API sends a list of objects, like [{"name": "Full time"}], the key of the term name in each object. Empty for a text or a list of texts.', 'sobre-api-content'); ?></p>
+					</td>
+				</tr>
+				<tr class="sobre-api-opt sobre-api-opt-taxonomy">
+					<th scope="row"><label for="<?php echo esc_attr($id . '-parent'); ?>"><?php esc_html_e('Field of the parent term', 'sobre-api-content'); ?></label></th>
+					<td>
+						<?php self::path($id . '-parent', $name . '[parent_path]', $field['parent_path'] ?? '', $paths, __('No parent', 'sobre-api-content')); ?>
+						<p class="description"><?php esc_html_e('For a hierarchical taxonomy (like categories), when the API sends the parent in another field: Category "Fashion" and Sub-category "Leather goods". The terms of this line are placed under the term of that field (created if asked). The post gets them; map the parent field on its own line too if the post must also get the parent.', 'sobre-api-content'); ?></p>
+					</td>
+				</tr>
+				<tr class="sobre-api-opt sobre-api-opt-taxonomy">
+					<th scope="row"><label for="<?php echo esc_attr($id . '-separator'); ?>"><?php esc_html_e('Parent and child separator', 'sobre-api-content'); ?></label></th>
+					<td>
+						<input type="text" id="<?php echo esc_attr($id . '-separator'); ?>" name="<?php echo esc_attr($name . '[separator]'); ?>" value="<?php echo esc_attr($field['separator'] ?? ''); ?>" class="small-text code" placeholder="&gt;">
+						<p class="description"><?php esc_html_e('For a hierarchical taxonomy (like categories), when the API sends the parent and the child in one value, like "Clothes > Women": the sign between them. The post gets the deepest term, placed under its parent (created if asked). Empty: each value is one term. Leave it empty when the names contain the sign, like "Leather goods / Luggage".', 'sobre-api-content'); ?></p>
+					</td>
+				</tr>
+			</table>
+			<p><button type="button" class="button-link button-link-delete" data-sobre-remove-field="<?php echo esc_attr($id); ?>" data-confirm="<?php esc_attr_e('Remove this field? It is deleted when you save.', 'sobre-api-content'); ?>"><?php esc_html_e('Remove this field', 'sobre-api-content'); ?></button></p>
+		</div>
+		<?php
+	}
+
+	/** How to show the fields in the site. */
+	private static function help(array $route): void {
+		if (!array_filter(array_column($route['fields'], 'key'))) {
+			return;
+		}
+		?>
+		<h3><?php esc_html_e('Show the fields in the site', 'sobre-api-content'); ?></h3>
+		<ol>
+			<li><?php esc_html_e('In Appearance > Editor, open the template of this post type (single), or a Query Loop that lists it (cards).', 'sobre-api-content'); ?></li>
+			<li><?php esc_html_e('Select a Paragraph, Heading, Image or Button block, then in its settings, Attributes panel, bind its text, image or link to one of the fields above: they are listed by their label.', 'sobre-api-content'); ?></li>
+		</ol>
+		<p class="description"><?php esc_html_e('The fields are native custom fields (post meta shown in the REST API): dates show in the date format of the site, HTML and Markdown fit in the block. For a long text, map it to the post content and use the Post Content block. In PHP: get_post_meta( $post_id, \'key\', true ).', 'sobre-api-content'); ?></p>
+		<?php
+	}
+
+	public static function save(): void {
+		Page::can();
+		check_admin_referer(self::SAVE);
+		$api_id = sanitize_key(wp_unslash($_POST['api'] ?? ''));
+		$route_id = sanitize_key(wp_unslash($_POST['route'] ?? ''));
+		$apis = Settings::apis();
+		if (!isset($apis[$api_id]['routes'][$route_id])) {
+			Page::back([], 'missing');
+		}
+		$input = (array) wp_unslash($_POST['mapping'] ?? []); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- cleaned field by field in sanitize_mapping()
+		[$route, $errors] = Settings::sanitize_mapping($input, $apis[$api_id]['routes'][$route_id]);
+		$apis[$api_id]['routes'][$route_id] = $route;
+		Settings::save($apis);
+		if ($errors) {
+			set_transient('sobre_api_content_mapping_' . get_current_user_id(), $errors, 10 * MINUTE_IN_SECONDS);
+		}
+		Page::back(['api' => $api_id, 'route' => $route_id], $errors ? 'mapping-errors' : 'mapping-saved');
+	}
+}

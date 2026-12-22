@@ -1,0 +1,266 @@
+<?php
+/**
+ * Requests to an API: authentication (none, bearer token, OAuth 2 client credentials with the token kept until it
+ * expires), parameters, pagination by page number or by token, and the list of items found in the answers.
+ * Requests go through wp_safe_remote_get(): addresses of the local network are refused.
+ */
+
+namespace Sobre\ApiContent;
+
+defined('ABSPATH') || exit;
+
+final class Client {
+
+	/** Safety limit when the pagination has no maximum. */
+	const MAX_PAGES = 500;
+
+	/** Bearer token of an API, '' when it needs none, or an error. */
+	public static function token(string $api_id, array $api) {
+		$auth = $api['auth'] ?? 'bearer';
+		if ($auth === 'none') {
+			return '';
+		}
+		if ($auth === 'bearer') {
+			return ($api['token'] ?? '') !== '' ? $api['token'] : new \WP_Error('sobre_api_token', __('No token saved for this API.', 'sobre-api-content'));
+		}
+		if (empty($api['client_id']) || empty($api['client_secret']) || empty($api['token_url'])) {
+			return new \WP_Error('sobre_api_token', __('The OAuth client ID, secret and token address are needed.', 'sobre-api-content'));
+		}
+		$cache = 'sobre_api_content_token_' . $api_id;
+		$token = get_transient($cache);
+		if (is_string($token) && $token !== '') {
+			return $token;
+		}
+		$response = wp_safe_remote_post($api['token_url'], [
+			'timeout' => 15,
+			'body' => [
+				'grant_type' => 'client_credentials',
+				'client_id' => $api['client_id'],
+				'client_secret' => $api['client_secret'],
+			],
+		]);
+		if (is_wp_error($response)) {
+			return $response;
+		}
+		$body = json_decode(wp_remote_retrieve_body($response), true);
+		if (empty($body['access_token']) || !is_string($body['access_token'])) {
+			/* translators: %d: HTTP status code */
+			return new \WP_Error('sobre_api_token', sprintf(__('The token address gave no access token (HTTP %d).', 'sobre-api-content'), wp_remote_retrieve_response_code($response)));
+		}
+		// A minute of margin before the expiry announced by the API
+		set_transient($cache, $body['access_token'], max(60, (int) ($body['expires_in'] ?? 3600) - 60));
+
+		return $body['access_token'];
+	}
+
+	public static function forget_token(string $api_id): void {
+		delete_transient('sobre_api_content_token_' . $api_id);
+	}
+
+	/** Address of the route with its active parameters, plus the given ones (pagination). */
+	public static function url(array $route, array $extra = []): string {
+		$query = [];
+		foreach ($route['parameters'] ?? [] as $parameter) {
+			if (!empty($parameter['enabled']) && $parameter['key'] !== '') {
+				$query[$parameter['key']] = $parameter['value'];
+			}
+		}
+
+		return add_query_arg(array_map('rawurlencode', $query + $extra), $route['url']);
+	}
+
+	/** Decoded JSON answer of an address, or an error. */
+	public static function get(string $url, string $token) {
+		$headers = ['Accept' => 'application/json'];
+		if ($token !== '') {
+			$headers['Authorization'] = 'Bearer ' . $token;
+		}
+		$response = wp_safe_remote_get($url, ['timeout' => 30, 'headers' => $headers]);
+		$code = (int) wp_remote_retrieve_response_code($response);
+		// Too many requests (Airtable: 5 per second): one more try after the wait asked by the API, 30 seconds at most
+		if ($code === 429) {
+			sleep(min(30, max(1, (int) wp_remote_retrieve_header($response, 'retry-after'))));
+			$response = wp_safe_remote_get($url, ['timeout' => 30, 'headers' => $headers]);
+			$code = (int) wp_remote_retrieve_response_code($response);
+		}
+		if (is_wp_error($response)) {
+			return $response;
+		}
+		if ($code === 429) {
+			return new \WP_Error('sobre_api_quota', __('The API refuses the requests: quota or rate limit exceeded (HTTP 429). Nothing was deleted; the import will be tried again at the next turn.', 'sobre-api-content'), ['status' => $code]);
+		}
+		if ($code !== 200) {
+			/* translators: %d: HTTP status code */
+			return new \WP_Error('sobre_api_http', sprintf(__('The API answered with the HTTP code %d.', 'sobre-api-content'), $code), ['status' => $code]);
+		}
+		$data = json_decode(wp_remote_retrieve_body($response), true);
+		if (!is_array($data)) {
+			return new \WP_Error('sobre_api_json', __('The answer of the API is not valid JSON.', 'sobre-api-content'));
+		}
+
+		return $data;
+	}
+
+	/** First page of a route, for the test and the mapping screen. */
+	public static function first_page(string $api_id, array $api, array $route) {
+		$token = self::token($api_id, $api);
+		if (is_wp_error($token)) {
+			return $token;
+		}
+		$extra = ($route['pagination']['type'] ?? 'none') === 'page' ? [$route['pagination']['param'] => $route['pagination']['start']] : [];
+
+		return self::get(self::url($route, $extra), $token);
+	}
+
+	/** All the items of a route, every page included, or an error (nothing is imported from an incomplete list). */
+	public static function items(string $api_id, array $api, array $route, string $run) {
+		$token = self::token($api_id, $api);
+		if (is_wp_error($token)) {
+			return $token;
+		}
+		$pagination = $route['pagination'] ?? ['type' => 'none'];
+		$type = $pagination['type'] ?? 'none';
+		$max = (int) ($pagination['max'] ?? 0) ?: self::MAX_PAGES;
+		$page = (int) ($pagination['start'] ?? 1);
+		$next = null;
+		$items = [];
+		for ($count = 1; $count <= $max; $count++) {
+			$extra = [];
+			if ($type === 'page') {
+				$extra[$pagination['param']] = $page;
+			} elseif ($type === 'token' && $next !== null) {
+				$extra[$pagination['param']] = $next;
+			}
+			$url = self::url($route, $extra);
+			$data = self::get($url, $token);
+			if (is_wp_error($data)) {
+				return $data;
+			}
+			$found = self::list($data, $route['items_path'] ?? '');
+			Log::step($run, 'debug', sprintf('Page %d: %d items', $count, count($found)), ['url' => self::hide_secrets($url, $route)]);
+			if (!$found) {
+				break;
+			}
+			$items = array_merge($items, $found);
+			if ($type === 'page') {
+				$page++;
+			} elseif ($type === 'token') {
+				$token_value = self::value($data, $pagination['token_path'] ?? 'offset');
+				if (!is_scalar($token_value) || (string) $token_value === '' || (string) $token_value === (string) $next) {
+					break;
+				}
+				$next = (string) $token_value;
+			} else {
+				break;
+			}
+		}
+
+		return $items;
+	}
+
+	/** The list of items of an answer: at the given path, else the answer itself or a usual key (data, records, items, results). */
+	public static function list(array $data, string $path = ''): array {
+		if ($path !== '') {
+			$found = self::value($data, $path);
+
+			return is_array($found) && self::is_list($found) ? $found : [];
+		}
+		if (self::is_list($data)) {
+			return $data;
+		}
+		foreach (['data', 'records', 'items', 'results'] as $key) {
+			if (isset($data[$key]) && is_array($data[$key]) && self::is_list($data[$key])) {
+				return $data[$key];
+			}
+		}
+
+		return [];
+	}
+
+	/** Path of the list of items in an answer, as found by list() when no path is given: for the mapping screen. */
+	public static function list_path(array $data): string {
+		if (self::is_list($data)) {
+			return '';
+		}
+		foreach (['data', 'records', 'items', 'results'] as $key) {
+			if (isset($data[$key]) && is_array($data[$key]) && self::is_list($data[$key])) {
+				return $key;
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Value at a dotted path (fields.Name), or null. In a list of objects, a key is read in its first entry:
+	 * fields.Logo.url is the address of the first logo of the item (fields.Logo.1.url, the second one).
+	 */
+	public static function value($data, string $path) {
+		if ($path === '') {
+			return null;
+		}
+		foreach (explode('.', $path) as $key) {
+			if (is_array($data) && array_key_exists($key, $data)) {
+				$data = $data[$key];
+			} elseif (is_array($data) && $data && self::is_list($data) && is_array($data[0]) && array_key_exists($key, $data[0])) {
+				$data = $data[0][$key];
+			} else {
+				return null;
+			}
+		}
+
+		return $data;
+	}
+
+	/** Value of a mapped field: at its path, then at its index when it is a list of values (["a", "b"]). */
+	public static function field(array $item, array $field) {
+		$value = self::value($item, $field['path']);
+		if (isset($field['index']) && is_array($value) && self::is_list($value)) {
+			return $value[$field['index']] ?? null;
+		}
+
+		return $value;
+	}
+
+	public static function is_list(array $data): bool {
+		return $data === [] || array_keys($data) === range(0, count($data) - 1);
+	}
+
+	/** Paths of an item with a sample value, for the mapping screen: path => [type, sample]. The keys of a list of objects are shown without the number of the entry (see value()). */
+	public static function paths($data, string $prefix = '', int $depth = 0): array {
+		$paths = [];
+		if (!is_array($data) || $depth > 6) {
+			return $paths;
+		}
+		foreach ($data as $key => $value) {
+			$path = $prefix === '' ? (string) $key : $prefix . '.' . $key;
+			if (is_array($value)) {
+				$list = self::is_list($value);
+				$paths[$path] = [$list ? 'list' : 'object', $list ? sprintf('%d', count($value)) : ''];
+				if (!$list) {
+					$paths += self::paths($value, $path, $depth + 1);
+				} elseif ($value && is_array($value[0])) {
+					// The first entry shows the shape of a list of objects
+					$paths += self::paths($value[0], $path, $depth + 1);
+				}
+				continue;
+			}
+			$type = is_bool($value) ? 'boolean' : (is_int($value) || is_float($value) ? 'number' : (is_null($value) ? 'null' : 'text'));
+			$sample = is_bool($value) ? ($value ? 'true' : 'false') : (string) $value;
+			$paths[$path] = [$type, mb_strlen($sample) > 80 ? mb_substr($sample, 0, 80) . '…' : $sample];
+		}
+
+		return $paths;
+	}
+
+	/** Address for the history, with the values of the parameters named like secrets hidden. */
+	private static function hide_secrets(string $url, array $route): string {
+		foreach ($route['parameters'] ?? [] as $parameter) {
+			if (preg_match('/key|token|secret|password|auth/i', $parameter['key']) && $parameter['value'] !== '') {
+				$url = str_replace(rawurlencode($parameter['value']), '***', $url);
+			}
+		}
+
+		return $url;
+	}
+}
