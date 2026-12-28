@@ -342,7 +342,7 @@ final class Mapping {
 						<p class="description"><?php esc_html_e('Detected: ISO 8601 (2026-12-15T10:30:00Z) and most usual formats, or a Unix timestamp in seconds or milliseconds. Choose a format only for dates like 15/12/2026, which could be read the other way round.', 'sobre-api-content'); ?></p>
 					</td>
 				</tr>
-				<tr class="sobre-api-opt sobre-api-opt-relation">
+				<tr class="sobre-api-opt sobre-api-opt-parent">
 					<th scope="row"><label for="<?php echo esc_attr($id . '-target'); ?>"><?php esc_html_e('Route of the parents', 'sobre-api-content'); ?></label></th>
 					<td>
 						<select id="<?php echo esc_attr($id . '-target'); ?>" name="<?php echo esc_attr($name . '[target]'); ?>">

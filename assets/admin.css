@@ -199,7 +199,7 @@
 .sobre-api-panel:has(.sobre-api-type :is([value="image"], [value="featured_image"]):checked) .sobre-api-opt-fallback,
 .sobre-api-panel:has(.sobre-api-type [value="publication_date"]:checked) .sobre-api-opt-date,
 .sobre-api-panel:has(.sobre-api-type [value="taxonomy"]:checked) .sobre-api-opt-taxonomy,
-.sobre-api-panel:has(.sobre-api-type [value="parent"]:checked) .sobre-api-opt-relation {
+.sobre-api-panel:has(.sobre-api-type [value="parent"]:checked) .sobre-api-opt-parent {
 	display: table-row;
 }
 
@@ -327,7 +327,6 @@
 	margin-top: 8px;
 }
 
-.sobre-api-tab > .sobre-api-help,
 #sobre-api-cron {
 	margin-top: 24px;
 	padding-top: 16px;
