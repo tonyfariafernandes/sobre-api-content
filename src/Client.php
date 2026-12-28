@@ -149,7 +149,12 @@ final class Client {
 			if (!$found) {
 				break;
 			}
-			$hash = md5((string) wp_json_encode($found));
+			// Compared by their identifiers (else their titles): the addresses of images change at each request (Airtable),
+			// so two identical pages never have exactly the same content
+			$hash = md5((string) wp_json_encode(array_map(function ($item) use ($route) {
+				$path = ($route['key_path'] ?? '') !== '' ? $route['key_path'] : ($route['title_path'] ?? '');
+				return is_array($item) && $path !== '' ? self::value($item, $path) : $item;
+			}, $found)));
 			if ($hash === $previous) {
 				/* translators: 1: route name, 2: number of the page, 3: number of the previous page, 4: name of the parameter */
 				Log::step($run, 'warning', sprintf(__('Route "%1$s": page %2$d is the same as page %3$d, the API ignores the parameter "%4$s". Check the parameter of the page or token (offset for Airtable). The import stops here and no content is deleted.', 'sobre-api-content'), $route['name'] ?? '', $count, $count - 1, $pagination['param'] ?? ''));
