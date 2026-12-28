@@ -28,8 +28,78 @@
 	margin-top: 0;
 }
 
-.sobre-api-rows td {
-	vertical-align: middle;
+/* Lines of a route (parameters, linked resources): one small card each, short fields side by side, long ones below */
+.sobre-api-lines {
+	display: grid;
+	gap: 12px;
+	max-width: 760px;
+}
+
+.sobre-api-lines:empty::before {
+	content: attr(data-empty);
+	color: #646970;
+	font-style: italic;
+}
+
+.sobre-api-line {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px 16px;
+	padding: 14px 16px;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	background: #fff;
+}
+
+.sobre-api-line p {
+	margin: 0;
+}
+
+.sobre-api-line label {
+	display: block;
+	margin-bottom: 4px;
+	font-weight: 600;
+}
+
+.sobre-api-line .description {
+	display: block;
+	margin-top: 4px;
+}
+
+.sobre-api-line-full,
+.sobre-api-line-foot {
+	grid-column: 1 / -1;
+}
+
+.sobre-api-line-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-top: 10px;
+	border-top: 1px solid #f0f0f1;
+}
+
+.sobre-api-line-foot label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	font-weight: 400;
+}
+
+.sobre-api-line-foot .button-link-delete {
+	margin-left: auto;
+}
+
+.sobre-api-help summary {
+	cursor: pointer;
+	color: #2271b1;
+}
+
+@media (max-width: 782px) {
+	.sobre-api-line {
+		grid-template-columns: 1fr;
+	}
 }
 
 /* Field mapping: the list of the fields, and the settings of the chosen one */
@@ -102,7 +172,7 @@
 	display: none;
 }
 
-.sobre-api-panel:has(.sobre-api-type :is([value="content_markdown"], [value="content_html"], [value="excerpt"], [value="featured_image"], [value="publication_date"], [value="taxonomy"]):checked) .sobre-api-meta {
+.sobre-api-panel:has(.sobre-api-type :is([value="content_markdown"], [value="content_html"], [value="excerpt"], [value="featured_image"], [value="publication_date"], [value="taxonomy"], [value="parent"]):checked) .sobre-api-meta {
 	display: none;
 }
 
@@ -119,15 +189,17 @@
 .sobre-api-panel:has(.sobre-api-type [value="excerpt"]:checked) .sobre-api-desc-excerpt,
 .sobre-api-panel:has(.sobre-api-type [value="featured_image"]:checked) .sobre-api-desc-featured_image,
 .sobre-api-panel:has(.sobre-api-type [value="publication_date"]:checked) .sobre-api-desc-publication_date,
-.sobre-api-panel:has(.sobre-api-type [value="taxonomy"]:checked) .sobre-api-desc-taxonomy {
+.sobre-api-panel:has(.sobre-api-type [value="taxonomy"]:checked) .sobre-api-desc-taxonomy,
+.sobre-api-panel:has(.sobre-api-type [value="parent"]:checked) .sobre-api-desc-parent {
 	display: block;
 }
 
-.sobre-api-panel:has(.sobre-api-type :is([value="content_markdown"], [value="content_html"], [value="excerpt"], [value="featured_image"], [value="publication_date"], [value="taxonomy"]):checked) .sobre-api-opt-native,
+.sobre-api-panel:has(.sobre-api-type :is([value="content_markdown"], [value="content_html"], [value="excerpt"], [value="featured_image"], [value="publication_date"], [value="taxonomy"], [value="parent"]):checked) .sobre-api-opt-native,
 .sobre-api-panel:has(.sobre-api-type [value="image"]:checked) .sobre-api-opt-image,
 .sobre-api-panel:has(.sobre-api-type :is([value="image"], [value="featured_image"]):checked) .sobre-api-opt-fallback,
 .sobre-api-panel:has(.sobre-api-type [value="publication_date"]:checked) .sobre-api-opt-date,
-.sobre-api-panel:has(.sobre-api-type [value="taxonomy"]:checked) .sobre-api-opt-taxonomy {
+.sobre-api-panel:has(.sobre-api-type [value="taxonomy"]:checked) .sobre-api-opt-taxonomy,
+.sobre-api-panel:has(.sobre-api-type [value="parent"]:checked) .sobre-api-opt-relation {
 	display: table-row;
 }
 
@@ -200,4 +272,73 @@
 	float: none;
 	margin: 0 6px;
 	vertical-align: middle;
+}
+
+/* Automatic import: the secret address shows only when "as soon as the data change" is ticked */
+.sobre-api-when > p {
+	margin: 10px 0 0;
+}
+
+.sobre-api-secret {
+	display: none;
+	max-width: 760px;
+	margin: 10px 0 0 24px;
+}
+
+.sobre-api-when:has(input[name="sobre_api[webhook]"]:checked) .sobre-api-secret {
+	display: block;
+}
+
+.sobre-api-secret > label {
+	display: block;
+	margin-bottom: 4px;
+	font-weight: 600;
+}
+
+.sobre-api-copy {
+	display: flex;
+	gap: 8px;
+}
+
+.sobre-api-secret .description {
+	display: block;
+	margin-top: 4px;
+}
+
+.sobre-api-steps {
+	max-width: 760px;
+	margin: 8px 0;
+}
+
+.sobre-api-steps li {
+	margin-bottom: 10px;
+}
+
+.sobre-api-snippet {
+	display: block;
+	margin-top: 4px;
+	padding: 6px 8px;
+	overflow-wrap: anywhere;
+}
+
+/* Breathing room between a table, its description and a folded help */
+.wp-list-table + .description,
+.widefat + .description {
+	margin-top: 8px;
+}
+
+.sobre-api-tab > .sobre-api-help,
+#sobre-api-cron {
+	margin-top: 24px;
+	padding-top: 16px;
+	border-top: 1px solid #dcdcde;
+}
+
+.sobre-api-help > summary + * {
+	margin-top: 12px;
+}
+
+/* A folded help never sticks to the text above it */
+.sobre-api-help {
+	margin-top: 12px;
 }

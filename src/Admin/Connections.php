@@ -128,25 +128,45 @@ final class Connections {
 				</tr>
 				<tr>
 					<th scope="row"><label for="sobre-api-frequency"><?php esc_html_e('Automatic import', 'sobre-api-content'); ?></label></th>
-					<td>
+					<td class="sobre-api-when">
 						<select id="sobre-api-frequency" name="sobre_api[frequency]">
 							<?php foreach (Settings::frequency_labels() as $value => $label) : ?>
 								<option value="<?php echo esc_attr($value); ?>" <?php selected($api['frequency'] ?? 'hourly', $value); ?>><?php echo esc_html($label); ?></option>
 							<?php endforeach; ?>
 						</select>
-						<p class="description"><?php esc_html_e('Through the WordPress cron: it runs when the site gets visits, or from a server cron if WordPress\'s is disabled.', 'sobre-api-content'); ?></p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><?php esc_html_e('Secret address', 'sobre-api-content'); ?></th>
-					<td>
-						<label><input type="checkbox" name="sobre_api[webhook]" value="1" <?php checked(!empty($api['webhook'])); ?>> <?php esc_html_e('Allow an import started by a secret address', 'sobre-api-content'); ?></label>
-						<p class="description"><?php esc_html_e('Calling this address starts the import at once, in the background. For an Airtable automation (when a record is created or updated, send a request to this address) or an external cron. The automatic import at the frequency goes on.', 'sobre-api-content'); ?></p>
-						<?php if (!empty($api['webhook']) && $id !== 'new') : ?>
-							<p><input type="text" class="large-text code" value="<?php echo esc_attr(Webhook::url($id, $api)); ?>" readonly onfocus="this.select()" aria-label="<?php esc_attr_e('Secret address', 'sobre-api-content'); ?>"></p>
-							<p class="description"><?php esc_html_e('Keep it private: anyone with it can start an import (nothing else). If it leaked, make a new key: the old address stops working.', 'sobre-api-content'); ?></p>
-							<p><button type="submit" class="button" name="sobre_go" value="newkey" onclick="return confirm(this.dataset.confirm)" data-confirm="<?php esc_attr_e('Make a new key? The current secret address will stop working.', 'sobre-api-content'); ?>"><?php esc_html_e('Make a new key', 'sobre-api-content'); ?></button></p>
-						<?php endif; ?>
+						<p><label><input type="checkbox" name="sobre_api[webhook]" value="1" <?php checked(!empty($api['webhook'])); ?>> <?php esc_html_e('Also import when another service asks for it, for example as soon as the data change in Airtable', 'sobre-api-content'); ?></label></p>
+						<div class="sobre-api-secret">
+							<?php if ($id === 'new') : ?>
+								<p class="description"><?php esc_html_e('The secret address to give to that service shows here once the API is added.', 'sobre-api-content'); ?></p>
+							<?php else : ?>
+								<?php $secret = Webhook::url($id, $api); ?>
+								<label for="sobre-api-secret"><?php esc_html_e('Secret address to give to that service (Airtable, Make, Zapier…)', 'sobre-api-content'); ?></label>
+								<span class="sobre-api-copy">
+									<input type="text" id="sobre-api-secret" class="large-text code" value="<?php echo esc_attr($secret); ?>" readonly>
+									<button type="button" class="button" data-sobre-copy="sobre-api-secret" data-done="<?php esc_attr_e('Copied', 'sobre-api-content'); ?>"><?php esc_html_e('Copy', 'sobre-api-content'); ?></button>
+								</span>
+								<?php if (empty($api['webhook'])) : ?>
+									<span class="description"><?php esc_html_e('Works once saved.', 'sobre-api-content'); ?></span>
+								<?php endif; ?>
+								<details class="sobre-api-help">
+									<summary><?php esc_html_e('How to use it', 'sobre-api-content'); ?></summary>
+									<ul class="sobre-api-steps">
+										<li>
+											<strong><?php esc_html_e('Airtable', 'sobre-api-content'); ?></strong>:
+											<?php esc_html_e('Automations > Create an automation > trigger "When a record is created" or "When a record is updated" > action "Run a script", with this script:', 'sobre-api-content'); ?>
+											<code class="sobre-api-snippet"><?php echo esc_html("await fetch('" . $secret . "', { method: 'POST' });"); ?></code>
+										</li>
+										<li>
+											<strong><?php esc_html_e('Make or Zapier', 'sobre-api-content'); ?></strong>:
+											<?php esc_html_e('an HTTP module (Make) or Webhooks by Zapier, POST request to the secret address.', 'sobre-api-content'); ?>
+										</li>
+									</ul>
+									<p class="description"><?php esc_html_e('The address only starts the import of this API, and answers at once while the import runs in the background. To keep the key out of the address, send it in the X-Sobre-Key header instead of key=.', 'sobre-api-content'); ?></p>
+									<p class="description"><?php esc_html_e('Keep it private: anyone with it can start an import (nothing else). If it leaked, make a new key: the old address stops working, give the new one to the other service.', 'sobre-api-content'); ?></p>
+									<p><button type="submit" class="button" name="sobre_go" value="newkey" onclick="return confirm(this.dataset.confirm)" data-confirm="<?php esc_attr_e('Make a new key? The current secret address will stop working.', 'sobre-api-content'); ?>"><?php esc_html_e('Make a new key', 'sobre-api-content'); ?></button></p>
+								</details>
+							<?php endif; ?>
+						</div>
 					</td>
 				</tr>
 			</table>
@@ -166,6 +186,7 @@ final class Connections {
 
 		<template id="sobre-api-tpl-route"><?php self::route('__ROUTE__', [], true); ?></template>
 		<template id="sobre-api-tpl-parameter"><?php self::parameter('__ROUTE__', '__ROW__', []); ?></template>
+		<template id="sobre-api-tpl-join"><?php self::join('__ROUTE__', '__ROW__', []); ?></template>
 
 		<?php if ($id !== 'new') : ?>
 			<h2><?php esc_html_e('Delete this API', 'sobre-api-content'); ?></h2>
@@ -194,16 +215,8 @@ final class Connections {
 		<details class="sobre-api-route" id="route-<?php echo esc_attr($id); ?>"<?php echo $open ? ' open' : ''; ?>>
 			<summary>
 				<strong data-empty="<?php esc_attr_e('New route', 'sobre-api-content'); ?>"><?php echo esc_html(($route['name'] ?? '') !== '' ? $route['name'] : __('New route', 'sobre-api-content')); ?></strong>
-				<?php if ($route) : ?>
-					<span class="description">
-						&nbsp;
-						<?php
-						echo esc_html($mapped
-							/* translators: %d: number of fields */
-							? sprintf(_n('title and %d field', 'title and %d fields', count($route['fields']), 'sobre-api-content'), count($route['fields']))
-							: __('field mapping to do', 'sobre-api-content'));
-						?>
-					</span>
+				<?php if ($route && !$mapped) : ?>
+					<span class="description">&nbsp;<?php esc_html_e('field mapping to do', 'sobre-api-content'); ?></span>
 				<?php endif; ?>
 			</summary>
 			<?php self::show_test($test); ?>
@@ -236,24 +249,34 @@ final class Connections {
 				<tr>
 					<th scope="row"><?php esc_html_e('Parameters', 'sobre-api-content'); ?></th>
 					<td>
-						<table class="widefat striped sobre-api-rows">
-							<thead><tr>
-								<th scope="col"><?php esc_html_e('Active', 'sobre-api-content'); ?></th>
-								<th scope="col"><?php esc_html_e('Name', 'sobre-api-content'); ?></th>
-								<th scope="col"><?php esc_html_e('Value', 'sobre-api-content'); ?></th>
-								<th scope="col"><?php esc_html_e('Description (optional)', 'sobre-api-content'); ?></th>
-								<th scope="col"><span class="screen-reader-text"><?php esc_html_e('Remove', 'sobre-api-content'); ?></span></th>
-							</tr></thead>
-							<tbody id="<?php echo esc_attr('sobre-params-' . $id); ?>">
-							<?php
-							foreach ($route['parameters'] ?? [] as $i => $parameter) {
-								self::parameter($id, (string) $i, $parameter);
-							}
-							?>
-							</tbody>
-						</table>
+						<div class="sobre-api-lines" id="<?php echo esc_attr('sobre-params-' . $id); ?>" data-empty="<?php esc_attr_e('No parameter.', 'sobre-api-content'); ?>"><?php
+						foreach ($route['parameters'] ?? [] as $i => $parameter) {
+							self::parameter($id, (string) $i, $parameter);
+						}
+						?></div>
 						<p><button type="button" class="button" data-sobre-add="sobre-api-tpl-parameter" data-sobre-target="<?php echo esc_attr('sobre-params-' . $id); ?>" data-route="<?php echo esc_attr($id); ?>"><?php esc_html_e('Add a parameter', 'sobre-api-content'); ?></button></p>
-						<p class="description"><?php esc_html_e('Added to the address (?name=value). An unticked line is kept but not sent.', 'sobre-api-content'); ?></p>
+						<p class="description"><?php esc_html_e('Added to the address (?key=value). A line with "Sent to the API" unticked is kept but not sent.', 'sobre-api-content'); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e('Linked resources', 'sobre-api-content'); ?></th>
+					<td>
+						<div class="sobre-api-lines" id="<?php echo esc_attr('sobre-joins-' . $id); ?>" data-empty="<?php esc_attr_e('No linked resource.', 'sobre-api-content'); ?>"><?php
+						foreach ($route['joins'] ?? [] as $i => $join) {
+							self::join($id, (string) $i, $join);
+						}
+						?></div>
+						<p><button type="button" class="button" data-sobre-add="sobre-api-tpl-join" data-sobre-target="<?php echo esc_attr('sobre-joins-' . $id); ?>" data-route="<?php echo esc_attr($id); ?>"><?php esc_html_e('Add a linked resource', 'sobre-api-content'); ?></button></p>
+						<p class="description"><?php esc_html_e('When an item only gives the identifier of another resource of the API (customer_id: 456), to read its data too (@customer.name).', 'sobre-api-content'); ?></p>
+						<details class="sobre-api-help">
+							<summary><?php esc_html_e('How it works', 'sobre-api-content'); ?></summary>
+						<p class="description">
+							<?php
+							/* translators: 1: maximum number of lines, 2: maximum number of calls */
+							echo esc_html(sprintf(__('When an item only gives the identifier of a resource (customer_id: 456) that this API sends at another address, like https://api.example.com/customers/{id}: the resource is asked for each identifier and nested under @name in the item, so the field mapping can read @customer.name. Same host as the route and same authentication. Each resource is asked once per import, %2$d calls at most; %1$d lines at most. Not needed when the API can embed the resource itself (a parameter like expand=customer), nor for an Airtable lookup field.', 'sobre-api-content'), Settings::MAX_JOINS, Client::MAX_JOIN_CALLS));
+							?>
+						</p>
+						</details>
 					</td>
 				</tr>
 				<tr class="sobre-api-paging">
@@ -308,16 +331,57 @@ final class Connections {
 		<?php
 	}
 
+	/** A parameter: name and value side by side, the description under them, then sent or not, and remove. */
 	private static function parameter(string $route, string $row, array $parameter): void {
 		$name = 'sobre_routes[' . $route . '][parameters][' . $row . ']';
+		$id = 'sobre-param-' . $route . '-' . $row;
 		?>
-		<tr>
-			<td><input type="checkbox" name="<?php echo esc_attr($name . '[enabled]'); ?>" value="1" <?php checked($parameter['enabled'] ?? true); ?> aria-label="<?php esc_attr_e('Active', 'sobre-api-content'); ?>"></td>
-			<td><input type="text" name="<?php echo esc_attr($name . '[key]'); ?>" value="<?php echo esc_attr($parameter['key'] ?? ''); ?>" class="widefat code" aria-label="<?php esc_attr_e('Name', 'sobre-api-content'); ?>"></td>
-			<td><input type="text" name="<?php echo esc_attr($name . '[value]'); ?>" value="<?php echo esc_attr($parameter['value'] ?? ''); ?>" class="widefat code" aria-label="<?php esc_attr_e('Value', 'sobre-api-content'); ?>"></td>
-			<td><input type="text" name="<?php echo esc_attr($name . '[description]'); ?>" value="<?php echo esc_attr($parameter['description'] ?? ''); ?>" class="widefat" aria-label="<?php esc_attr_e('Description (optional)', 'sobre-api-content'); ?>"></td>
-			<td><button type="button" class="button-link button-link-delete" data-sobre-remove="tr"><?php esc_html_e('Remove', 'sobre-api-content'); ?></button></td>
-		</tr>
+		<div class="sobre-api-line">
+			<p class="sobre-api-line-half">
+				<label for="<?php echo esc_attr($id . '-key'); ?>"><?php esc_html_e('Key', 'sobre-api-content'); ?></label>
+				<input type="text" id="<?php echo esc_attr($id . '-key'); ?>" name="<?php echo esc_attr($name . '[key]'); ?>" value="<?php echo esc_attr($parameter['key'] ?? ''); ?>" class="widefat code" placeholder="view">
+			</p>
+			<p class="sobre-api-line-half">
+				<label for="<?php echo esc_attr($id . '-value'); ?>"><?php esc_html_e('Value', 'sobre-api-content'); ?></label>
+				<input type="text" id="<?php echo esc_attr($id . '-value'); ?>" name="<?php echo esc_attr($name . '[value]'); ?>" value="<?php echo esc_attr($parameter['value'] ?? ''); ?>" class="widefat code" placeholder="Grid view">
+			</p>
+			<p class="sobre-api-line-full">
+				<label for="<?php echo esc_attr($id . '-description'); ?>"><?php esc_html_e('Description (optional)', 'sobre-api-content'); ?></label>
+				<input type="text" id="<?php echo esc_attr($id . '-description'); ?>" name="<?php echo esc_attr($name . '[description]'); ?>" value="<?php echo esc_attr($parameter['description'] ?? ''); ?>" class="widefat">
+			</p>
+			<p class="sobre-api-line-foot">
+				<label><input type="checkbox" name="<?php echo esc_attr($name . '[enabled]'); ?>" value="1" <?php checked($parameter['enabled'] ?? true); ?>> <?php esc_html_e('Sent to the API', 'sobre-api-content'); ?></label>
+				<button type="button" class="button-link button-link-delete" data-sobre-remove=".sobre-api-line"><?php esc_html_e('Remove', 'sobre-api-content'); ?></button>
+			</p>
+		</div>
+		<?php
+	}
+
+	/** A linked resource: name and field of the identifier side by side, the address under them, then remove. */
+	private static function join(string $route, string $row, array $join): void {
+		$name = 'sobre_routes[' . $route . '][joins][' . $row . ']';
+		$id = 'sobre-join-' . $route . '-' . $row;
+		?>
+		<div class="sobre-api-line">
+			<p class="sobre-api-line-half">
+				<label for="<?php echo esc_attr($id . '-name'); ?>"><?php esc_html_e('Alias', 'sobre-api-content'); ?></label>
+				<input type="text" id="<?php echo esc_attr($id . '-name'); ?>" name="<?php echo esc_attr($name . '[name]'); ?>" value="<?php echo esc_attr($join['name'] ?? ''); ?>" class="widefat code" placeholder="customer">
+				<span class="description"><?php esc_html_e('Prefix of its fields in the field mapping: @customer.name.', 'sobre-api-content'); ?></span>
+			</p>
+			<p class="sobre-api-line-half">
+				<label for="<?php echo esc_attr($id . '-path'); ?>"><?php esc_html_e('Field of the identifier', 'sobre-api-content'); ?></label>
+				<input type="text" id="<?php echo esc_attr($id . '-path'); ?>" name="<?php echo esc_attr($name . '[path]'); ?>" value="<?php echo esc_attr($join['path'] ?? ''); ?>" class="widefat code" placeholder="customer_id">
+				<span class="description"><?php esc_html_e('In each item: an identifier, or a list of them.', 'sobre-api-content'); ?></span>
+			</p>
+			<p class="sobre-api-line-full">
+				<label for="<?php echo esc_attr($id . '-url'); ?>"><?php esc_html_e('Route of the resource', 'sobre-api-content'); ?></label>
+				<input type="text" id="<?php echo esc_attr($id . '-url'); ?>" name="<?php echo esc_attr($name . '[url]'); ?>" value="<?php echo esc_attr($join['url'] ?? ''); ?>" class="widefat code" placeholder="https://api.example.com/customers/{id}">
+				<span class="description"><?php esc_html_e('The address that gives one resource, with {id} in place of its identifier. Same host as the route of the items.', 'sobre-api-content'); ?></span>
+			</p>
+			<p class="sobre-api-line-foot">
+				<button type="button" class="button-link button-link-delete" data-sobre-remove=".sobre-api-line"><?php esc_html_e('Remove', 'sobre-api-content'); ?></button>
+			</p>
+		</div>
 		<?php
 	}
 
@@ -381,12 +445,18 @@ final class Connections {
 		$api = Settings::sanitize_api($input, $saved);
 		// The routes are the ones of the form: a route removed from it is deleted
 		$api['routes'] = [];
+		$refused = false;
 		foreach ((array) wp_unslash($_POST['sobre_routes'] ?? []) as $route_id => $route) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- cleaned field by field in sanitize_route()
 			$route_id = sanitize_key($route_id);
 			if ($route_id === '' || $route_id === '__route__' || !is_array($route)) {
 				continue;
 			}
 			$api['routes'][$route_id] = Settings::sanitize_route($route, $saved['routes'][$route_id] ?? []);
+			// A line of linked resource typed but refused (no {id}, another host): said after saving
+			$typed = array_filter((array) ($route['joins'] ?? []), function ($join) {
+				return is_array($join) && trim(implode('', array_map('strval', array_filter($join, 'is_scalar')))) !== '';
+			});
+			$refused = $refused || count($typed) > count($api['routes'][$route_id]['joins']);
 		}
 		$apis[$id] = $api;
 		Settings::save($apis);
@@ -395,6 +465,9 @@ final class Connections {
 		$route_id = sanitize_key($route_id);
 		if ($wrong) {
 			Page::back(['api' => $id], 'token-url');
+		}
+		if ($refused) {
+			Page::back(['api' => $id], 'join-refused');
 		}
 		if ($go === 'map' && isset($api['routes'][$route_id])) {
 			Page::back(['api' => $id, 'route' => $route_id], 'api-saved');

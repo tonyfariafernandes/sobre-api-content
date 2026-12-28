@@ -181,6 +181,19 @@
 			}
 			return;
 		}
+		const copyButton = target.closest('[data-sobre-copy]');
+		if (copyButton) {
+			const field = document.getElementById(copyButton.dataset.sobreCopy);
+			field.select();
+			navigator.clipboard?.writeText(field.value).then(() => {
+				const label = copyButton.textContent;
+				copyButton.textContent = copyButton.dataset.done;
+				setTimeout(() => {
+					copyButton.textContent = label;
+				}, 2000);
+			});
+			return;
+		}
 		const remove = target.closest('[data-sobre-remove]');
 		if (remove) {
 			if (!remove.dataset.confirm || window.confirm(remove.dataset.confirm)) {

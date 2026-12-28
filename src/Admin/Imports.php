@@ -124,12 +124,13 @@ final class Imports {
 		$disabled = defined('DISABLE_WP_CRON') && DISABLE_WP_CRON;
 		$url = site_url('wp-cron.php');
 		?>
-		<h2 id="sobre-api-cron"><?php esc_html_e('Imports on time (server cron)', 'sobre-api-content'); ?></h2>
+		<details class="sobre-api-help" id="sobre-api-cron"<?php echo self::late() ? ' open' : ''; ?>>
+			<summary><?php esc_html_e('Server cron: imports on time', 'sobre-api-content'); ?></summary>
 			<p>
 				<?php
 				echo esc_html($disabled
 					? __('The WordPress cron of this site is disabled (DISABLE_WP_CRON): one of the ways below must call it, or nothing is imported automatically.', 'sobre-api-content')
-					: __('The WordPress cron of this site runs when the site gets visits: on a site with few visits, the imports may be late. One of the ways below makes them on time; none needs a dedicated server.', 'sobre-api-content'));
+					: __('The WordPress cron of this site runs when the site gets visits: on a site with few visits, the imports may be late. A server cron makes them on time, on any hosting, shared or dedicated: one of the ways below.', 'sobre-api-content'));
 				?>
 			</p>
 			<ol>
@@ -149,26 +150,38 @@ final class Imports {
 					<input type="text" class="large-text code" value="<?php echo esc_attr('*/5 * * * * wp cron event run --due-now --quiet --path=' . untrailingslashit(ABSPATH)); ?>" readonly onfocus="this.select()" aria-label="<?php esc_attr_e('Line of the crontab', 'sobre-api-content'); ?>">
 				</li>
 			</ol>
-			<p class="description"><?php esc_html_e('Once one of them is in place, add define( \'DISABLE_WP_CRON\', true ); to wp-config.php: the visits no longer start the cron, the site is a little faster. For an import as soon as the data changes, see the secret address of each API in the Connections tab.', 'sobre-api-content'); ?></p>
+			<p class="description"><?php esc_html_e('Once one of them is in place, add define( \'DISABLE_WP_CRON\', true ); to wp-config.php: the visits no longer start the cron, the site is a little faster.', 'sobre-api-content'); ?></p>
+		</details>
 		<?php
 	}
 
-	/** A warning when the WordPress cron cannot run, or is late for an API. */
-	private static function cron_state(array $apis): void {
+	/** The WordPress cron is disabled, or an automatic import is more than 10 minutes late. */
+	private static function late(): bool {
 		if (defined('DISABLE_WP_CRON') && DISABLE_WP_CRON) {
-			printf('<div class="notice notice-info inline"><p>%s</p></div>', esc_html__('The WordPress cron is disabled on this site (DISABLE_WP_CRON): the automatic imports need a server cron that calls wp-cron.php.', 'sobre-api-content'));
+			return true;
 		}
-		foreach (array_keys($apis) as $id) {
+		foreach (array_keys(Settings::apis()) as $id) {
 			$next = Cron::next($id);
 			if ($next && time() - $next > 10 * MINUTE_IN_SECONDS) {
-				printf(
-					'<div class="notice notice-warning inline"><p>%s</p></div>',
-					esc_html__('An automatic import is late: the WordPress cron only runs when the site gets visits. It will run at the next visit; to be on time, call wp-cron.php from a server cron.', 'sobre-api-content')
-				);
-
-				return;
+				return true;
 			}
 		}
+
+		return false;
+	}
+
+	/** One warning, only when it matters, with the way to fix it just below the table. */
+	private static function cron_state(array $apis): void {
+		if (!$apis || !self::late()) {
+			return;
+		}
+		printf(
+			'<div class="notice notice-warning inline"><p>%s <a href="#sobre-api-cron">%s</a></p></div>',
+			esc_html(defined('DISABLE_WP_CRON') && DISABLE_WP_CRON
+				? __('The WordPress cron is disabled on this site: the automatic imports need a server cron.', 'sobre-api-content')
+				: __('An automatic import is late: the WordPress cron only runs when the site gets visits.', 'sobre-api-content')),
+			esc_html__('Set up a server cron', 'sobre-api-content')
+		);
 	}
 
 	/** "12 created, 3 updated…" with only the counts above zero. */

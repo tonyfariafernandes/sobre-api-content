@@ -28,7 +28,9 @@ final class Settings {
 
 	/** Field types saved as post meta (usable in block bindings), then the ones that fill the post itself. */
 	const META_TYPES = ['text', 'html', 'markdown', 'url', 'number', 'date', 'json', 'image'];
-	const POST_TYPES = ['content_markdown', 'content_html', 'excerpt', 'featured_image', 'publication_date', 'taxonomy'];
+	const POST_TYPES = ['content_markdown', 'content_html', 'excerpt', 'featured_image', 'publication_date', 'taxonomy', 'parent'];
+	/** Linked resources of a route: at most this many lines. */
+	const MAX_JOINS = 5;
 
 	const DATE_FORMATS = ['auto', 'timestamp', 'd/m/Y', 'd/m/Y H:i', 'Y-m-d', 'Y-m-d H:i:s'];
 
@@ -74,6 +76,7 @@ final class Settings {
 			'featured_image' => __('Featured image', 'sobre-api-content'),
 			'publication_date' => __('Publication date', 'sobre-api-content'),
 			'taxonomy' => __('Terms of a taxonomy', 'sobre-api-content'),
+			'parent' => __('Parent post (item of a route)', 'sobre-api-content'),
 		];
 	}
 
@@ -174,7 +177,19 @@ final class Settings {
 			'key_path' => $saved['key_path'] ?? '',
 			'title_path' => $saved['title_path'] ?? '',
 			'fields' => $saved['fields'] ?? [],
+			'joins' => [],
 		];
+		$names = [];
+		foreach (array_slice((array) ($input['joins'] ?? []), 0, self::MAX_JOINS) as $join) {
+			$name = sanitize_key($join['name'] ?? '');
+			$path = self::path($join['path'] ?? '');
+			$url = trim(sanitize_text_field($join['url'] ?? ''));
+			if ($name === '' || $path === '' || isset($names[$name]) || !self::join_url_ok($url, $route['url'])) {
+				continue;
+			}
+			$names[$name] = true;
+			$route['joins'][] = ['name' => $name, 'path' => $path, 'url' => $url];
+		}
 		foreach ((array) ($input['parameters'] ?? []) as $parameter) {
 			$key = sanitize_text_field($parameter['key'] ?? '');
 			if ($key === '') {
@@ -191,8 +206,29 @@ final class Settings {
 		return $route;
 	}
 
-	/** Field mapping from the mapping form. Returns the route and the list of errors. */
-	public static function sanitize_mapping(array $input, array $route): array {
+	/**
+	 * Address of a linked resource: an address with {id} once, on the same scheme and host (and port) as the route,
+	 * so that the token of the API is never sent elsewhere.
+	 */
+	public static function join_url_ok(string $url, string $route_url): bool {
+		if (substr_count($url, '{id}') !== 1) {
+			return false;
+		}
+		$join = wp_parse_url(str_replace('{id}', 'id', $url));
+		$route = wp_parse_url($route_url);
+		if (!is_array($join) || !is_array($route) || !in_array($join['scheme'] ?? '', ['https', 'http'], true) || !isset($join['host'], $route['host'])) {
+			return false;
+		}
+
+		return strtolower($join['scheme']) === strtolower($route['scheme'] ?? '') && strtolower($join['host']) === strtolower($route['host']) && ($join['port'] ?? null) === ($route['port'] ?? null)
+			&& esc_url_raw(str_replace('{id}', 'id', $url), ['https', 'http']) !== '';
+	}
+
+	/**
+	 * Field mapping from the mapping form. Returns the route and the list of errors. $targets: the routes of the API
+	 * (id => name), the only ones a parent field can point to.
+	 */
+	public static function sanitize_mapping(array $input, array $route, array $targets = []): array {
 		$errors = [];
 		$route['items_path'] = self::path($input['items_path'] ?? '');
 		$route['key_path'] = self::path($input['key_path'] ?? '');
@@ -235,6 +271,15 @@ final class Settings {
 			}
 			if ($type === 'publication_date') {
 				$clean['format'] = in_array($field['format'] ?? '', self::DATE_FORMATS, true) ? $field['format'] : 'auto';
+			}
+			if ($type === 'parent') {
+				$target = sanitize_key($field['target'] ?? '');
+				if (!isset($targets[$target])) {
+					/* translators: %s: label or path of the field */
+					$errors[] = sprintf(__('The field "%s" points to no route of this API: that field was not saved.', 'sobre-api-content'), $clean['label'] ?: $path);
+					continue;
+				}
+				$clean['target'] = $target;
 			}
 			if ($type === 'taxonomy') {
 				$clean['taxonomy'] = sanitize_key($field['taxonomy'] ?? '');

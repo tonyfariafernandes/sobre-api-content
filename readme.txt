@@ -23,7 +23,7 @@ Everything is in Tools > Sobre API Content, in three tabs.
     * Secrets (token, client secret) are never shown again once saved: a field left empty keeps them.
     * Frequency: disabled (manual import only), every 20 minutes, every hour, three times a day, twice a day, once a day, once a week, once a month.
 * **Its routes**, on the same page and saved with it, one folding block each: an address of the API that gives a list of contents, imported into one post type. Routes, parameters and fields are added with a button.
-    * Parameters added to the address (`?name=value`), with an optional description; each one can be turned off without deleting it.
+    * Parameters added to the address (`?key=value`), with an optional description; each one can be turned off without deleting it.
     * Pagination: none, page number (`?page=1`, `?page=2`… until the first empty page), or a token given by each answer (`offset` for Airtable, `meta.next_cursor`…, until there is none). Optional maximum of pages, safety limit of 500. Choosing the token fills the parameter with `offset`. A page identical to the previous one (the API ignores the parameter) stops the import with a warning in the history, and nothing is deleted.
     * **Save and test**: asks the API for the first page and shows its first item. Nothing is imported.
 * **The field mapping of a route** (button **Save and map the fields**): the first item of the API is shown as a list of paths with an example value. Two columns: the list of the fields, and the settings of the chosen one, one under the other with their explanations. Paths are chosen in lists with a search box, showing the example value of each one (a text field when the API cannot be read); the options of a type show as soon as it is chosen; the fallback image is chosen in the Media Library.
@@ -44,6 +44,14 @@ Everything is in Tools > Sobre API Content, in three tabs.
         * Featured image: the featured image of the post, from the Media Library; fallback image.
         * Publication date: the date of the post (detected, Unix timestamp in seconds or milliseconds, or a given format); a future date schedules the post.
         * Terms of a taxonomy: the terms of the post in a taxonomy of its post type: a text, a list of texts, or a list of objects with the given key; missing terms created if asked; in a hierarchical taxonomy, the terms go under the term of a **parent field** (Category `Fashion`, Sub-category `Leather goods`), or level by level with a **separator** (`Clothes > Women`). They replace the terms of the post at each import: a term removed in the API is removed from the post.
+        * Parent post (item of a route): the field gives the identifier of the parent item, in the same route or another one: the post is placed under the post imported from it.
+
+= Linked resources and parents =
+
+* Linked resource (in the route): an alias (`customer`), the field of the identifier (`customer_id`) and the route of the resource, with `{id}` in place of its identifier: the resource is asked for each identifier and nested under `@customer` in the item, so the mapping reads `@customer.name`. Same host and same authentication as the route; the identifier is encoded in the address; each resource asked once per import, 500 calls at most per import; 5 lines at most per route.
+* Example, Airtable linked records: add the linked resource with the alias `cat` (field `fields.Categories`, route `https://api.airtable.com/v0/<base>/Categories/{id}`), then map `@cat` to Terms of a taxonomy with `fields.Nom` as Key in each object: the products get real WordPress categories.
+* Parent post (a field type): the identifier of the parent item, in the same route or another one; the post is placed under the post imported from it. Set at the end of the import, once every route is imported.
+* For developers: a linked resource is a join done by the plugin, embedded under `@name`; nothing is flattened. When the API offers expansion (`expand=customer`, `_embed`), use it instead: no extra call.
 
 = Imports =
 
@@ -55,9 +63,14 @@ The state of each API: last import and its result (created, updated, unchanged, 
 
 The WordPress cron runs when the site gets visits. A section of the Imports tab gives three ways to call it every 5 minutes, with the address and the commands of the site, none needing a dedicated server: an online cron service (cron-job.org…), a scheduled task of the host (cPanel, Plesk, also on shared hosting), or a line of the server crontab with WP-CLI. Then `DISABLE_WP_CRON` can go in `wp-config.php`. A test of **Tools > Site Health** warns when imports are more than 30 minutes late, or when the WordPress cron is disabled and nothing has been imported for twice the frequency of an API.
 
-= Secret address =
+= Import on demand =
 
-Each API can have a secret address, off by default: `/wp-json/sobre-api-content/v1/import/<API>?key=<key>` (GET or POST, or the key in an `X-Sobre-Key` header). Calling it starts the import in the background and answers at once (`202`). For an Airtable automation (when a record is created or updated, send a request) or an external cron. One key of 32 characters per API, compared in constant time, a new one on request; a wrong key gets a `401` and starts nothing. The automatic import at the frequency goes on.
+To import as soon as the data change, without waiting for the automatic import: another service calls a secret address of the site, and the import of that API starts at once (a webhook). Off by default: in the API settings, under the frequency, tick "Also import when another service asks for it" and the secret address shows, with a Copy button and how to use it.
+
+* Address: `/wp-json/sobre-api-content/v1/import/<API>?key=<key>` (GET or POST, or the key in an `X-Sobre-Key` header instead of `key=`). It answers at once (`202`) and the import runs in the background. The automatic import at the frequency goes on.
+* Airtable: Automations, trigger "When a record is created" or "When a record is updated", action "Run a script": `await fetch('<secret address>', { method: 'POST' });`
+* Make or Zapier: an HTTP module or Webhooks by Zapier, POST to the secret address. Cron of the server: `curl -X POST '<secret address>'`.
+* One key of 32 characters per API, compared in constant time, a new one on request (the old address stops working); a wrong key gets a `401` and starts nothing.
 
 = History =
 

@@ -130,6 +130,7 @@ final class Page {
 			'locked' => ['warning', __('Another import is running: try again in a few minutes.', 'sobre-api-content')],
 			'deleted' => ['success', __('Imported contents deleted.', 'sobre-api-content')],
 			'cleared' => ['success', __('History cleared.', 'sobre-api-content')],
+			'join-refused' => ['warning', __('API saved, without some linked resources: each line needs a name, the field of the identifier and an address with {id}, on the same host as the route (the token of the API is never sent to another site).', 'sobre-api-content')],
 			'missing' => ['error', __('This API or route no longer exists.', 'sobre-api-content')],
 		];
 		if (isset($messages[$key])) {

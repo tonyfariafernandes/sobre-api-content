@@ -45,6 +45,10 @@ final class Importer {
 		$seen = [];
 		$complete = true;
 		$fetched = 0;
+		// Linked resources asked once per import; parents set once every route is imported
+		$cache = [];
+		$calls = 0;
+		$pending = [];
 		try {
 			foreach ($api['routes'] ?? [] as $route_id => $route) {
 				if (!self::route_ready($route, $run)) {
@@ -64,14 +68,29 @@ final class Importer {
 				$fetched += count($items);
 				/* translators: 1: route name, 2: number of items */
 				Log::step($run, 'info', sprintf(__('Route "%1$s": %2$d items received.', 'sobre-api-content'), $route['name'], count($items)));
+				$parents = array_values(array_filter($route['fields'], function ($field) {
+					return $field['type'] === 'parent';
+				}));
+				$before = $calls;
 				foreach ($items as $item) {
+					if (is_array($item) && !empty($route['joins'])) {
+						$item = Client::with_joins($item, $route, $api_id, $api, $run, $cache, $calls);
+					}
 					[$action, $post_id, $images] = is_array($item) ? self::item($item, $api_id, $route_id, $route, $run) : ['skipped', 0, true];
+					// Unchanged items too: the parent may have been imported (or imported again) since
+					foreach ($post_id ? $parents : [] as $field) {
+						$pending[] = [$post_id, $field, Client::field($item, $field)];
+					}
 					$summary[$action === 'error' ? 'errors' : $action]++;
 					// An image not downloaded is an error, but the post itself is there
 					$summary['errors'] += $images ? 0 : 1;
 					if ($post_id) {
 						$seen[$post_id] = true;
 					}
+				}
+				if ($calls > $before) {
+					/* translators: 1: route name, 2: number of calls */
+					Log::step($run, 'info', sprintf(__('Route "%1$s": %2$d linked resources read.', 'sobre-api-content'), $route['name'], min($calls, Client::MAX_JOIN_CALLS) - min($before, Client::MAX_JOIN_CALLS)));
 				}
 			}
 			if ($complete && ($fetched > 0 || !self::count($api_id))) {
@@ -81,6 +100,8 @@ final class Importer {
 			} else {
 				Log::step($run, 'warning', __('Incomplete import: no content deleted.', 'sobre-api-content'));
 			}
+			// After the deletion: a post is never placed under a post that has just been deleted
+			self::parents($pending, $run);
 		} catch (\Throwable $e) {
 			Log::step($run, 'error', $e->getMessage());
 			$summary['errors']++;
@@ -189,6 +210,9 @@ final class Importer {
 						$terms[$field['taxonomy']] = array_merge($terms[$field['taxonomy']] ?? [], self::terms($value, $field, $item, $run));
 					}
 					break;
+				case 'parent':
+					// Set by parents() once every route of the API is imported
+					break;
 				case 'featured_image':
 					$complete = Media::featured($post_id, $item, $field, $run) && $complete;
 					break;
@@ -227,6 +251,42 @@ final class Importer {
 		}
 
 		return md5((string) wp_json_encode($values));
+	}
+
+	/**
+	 * Parents of the imported posts: the identifier of the parent item is looked for among the posts of the target
+	 * route (the same one or another), by the same key as the import (route and identifier), so the target route may
+	 * come before or after. A parent that finds no post is reported in the history and tried again at the next import.
+	 */
+	private static function parents(array $pending, string $run): void {
+		$posts = [];
+		$missing = [];
+		foreach ($pending as [$post_id, $field, $reference]) {
+			if (is_array($reference) && Client::is_list($reference)) {
+				$reference = $reference[0] ?? null;
+			}
+			if (is_array($reference)) {
+				$reference = $reference['id'] ?? null;
+			}
+			$parent = 0;
+			if (is_scalar($reference) && !is_bool($reference) && (string) $reference !== '') {
+				$key = md5($field['target'] . '|' . $reference);
+				$posts[$key] = $posts[$key] ?? self::find($key);
+				if (!$posts[$key]) {
+					$missing[$field['label']][(string) $reference] = true;
+				} elseif ($posts[$key] !== $post_id) {
+					$parent = $posts[$key];
+				}
+			}
+			if ((int) wp_get_post_parent_id($post_id) !== $parent) {
+				wp_update_post(['ID' => $post_id, 'post_parent' => $parent]);
+			}
+		}
+		foreach ($missing as $label => $references) {
+			$references = array_keys($references);
+			/* translators: 1: label of the field, 2: number of references, 3: some of them */
+			Log::step($run, 'warning', sprintf(__('Field "%1$s": %2$d references point to no imported item (%3$s). They are tried again at each import.', 'sobre-api-content'), $label, count($references), implode(', ', array_slice($references, 0, 5)) . (count($references) > 5 ? '…' : '')));
+		}
 	}
 
 	/** Post of an identifier, or 0. */

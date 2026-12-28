@@ -36,10 +36,27 @@ final class Mapping {
 		return $data;
 	}
 
+	/** The first item with its linked resources (@name), kept 10 minutes like the sample, for the lists of paths. */
+	private static function with_joins(array $item, string $api_id, array $api, string $route_id, array $route): array {
+		$key = 'sobre_api_content_joined_' . md5($api_id . '/' . $route_id . '/' . wp_json_encode($route['joins']) . '/' . wp_json_encode($item));
+		$joined = empty($_GET['refresh']) ? get_transient($key) : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reads the API again, changes nothing
+		if (!is_array($joined)) {
+			$cache = [];
+			$calls = 0;
+			$joined = Client::with_joins($item, $route, $api_id, $api, '', $cache, $calls);
+			set_transient($key, $joined, 10 * MINUTE_IN_SECONDS);
+		}
+
+		return $joined;
+	}
+
 	public static function render(string $api_id, array $api, string $route_id, array $route): void {
 		$data = self::sample($api_id, $api, $route_id, $route);
 		$items = is_wp_error($data) ? [] : Client::list($data, $route['items_path']);
-		$paths = $items ? Client::paths($items[0]) : [];
+		if ($items && is_array($items[0]) && !empty($route['joins'])) {
+			$items[0] = self::with_joins($items[0], $api_id, $api, $route_id, $route);
+		}
+		$paths = $items && is_array($items[0]) ? Client::paths($items[0]) : [];
 		$lists = is_wp_error($data) ? [] : array_filter(Client::paths($data), function ($path) {
 			return $path[0] === 'list';
 		});
@@ -133,7 +150,9 @@ final class Mapping {
 			</table>
 
 			<h3 id="sobre-api-other-fields"><?php esc_html_e('Other fields', 'sobre-api-content'); ?></h3>
-			<?php self::fields($route, $paths); ?>
+			<?php self::fields($route, $paths, array_map(function ($r) {
+				return $r['name'];
+			}, $api['routes'] ?? [])); ?>
 			<?php submit_button(__('Save the field mapping', 'sobre-api-content')); ?>
 		</form>
 		<?php self::help($route); ?>
@@ -169,7 +188,7 @@ final class Mapping {
 	}
 
 	/** Two columns: the list of the fields, and the settings of the chosen one. */
-	private static function fields(array $route, array $paths): void {
+	private static function fields(array $route, array $paths, array $targets): void {
 		$taxonomies = get_object_taxonomies($route['post_type'], 'objects');
 		$types = Settings::type_labels();
 		?>
@@ -190,14 +209,14 @@ final class Mapping {
 			<div class="sobre-api-mapping-panels" id="sobre-api-field-panels">
 				<?php
 				foreach ($route['fields'] as $i => $field) {
-					self::panel((string) $i, $field, $paths, $taxonomies);
+					self::panel((string) $i, $field, $paths, $taxonomies, $targets);
 				}
 				?>
 				<p class="description sobre-api-mapping-empty"><?php esc_html_e('Choose a field in the list, or add one.', 'sobre-api-content'); ?></p>
 			</div>
 		</div>
 		<template id="sobre-api-tpl-item"><?php self::item('__ROW__', ['path' => '', 'type' => 'text'], $types); ?></template>
-		<template id="sobre-api-tpl-panel"><?php self::panel('__ROW__', ['path' => '', 'type' => 'text'], $paths, $taxonomies); ?></template>
+		<template id="sobre-api-tpl-panel"><?php self::panel('__ROW__', ['path' => '', 'type' => 'text'], $paths, $taxonomies, $targets); ?></template>
 		<?php
 	}
 
@@ -215,7 +234,7 @@ final class Mapping {
 	}
 
 	/** Settings of a field, one under the other, each with its explanation. */
-	private static function panel(string $row, array $field, array $paths, array $taxonomies): void {
+	private static function panel(string $row, array $field, array $paths, array $taxonomies, array $targets): void {
 		$name = 'mapping[fields][' . $row . ']';
 		$id = 'sobre-field-' . $row;
 		$fallback = (int) ($field['fallback'] ?? 0);
@@ -234,6 +253,7 @@ final class Mapping {
 			'featured_image' => __('Downloaded to the Media Library and set as the featured image. Downloaded again only when the image changes (see Image identifier): the file is replaced under the same attachment ID, so the references to it stay valid, and its metadata and cache are updated. Deleted with the post.', 'sobre-api-content'),
 			'publication_date' => __('The date of the post. A future date schedules the post.', 'sobre-api-content'),
 			'taxonomy' => __('The terms of the post in a taxonomy of its post type: a text, a list of texts or a list of objects. They replace the terms of the post at each import.', 'sobre-api-content'),
+			'parent' => __('The field gives the identifier of the parent item, in this route or another one: the post is placed under the post imported from it (page hierarchy). Solved after every route of the API is imported.', 'sobre-api-content'),
 		];
 		?>
 		<div class="sobre-api-panel" id="<?php echo esc_attr($id); ?>">
@@ -322,6 +342,17 @@ final class Mapping {
 						<p class="description"><?php esc_html_e('Detected: ISO 8601 (2026-12-15T10:30:00Z) and most usual formats, or a Unix timestamp in seconds or milliseconds. Choose a format only for dates like 15/12/2026, which could be read the other way round.', 'sobre-api-content'); ?></p>
 					</td>
 				</tr>
+				<tr class="sobre-api-opt sobre-api-opt-relation">
+					<th scope="row"><label for="<?php echo esc_attr($id . '-target'); ?>"><?php esc_html_e('Route of the parents', 'sobre-api-content'); ?></label></th>
+					<td>
+						<select id="<?php echo esc_attr($id . '-target'); ?>" name="<?php echo esc_attr($name . '[target]'); ?>">
+							<?php foreach ($targets as $target => $target_name) : ?>
+								<option value="<?php echo esc_attr($target); ?>" <?php selected($field['target'] ?? '', $target); ?>><?php echo esc_html($target_name); ?></option>
+							<?php endforeach; ?>
+						</select>
+						<p class="description"><?php esc_html_e('The route of this API that imports the parent items (often this one). The value of the field is compared with the Identifier of that route (id for Airtable): set it in the mapping of that route.', 'sobre-api-content'); ?></p>
+					</td>
+				</tr>
 				<tr class="sobre-api-opt sobre-api-opt-taxonomy">
 					<th scope="row"><label for="<?php echo esc_attr($id . '-taxonomy'); ?>"><?php esc_html_e('Taxonomy', 'sobre-api-content'); ?></label></th>
 					<td>
@@ -387,7 +418,9 @@ final class Mapping {
 			Page::back([], 'missing');
 		}
 		$input = (array) wp_unslash($_POST['mapping'] ?? []); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- cleaned field by field in sanitize_mapping()
-		[$route, $errors] = Settings::sanitize_mapping($input, $apis[$api_id]['routes'][$route_id]);
+		[$route, $errors] = Settings::sanitize_mapping($input, $apis[$api_id]['routes'][$route_id], array_map(function ($r) {
+			return $r['name'];
+		}, $apis[$api_id]['routes']));
 		$apis[$api_id]['routes'][$route_id] = $route;
 		Settings::save($apis);
 		if ($errors) {

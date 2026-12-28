@@ -13,6 +13,8 @@ final class Client {
 
 	/** Safety limit when the pagination has no maximum. */
 	const MAX_PAGES = 500;
+	/** Linked resources asked to the API during one import, at most. */
+	const MAX_JOIN_CALLS = 500;
 
 	/** Bearer token of an API, '' when it needs none, or an error. */
 	public static function token(string $api_id, array $api) {
@@ -170,6 +172,57 @@ final class Client {
 		}
 
 		return $items;
+	}
+
+	/**
+	 * An item with its linked resources: for each line of the route ("client", path customer_id, address
+	 * https://api.example.com/customers/{id}), the resource of the identifier read in the item is asked to the API and
+	 * nested under @client (a list of identifiers gives a list of resources). Nothing is flattened: the mapping reads
+	 * @client.name, which cannot collide with a field of the API. Each resource is asked once per import ($cache), and
+	 * at most MAX_JOIN_CALLS times in all ($calls); a resource that cannot be read is left empty, with a warning.
+	 */
+	public static function with_joins(array $item, array $route, string $api_id, array $api, string $run, array &$cache, int &$calls): array {
+		foreach ($route['joins'] ?? [] as $join) {
+			if (!Settings::join_url_ok($join['url'], $route['url'])) {
+				continue;
+			}
+			$value = self::value($item, $join['path']);
+			$ids = is_array($value) && self::is_list($value) ? $value : [$value];
+			$found = [];
+			foreach ($ids as $id) {
+				if (!is_scalar($id) || is_bool($id) || (string) $id === '' || strlen((string) $id) > 200) {
+					continue;
+				}
+				$key = $join['name'] . '|' . $id;
+				if (!array_key_exists($key, $cache)) {
+					$cache[$key] = null;
+					if ($calls >= self::MAX_JOIN_CALLS) {
+						if ($calls++ === self::MAX_JOIN_CALLS) {
+							/* translators: %d: maximum number of calls */
+							Log::step($run, 'warning', sprintf(__('Linked resources: limit of %d calls reached for this import, the next ones are left empty.', 'sobre-api-content'), self::MAX_JOIN_CALLS));
+						}
+						continue;
+					}
+					$calls++;
+					$token = self::token($api_id, $api);
+					// The identifier is encoded: "../admin" or "?x=" cannot change the address
+					$url = str_replace('{id}', rawurlencode((string) $id), $join['url']);
+					$data = is_wp_error($token) ? $token : self::get($url, $token);
+					if (is_wp_error($data)) {
+						/* translators: 1: name of the linked resource, 2: identifier, 3: error message */
+						Log::step($run, 'warning', sprintf(__('Linked resource "%1$s" %2$s not read: %3$s', 'sobre-api-content'), $join['name'], (string) $id, $data->get_error_message()));
+					} else {
+						$cache[$key] = $data;
+					}
+				}
+				if ($cache[$key] !== null) {
+					$found[] = $cache[$key];
+				}
+			}
+			$item['@' . $join['name']] = is_array($value) && self::is_list($value) ? $found : ($found[0] ?? null);
+		}
+
+		return $item;
 	}
 
 	/** The list of items of an answer: at the given path, else the answer itself or a usual key (data, records, items, results). */
