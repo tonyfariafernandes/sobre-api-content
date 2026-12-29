@@ -205,6 +205,25 @@ final class Mapping {
 						<p class="description"><?php esc_html_e('Finds the post again at each import, to update it instead of creating another one. Choose a field that never changes (id). With the title, a renamed item becomes a new post.', 'sobre-api-content'); ?></p>
 					</td>
 				</tr>
+				<?php $mode = Languages::mode($route); ?>
+				<?php if ($mode === 'field') : ?>
+					<tr>
+						<th scope="row"><label for="sobre-map-lang"><?php esc_html_e('Language', 'sobre-api-content'); ?></label></th>
+						<td>
+							<?php self::path('sobre-map-lang', 'mapping[lang_path]', $route['lang_path'] ?? '', $paths, __('Choose a field', 'sobre-api-content'), true); ?>
+							<p class="description"><?php esc_html_e('The field that gives the language of each item: fr, fr_FR, fr-FR or Français all give French. An item in a language the site does not have is skipped.', 'sobre-api-content'); ?></p>
+						</td>
+					</tr>
+				<?php endif; ?>
+				<?php if ($mode === 'one' || $mode === 'field') : ?>
+					<tr>
+						<th scope="row"><label for="sobre-map-translation"><?php esc_html_e('Translation key', 'sobre-api-content'); ?></label></th>
+						<td>
+							<?php self::path('sobre-map-translation', 'mapping[translation_path]', $route['translation_path'] ?? '', $paths, __('None', 'sobre-api-content')); ?>
+							<p class="description"><?php esc_html_e('A field with the same value in an item and in its translations (a reference, a code): the posts that share it are linked as translations, even from another route of this API (a route per language). Optional.', 'sobre-api-content'); ?></p>
+						</td>
+					</tr>
+				<?php endif; ?>
 			</table>
 
 			<h3 id="sobre-api-other-fields"><?php esc_html_e('Other fields', 'sobre-api-content'); ?></h3>

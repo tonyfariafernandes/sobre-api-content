@@ -3,7 +3,7 @@
  * Plugin Name:       Sobre API Content
  * Plugin URI:        https://github.com/tonyfariafernandes/sobre-api-content
  * Description:       Imports the contents of REST APIs into WordPress posts, on a schedule: field mapping without code, images in the Media Library, block bindings.
- * Version:           1.3.2
+ * Version:           1.4.0
  * Requires at least: 6.7
  * Requires PHP:      7.4
  * Author:            Tony Faria-Fernandes
@@ -16,7 +16,7 @@
 
 defined('ABSPATH') || exit;
 
-define('SOBRE_API_CONTENT_VERSION', '1.3.2');
+define('SOBRE_API_CONTENT_VERSION', '1.4.0');
 define('SOBRE_API_CONTENT_FILE', __FILE__);
 define('SOBRE_API_CONTENT_DIR', __DIR__);
 

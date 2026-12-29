@@ -58,7 +58,8 @@ A custom field is saved under its **key**, unique in the route: a key used twice
 
 With Polylang, a route of a translated post type has a **Languages** setting (without Polylang, nothing changes):
 
-* **One language**: every item becomes a post in the chosen language.
+* **One language**: every item becomes a post in the chosen language. With a **translation key** (mapping), the posts of several routes of the API, one route per language, are linked as translations.
+* **One item per language, its language given by a field** (`"lang": "en"`): the mapping says which field gives the **language** (`fr`, `fr_FR`, `fr-FR` or `Français` give French; an item in a language the site does not have is skipped and reported) and which field is the **translation key** shared by an item and its translations (a reference, a code). Two posts of the same language under one key: the first one is linked, the other is reported.
 * **Every language in each item, one column per language** (Airtable: "Title - FR", "Title - EN"): the mapping is done once, in the **language of the mapping**. Above the mapping, **Language shown** switches to another language: the screen then only shows, for the title and each field, its **column in that language** (one choice per field, whatever the number of languages); the rest of the mapping is set once, in the language of the mapping. An empty column gives the same value in every language (price, image). **Fill with the markers** fills the empty columns from the markers set in the route (`- FR`, `- EN`: `fields.Title - FR` gives `fields.Title - EN`), without touching the ones already set; a column the API does not have shows in orange. Without a title column, a language is not imported.
 * Each item becomes one post per ticked language, linked as translations of each other. A language whose title is empty in an item is skipped for that item. The posts of the language of the mapping keep the key of a site in one language: turning the languages on later keeps the posts already imported.
 * **Terms** of a taxonomy translated by Polylang: Polylang is the reference. A post in another language gets the translations of the terms of the language of the mapping, as set in Polylang (Terms > translations column). A term without translation is reported in the history; the post then gets the term of its own column in its language (created if asked, never linked), or nothing for a field without column in that language. The plugin never links terms itself: translate a term once in Polylang, the next imports use it, even for posts that did not change.
@@ -137,6 +138,10 @@ Each imported post has a small "Imported from an API" box on its edit screen.
 English, French included (`languages/`).
 
 ## Changelog
+
+### 1.4.0
+* Polylang: a route per language, its posts linked as translations by a translation key shared by the routes of the API (case A).
+* Polylang: one item per language, its language read in a field (fr, fr_FR, fr-FR or Français give French; an unknown language is skipped and reported), linked by a translation key (case C).
 
 ### 1.3.2
 * WordPress 7.2+: an imported post shows "Sobre API" and its route in the summary of the editor (Entity Fields API, no meta box), with a native popover for the administrators: where the fields come from, and links to the imports and to the mapping. Before 7.2, the meta box stays.

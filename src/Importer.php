@@ -15,6 +15,8 @@ final class Importer {
 	const SOURCE = '_sobre_api_source';
 	const ROUTE = '_sobre_api_route';
 	const KEY = '_sobre_api_key';
+	/** Key shared by the translations of an item (Polylang, one item per language): md5 of the API and of its value. */
+	const TRANSLATION = '_sobre_api_translation';
 	const HASH = '_sobre_api_hash';
 	const LOCK = 'sobre_api_content_lock';
 
@@ -49,6 +51,9 @@ final class Importer {
 		$cache = [];
 		$calls = 0;
 		$pending = [];
+		// Polylang, one item per language: translation keys written, languages of the site not found
+		$linked = false;
+		$unknown = [];
 		try {
 			foreach ($api['routes'] ?? [] as $route_id => $route) {
 				if (!self::route_ready($route, $run)) {
@@ -73,7 +78,8 @@ final class Importer {
 				}));
 				$before = $calls;
 				// Polylang: the languages of the route (the source first), each one read in its own columns; else one pass
-				$languages = Languages::of_route($route) ?: ['' => ''];
+				$mode = Languages::mode($route);
+				$languages = $mode === 'field' ? [] : (Languages::of_route($route) ?: ['' => '']);
 				$source = (string) array_key_first($languages);
 				$routes = [];
 				foreach ($languages as $language => $marker) {
@@ -89,7 +95,25 @@ final class Importer {
 						$item = Client::with_joins($item, $route, $api_id, $api, $run, $cache, $calls);
 					}
 					$posts = [];
-					foreach ($routes as $language => $localized) {
+					$item_routes = $routes;
+					if ($mode === 'field') {
+						// One item per language: its language is read in a field; an item in no language of the site is skipped
+						$value = is_array($item) ? Client::value($item, (string) ($route['lang_path'] ?? '')) : null;
+						$language = Languages::from_value($value);
+						if ($language === '') {
+							$summary['skipped']++;
+							$shown = is_scalar($value) ? (string) $value : '';
+							if (empty($unknown[$route_id][$shown])) {
+								$unknown[$route_id][$shown] = true;
+								/* translators: 1: route name, 2: value of the language field */
+								Log::step($run, 'warning', sprintf(__('Route "%1$s": the language "%2$s" is not a language of the site (Polylang), its items are skipped.', 'sobre-api-content'), $route['name'], $shown));
+							}
+							continue;
+						}
+						$item_routes = [$language => $route];
+						$source = $language;
+					}
+					foreach ($item_routes as $language => $localized) {
 						// The source language keeps the key of a site in one language: the posts imported before stay the same
 						$suffix = $language === $source ? '' : (string) $language;
 						[$action, $post_id, $images] = is_array($item) ? self::item($item, $api_id, $route_id, $localized, $run, $suffix, (string) $language) : ['skipped', 0, true];
@@ -106,6 +130,9 @@ final class Importer {
 							if ($language !== '') {
 								Languages::set_post($post_id, (string) $language);
 								$posts[$language] = $post_id;
+								if ($mode !== 'columns') {
+									$linked = self::translation_key($post_id, $item, $route, $api_id) || $linked;
+								}
 								// Unchanged post of another language: its terms follow the translations made in Polylang since
 								if ($action === 'unchanged' && $suffix !== '') {
 									self::translated_terms_of($post_id, $item, $localized, $run, (string) $language);
@@ -129,6 +156,9 @@ final class Importer {
 			}
 			// After the deletion: a post is never placed under a post that has just been deleted
 			self::parents($pending, $run);
+			if ($linked) {
+				self::link_translations($api_id, $run);
+			}
 		} catch (\Throwable $e) {
 			Log::step($run, 'error', $e->getMessage());
 			$summary['errors']++;
@@ -349,6 +379,52 @@ final class Importer {
 	}
 
 	/** Key of an item: route and identifier, plus the language for the languages other than the source. */
+	/** The translation key of a post (one item per language): written when the route has one. True when it has one. */
+	private static function translation_key(int $post_id, array $item, array $route, string $api_id): bool {
+		$value = ($route['translation_path'] ?? '') !== '' ? Client::value($item, $route['translation_path']) : null;
+		if (!is_scalar($value) || trim((string) $value) === '') {
+			delete_post_meta($post_id, self::TRANSLATION);
+
+			return false;
+		}
+		$key = md5($api_id . '|' . trim((string) $value));
+		if (get_post_meta($post_id, self::TRANSLATION, true) !== $key) {
+			update_post_meta($post_id, self::TRANSLATION, $key);
+		}
+
+		return true;
+	}
+
+	/**
+	 * Links as translations the posts of an API that share a translation key, whatever their route (case A: a route per
+	 * language; case C: the language in a field). Two posts of the same language under one key: the first one is kept.
+	 */
+	private static function link_translations(string $api_id, string $run): void {
+		$ids = self::query($api_id, ['posts_per_page' => -1, 'no_found_rows' => true, 'orderby' => 'ID', 'order' => 'ASC', 'meta_query' => [['key' => self::TRANSLATION, 'compare' => 'EXISTS']]])->posts; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- the posts of one API
+		update_meta_cache('post', $ids);
+		$groups = [];
+		$twice = 0;
+		foreach ($ids as $id) {
+			$language = function_exists('pll_get_post_language') ? (string) pll_get_post_language($id) : '';
+			$key = (string) get_post_meta($id, self::TRANSLATION, true);
+			if ($language === '' || $key === '') {
+				continue;
+			}
+			if (isset($groups[$key][$language])) {
+				$twice++;
+				continue;
+			}
+			$groups[$key][$language] = (int) $id;
+		}
+		foreach ($groups as $posts) {
+			Languages::link_posts($posts);
+		}
+		if ($twice) {
+			/* translators: %d: number of posts */
+			Log::step($run, 'warning', sprintf(_n('%d post shares its translation key with another post of the same language: it is not linked.', '%d posts share their translation key with another post of the same language: they are not linked.', $twice, 'sobre-api-content'), $twice));
+		}
+	}
+
 	public static function key(string $route_id, string $identifier, string $suffix = ''): string {
 		return md5($route_id . '|' . $identifier . ($suffix !== '' ? '|' . $suffix : ''));
 	}

@@ -572,6 +572,11 @@ input[data-sobre-key].is-missing {
 
 /* Languages of a route (Polylang): the choices only for a translated post type, the columns only when chosen */
 .sobre-api-languages-on,
+/* One item per language: its language comes from a field, no language to choose here */
+.sobre-api-languages-on:has(input[value="field"]:checked) .sobre-api-languages-source {
+	display: none;
+}
+
 .sobre-api-languages-columns {
 	display: none;
 }

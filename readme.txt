@@ -4,7 +4,7 @@ Tags: api, import, rest api, airtable, block bindings
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.2
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,9 +58,8 @@ Everything is in Tools > Sobre API Content, in three tabs.
 
 = Languages (Polylang) =
 
-* With Polylang, a route of a translated post type has a Languages setting: one language, or every language in each item, one column per language ("Title - FR", "Title - EN").
-* The mapping is done once, in the language of the mapping; switching the language shown gives, for the title and each field, its column in that language (empty: the same value in every language). The markers of the route (`- FR`, `- EN`) fill the empty columns in one click.
-* Each item becomes one post per language, linked as translations; terms of a translated taxonomy are the translations set in Polylang (a term without translation is reported, the plugin never links terms itself); an item that disappears is deleted in every language.
+* With Polylang, a route of a translated post type gives its languages in one of three ways: one language (a route per language, linked by a translation key), every language in each item (one column per language, chosen in the mapping), or one item per language (its language read in a field, linked by a translation key).
+* Terms take the translations set in Polylang; an item that disappears is deleted in every language. Details in the README.
 
 = Imports =
 
@@ -143,6 +142,10 @@ Requests go through `wp_safe_remote_get()`, which refuses local addresses. Allow
 English, French.
 
 == Changelog ==
+
+= 1.4.0 =
+* Polylang: a route per language, its posts linked as translations by a translation key shared by the routes of the API (case A).
+* Polylang: one item per language, its language read in a field (fr, fr_FR, fr-FR or Français give French; an unknown language is skipped and reported), linked by a translation key (case C).
 
 = 1.3.2 =
 * WordPress 7.2+: an imported post shows "Sobre API" and its route in the summary of the editor (Entity Fields API, no meta box), with a native popover for the administrators: where the fields come from, and links to the imports and to the mapping. Before 7.2, the meta box stays.

@@ -355,10 +355,11 @@ final class Connections {
 					<fieldset>
 						<legend class="screen-reader-text"><?php esc_html_e('Languages', 'sobre-api-content'); ?></legend>
 						<label><input type="radio" name="<?php echo esc_attr($name . '[mode]'); ?>" value="one" <?php checked($settings['mode'], 'one'); ?>> <?php esc_html_e('One language', 'sobre-api-content'); ?></label><br>
-						<label><input type="radio" name="<?php echo esc_attr($name . '[mode]'); ?>" value="columns" <?php checked($settings['mode'], 'columns'); ?>> <?php esc_html_e('Every language in each item, one column per language', 'sobre-api-content'); ?></label>
+						<label><input type="radio" name="<?php echo esc_attr($name . '[mode]'); ?>" value="columns" <?php checked($settings['mode'], 'columns'); ?>> <?php esc_html_e('Every language in each item, one column per language', 'sobre-api-content'); ?></label><br>
+						<label><input type="radio" name="<?php echo esc_attr($name . '[mode]'); ?>" value="field" <?php checked($settings['mode'], 'field'); ?>> <?php esc_html_e('One item per language, its language given by a field', 'sobre-api-content'); ?></label>
 					</fieldset>
-					<p>
-						<label for="<?php echo esc_attr('sobre-lang-' . $id); ?>"><?php esc_html_e('Language of the mapping', 'sobre-api-content'); ?></label>
+					<p class="sobre-api-languages-source">
+						<label for="<?php echo esc_attr('sobre-lang-' . $id); ?>"><?php esc_html_e('Language of the contents', 'sobre-api-content'); ?></label>
 						<select id="<?php echo esc_attr('sobre-lang-' . $id); ?>" name="<?php echo esc_attr($name . '[source]'); ?>">
 							<?php foreach ($all as $slug => $language) : ?>
 								<option value="<?php echo esc_attr($slug); ?>" <?php selected($settings['source'], $slug); ?>><?php echo esc_html($language); ?></option>

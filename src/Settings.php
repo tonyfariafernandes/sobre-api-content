@@ -177,6 +177,8 @@ final class Settings {
 			'items_path' => $saved['items_path'] ?? '',
 			'key_path' => $saved['key_path'] ?? '',
 			'title_path' => $saved['title_path'] ?? '',
+			'lang_path' => $saved['lang_path'] ?? '',
+			'translation_path' => $saved['translation_path'] ?? '',
 			// The mapping is saved by its own form: kept as it is when the route is saved
 			'fields' => $saved['fields'] ?? [],
 			'groups' => $saved['groups'] ?? [],
@@ -235,7 +237,7 @@ final class Settings {
 		$markers = isset($input['markers']) ? self::sanitize_markers((array) $input['markers']) : (array) ($saved['markers'] ?? []);
 
 		return [
-			'mode' => ($input['mode'] ?? '') === 'columns' ? 'columns' : 'one',
+			'mode' => in_array($input['mode'] ?? '', ['columns', 'field'], true) ? $input['mode'] : 'one',
 			'source' => isset($all[$input['source'] ?? '']) ? $input['source'] : Languages::default_language(),
 			'markers' => $markers,
 			'import' => array_values(array_intersect(array_map('strval', (array) ($input['import'] ?? [])), array_keys($all))),
@@ -302,6 +304,9 @@ final class Settings {
 		$route['items_path'] = self::path($input['items_path'] ?? '');
 		$route['key_path'] = self::path($input['key_path'] ?? '');
 		$route['title_path'] = self::path($input['title_path'] ?? '');
+		// Polylang, one item per language: the field that gives its language, the field shared by its translations
+		$route['lang_path'] = self::path($input['lang_path'] ?? '');
+		$route['translation_path'] = self::path($input['translation_path'] ?? '');
 		$route['fields'] = [];
 		$keys = [];
 		// Columns of the other languages (Polylang): language => path, only the ones filled. Polylang turned off for a

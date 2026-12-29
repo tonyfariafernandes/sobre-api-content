@@ -73,6 +73,47 @@ final class Languages {
 		return $languages;
 	}
 
+	/**
+	 * How a route gives the languages, when Polylang translates its post type: one (every item in one language, case A
+	 * with a route per language), columns (every language in each item), field (one item per language, its language read
+	 * in a field). Empty without Polylang.
+	 */
+	public static function mode(array $route): string {
+		if (!self::translatable_post_type($route['post_type'] ?? '')) {
+			return '';
+		}
+		$mode = $route['languages']['mode'] ?? 'one';
+
+		return in_array($mode, ['columns', 'field'], true) ? $mode : 'one';
+	}
+
+	/**
+	 * The language of a value read in an item: its slug (fr), its locale (fr_FR, fr-FR) or its name (Français), whatever
+	 * the case; else the language of its first two letters (fr-CA gives fr when the site has no fr-CA). '' when the site
+	 * has no such language.
+	 */
+	public static function from_value($value): string {
+		if (!is_scalar($value) || trim((string) $value) === '' || !self::active()) {
+			return '';
+		}
+		$value = strtolower(str_replace('-', '_', trim((string) $value)));
+		$slugs = (array) pll_languages_list(['fields' => 'slug']);
+		$locales = (array) pll_languages_list(['fields' => 'locale']);
+		$names = (array) pll_languages_list(['fields' => 'name']);
+		foreach ($slugs as $i => $slug) {
+			if ($value === strtolower($slug) || $value === strtolower((string) ($locales[$i] ?? '')) || $value === strtolower(remove_accents((string) ($names[$i] ?? ''))) || $value === strtolower((string) ($names[$i] ?? ''))) {
+				return (string) $slug;
+			}
+		}
+		foreach ($slugs as $i => $slug) {
+			if (substr($value, 0, 2) === substr(strtolower((string) ($locales[$i] ?? $slug)), 0, 2)) {
+				return (string) $slug;
+			}
+		}
+
+		return '';
+	}
+
 	/** A path of the source language turned into the one of another language: its marker replaced, else unchanged. */
 	public static function path(string $path, string $source_marker, string $marker): string {
 		if ($path === '' || $source_marker === '' || $marker === '' || $source_marker === $marker) {
