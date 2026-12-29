@@ -51,6 +51,16 @@ Types come in two groups in the list: the ones that **fill the post** (native co
 * **Parent post** (a field type): the field gives the identifier of the parent item, in the same route or another one of the API; the post is placed under the post imported from it (page hierarchy, addresses like `/services/web-design/`). Parents are set at the end of the import, once every route is imported, and again at each import; a parent that finds no post is reported in the history.
 * **For developers**: a linked resource is a join done by the plugin, its result embedded under `@name` in the item; nothing is flattened, so no name can collide with a field of the API. When the API offers expansion (a parameter like `expand=customer` or `_embed`), use it instead: the resource comes embedded in the answer and the mapping reads `customer.name`, without any extra call.
 
+### Languages (Polylang)
+
+With Polylang, a route of a translated post type has a **Languages** setting (without Polylang, nothing changes):
+
+* **One language**: every item becomes a post in the chosen language.
+* **Every language in each item, one column per language** (Airtable: "Title - FR", "Title - EN"): the mapping is done once, in the **language of the mapping**. Above the mapping, **Language shown** switches to another language: the screen then only shows, for the title and each field, its **column in that language** (one choice per field, whatever the number of languages); the rest of the mapping is set once, in the language of the mapping. An empty column gives the same value in every language (price, image). **Fill with the markers** fills the empty columns from the markers set in the route (`- FR`, `- EN`: `fields.Title - FR` gives `fields.Title - EN`), without touching the ones already set; a column the API does not have shows in orange. Without a title column, a language is not imported.
+* Each item becomes one post per ticked language, linked as translations of each other. A language whose title is empty in an item is skipped for that item. The posts of the language of the mapping keep the key of a site in one language: turning the languages on later keeps the posts already imported.
+* Terms of a taxonomy translated by Polylang are created in the language of the post, and linked as translations rank by rank (Range FR "Pains" with Range EN "Breads" when both columns list them in the same order).
+* An item that disappears from the API is deleted in every language.
+
 ### Imports
 
 The state of each API: last import and its result (created, updated, unchanged, skipped, deleted, errors), next automatic import (its last import, manual or automatic, plus its frequency: imported by hand at 18:10 every 20 minutes, next at 18:30), a warning when an import is more than 10 minutes late (the WordPress cron only runs when the site gets visits), number of imported contents, and two actions: **Import now** and **Delete the imported contents** (with their images).

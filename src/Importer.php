@@ -72,20 +72,56 @@ final class Importer {
 					return $field['type'] === 'parent';
 				}));
 				$before = $calls;
+				// Polylang: the languages of the route (the source first), each one read in its own columns; else one pass
+				$languages = Languages::of_route($route) ?: ['' => ''];
+				$source = (string) array_key_first($languages);
+				$routes = [];
+				foreach ($languages as $language => $marker) {
+					$routes[$language] = $language === $source ? $route : Languages::localize($route, (string) $language, $languages[$source], $marker, $source);
+					if ($routes[$language] === null) {
+						unset($routes[$language]);
+						/* translators: 1: route name, 2: language */
+						Log::step($run, 'warning', sprintf(__('Route "%1$s": no title column in %2$s in the mapping, this language is not imported.', 'sobre-api-content'), $route['name'], Languages::all()[$language] ?? $language));
+					}
+				}
 				foreach ($items as $item) {
 					if (is_array($item) && !empty($route['joins'])) {
 						$item = Client::with_joins($item, $route, $api_id, $api, $run, $cache, $calls);
 					}
-					[$action, $post_id, $images] = is_array($item) ? self::item($item, $api_id, $route_id, $route, $run) : ['skipped', 0, true];
-					// Unchanged items too: the parent may have been imported (or imported again) since
-					foreach ($post_id ? $parents : [] as $field) {
-						$pending[] = [$post_id, $field, Client::field($item, $field)];
+					$posts = [];
+					$item_terms = [];
+					foreach ($routes as $language => $localized) {
+						// The source language keeps the key of a site in one language: the posts imported before stay the same
+						$suffix = $language === $source ? '' : (string) $language;
+						[$action, $post_id, $images, $terms] = is_array($item) ? self::item($item, $api_id, $route_id, $localized, $run, $suffix, (string) $language) + [3 => []] : ['skipped', 0, true, []];
+						// Unchanged items too: the parent may have been imported (or imported again) since
+						foreach ($post_id ? $parents : [] as $field) {
+							// The identifier of the parent is the same in every language; its post is the one of this language
+							$pending[] = [$post_id, $field, Client::field($item, $field), $suffix];
+						}
+						$summary[$action === 'error' ? 'errors' : $action]++;
+						// An image not downloaded is an error, but the post itself is there
+						$summary['errors'] += $images ? 0 : 1;
+						if ($post_id) {
+							$seen[$post_id] = true;
+							if ($language !== '') {
+								Languages::set_post($post_id, (string) $language);
+								$posts[$language] = $post_id;
+								// Unchanged post, several languages: its terms are read again (nothing written) to link them
+								if ($action === 'unchanged' && count($routes) > 1) {
+									$terms = self::item_terms($item, $localized, $run, (string) $language);
+								}
+								foreach ($terms as $taxonomy => $ids) {
+									$item_terms[$taxonomy][$language] = $ids;
+								}
+							}
+						}
 					}
-					$summary[$action === 'error' ? 'errors' : $action]++;
-					// An image not downloaded is an error, but the post itself is there
-					$summary['errors'] += $images ? 0 : 1;
-					if ($post_id) {
-						$seen[$post_id] = true;
+					Languages::link_posts($posts);
+					foreach ($item_terms as $taxonomy => $by_language) {
+						if (Languages::translatable_taxonomy($taxonomy)) {
+							Languages::link_terms($by_language);
+						}
 					}
 				}
 				if ($calls > $before) {
@@ -134,7 +170,7 @@ final class Importer {
 	}
 
 	/** Creates or updates the post of an item. Returns [created|updated|unchanged|skipped|error, post ID, images all downloaded]. */
-	private static function item(array $item, string $api_id, string $route_id, array $route, string $run): array {
+	private static function item(array $item, string $api_id, string $route_id, array $route, string $run, string $suffix = '', string $language = ''): array {
 		$title = Client::value($item, $route['title_path']);
 		$title = is_scalar($title) ? sanitize_text_field((string) $title) : '';
 		if ($title === '') {
@@ -142,7 +178,7 @@ final class Importer {
 		}
 		$identifier = $route['key_path'] ? Client::value($item, $route['key_path']) : null;
 		$identifier = $identifier === null || $identifier === '' ? $title : (is_scalar($identifier) ? (string) $identifier : wp_json_encode($identifier));
-		$key = md5($route_id . '|' . $identifier);
+		$key = self::key($route_id, $identifier, $suffix);
 		$hash = self::hash($item, $title, $identifier, $route);
 		$post_id = self::find($key);
 		if ($post_id && get_post_meta($post_id, self::HASH, true) === $hash) {
@@ -207,7 +243,7 @@ final class Importer {
 					break;
 				case 'taxonomy':
 					if (!empty($field['taxonomy']) && is_object_in_taxonomy($route['post_type'], $field['taxonomy'])) {
-						$terms[$field['taxonomy']] = array_merge($terms[$field['taxonomy']] ?? [], self::terms($value, $field, $item, $run));
+						$terms[$field['taxonomy']] = array_merge($terms[$field['taxonomy']] ?? [], self::terms($value, $field, $item, $run, $language));
 					}
 					break;
 				case 'parent':
@@ -233,7 +269,7 @@ final class Importer {
 			delete_post_meta($post_id, self::HASH);
 		}
 
-		return [$action, $post_id, $complete];
+		return [$action, $post_id, $complete, $terms];
 	}
 
 	/**
@@ -242,8 +278,9 @@ final class Importer {
 	 */
 	private static function hash(array $item, string $title, string $identifier, array $route): string {
 		// The group of a field only tidies the mapping screen: moving a field does not rewrite the posts
+		// The columns of the other languages neither: editing them does not rewrite the posts of this language
 		$values = [$title, $identifier, $route['post_type'], array_map(function ($field) {
-			unset($field['group']);
+			unset($field['group'], $field['langs'], $field['langs_image'], $field['source_language']);
 			return $field;
 		}, $route['fields'])];
 		foreach ($route['fields'] as $field) {
@@ -265,7 +302,9 @@ final class Importer {
 	private static function parents(array $pending, string $run): void {
 		$posts = [];
 		$missing = [];
-		foreach ($pending as [$post_id, $field, $reference]) {
+		foreach ($pending as $entry) {
+			[$post_id, $field, $reference] = $entry;
+			$suffix = (string) ($entry[3] ?? '');
 			if (is_array($reference) && Client::is_list($reference)) {
 				$reference = $reference[0] ?? null;
 			}
@@ -274,7 +313,7 @@ final class Importer {
 			}
 			$parent = 0;
 			if (is_scalar($reference) && !is_bool($reference) && (string) $reference !== '') {
-				$key = md5($field['target'] . '|' . $reference);
+				$key = self::key($field['target'], (string) $reference, $suffix);
 				$posts[$key] = $posts[$key] ?? self::find($key);
 				if (!$posts[$key]) {
 					$missing[$field['label']][(string) $reference] = true;
@@ -293,6 +332,23 @@ final class Importer {
 		}
 	}
 
+	/** Terms of the taxonomy fields of an item in one language, without giving them to a post: taxonomy => IDs. */
+	private static function item_terms(array $item, array $route, string $run, string $language): array {
+		$terms = [];
+		foreach ($route['fields'] as $field) {
+			if ($field['type'] === 'taxonomy' && !empty($field['taxonomy']) && is_object_in_taxonomy($route['post_type'], $field['taxonomy'])) {
+				$terms[$field['taxonomy']] = array_merge($terms[$field['taxonomy']] ?? [], self::terms(Client::field($item, $field), $field, $item, $run, $language));
+			}
+		}
+
+		return $terms;
+	}
+
+	/** Key of an item: route and identifier, plus the language for the languages other than the source. */
+	public static function key(string $route_id, string $identifier, string $suffix = ''): string {
+		return md5($route_id . '|' . $identifier . ($suffix !== '' ? '|' . $suffix : ''));
+	}
+
 	/** Post of an identifier, or 0. */
 	private static function find(string $key): int {
 		$ids = get_posts([
@@ -301,6 +357,8 @@ final class Importer {
 			'meta_key' => self::KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- indexed key, one post
 			'meta_value' => $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 			'numberposts' => 1,
+			// Every language: Polylang would keep only the current one
+			'lang' => '',
 			'fields' => 'ids',
 			'no_found_rows' => true,
 		]);
@@ -356,7 +414,7 @@ final class Importer {
 	 * hierarchical taxonomy, the terms go under the term named by the parent field of the item (Category: Fashion,
 	 * Sub-category: Leather goods), and a value split by the separator ("Fashion > Leather goods") goes level by level.
 	 */
-	private static function terms($value, array $field, array $item, string $run): array {
+	private static function terms($value, array $field, array $item, string $run, string $language = ''): array {
 		$names = [];
 		foreach (is_array($value) && Client::is_list($value) ? $value : [$value] as $entry) {
 			if (is_array($entry) && !empty($field['object_key'])) {
@@ -368,7 +426,7 @@ final class Importer {
 		}
 		$hierarchical = is_taxonomy_hierarchical($field['taxonomy']);
 		$separator = ($field['separator'] ?? '') !== '' && $hierarchical ? $field['separator'] : '';
-		$top = $hierarchical ? self::parent_term($item, $field) : 0;
+		$top = $hierarchical ? self::parent_term($item, $field, $language) : 0;
 		$placed = $separator !== '' || $top > 0;
 		$ids = [];
 		foreach ($names as $name) {
@@ -376,10 +434,7 @@ final class Importer {
 			$parent = $top;
 			$term = null;
 			foreach ($separator !== '' ? array_filter(array_map('trim', explode($separator, $name)), 'strlen') : [$name] as $level) {
-				$term = term_exists($level, $field['taxonomy'], $placed ? $parent : null);
-				if (!$term && !empty($field['create'])) {
-					$term = wp_insert_term($level, $field['taxonomy'], ['parent' => $parent]);
-				}
+				$term = self::term($level, $field['taxonomy'], $placed ? $parent : null, !empty($field['create']), $language, (string) ($field['source_language'] ?? ''));
 				if (!is_array($term)) {
 					// Said once per run and term, so that a silent empty taxonomy is understood
 					static $said = [];
@@ -402,7 +457,7 @@ final class Importer {
 	}
 
 	/** ID of the parent term named by the parent field of the item (found anywhere, else created at the top if asked), or 0. */
-	private static function parent_term(array $item, array $field): int {
+	private static function parent_term(array $item, array $field, string $language = ''): int {
 		if (($field['parent_path'] ?? '') === '') {
 			return 0;
 		}
@@ -412,10 +467,7 @@ final class Importer {
 		if ($name === '') {
 			return 0;
 		}
-		$term = term_exists($name, $field['taxonomy']);
-		if (!$term && !empty($field['create'])) {
-			$term = wp_insert_term($name, $field['taxonomy']);
-		}
+		$term = self::term($name, $field['taxonomy'], null, !empty($field['create']), $language);
 
 		return is_array($term) ? (int) $term['term_id'] : 0;
 	}
@@ -446,6 +498,45 @@ final class Importer {
 		return $date ? $date->setTimezone($timezone)->format('Y-m-d H:i:s') : null;
 	}
 
+	/**
+	 * A term by its name (under a parent if given), created if asked. In a taxonomy translated by Polylang, the term of
+	 * the language of the post: two languages may have a term of the same name.
+	 *
+	 * @return array{term_id: int}|null
+	 */
+	private static function term(string $name, string $taxonomy, ?int $parent, bool $create, string $language, string $source = ''): ?array {
+		if ($language !== '' && Languages::translatable_taxonomy($taxonomy)) {
+			// A field without its own column in this language: the names are the ones of the source language, so its
+			// terms are the translations of the terms of the source language (a new one, linked, when there is none)
+			if ($source !== '' && $source !== $language) {
+				$original = Languages::find_term($name, $taxonomy, $source, null);
+				$id = $original ? Languages::term_translation($original, $language) : 0;
+				if (!$id && $create) {
+					$term = Languages::create_term($name, $taxonomy, $language, (int) $parent);
+					$id = is_array($term) ? (int) $term['term_id'] : 0;
+					if ($id && $original) {
+						Languages::link_terms([$source => [$original], $language => [$id]]);
+					}
+				}
+
+				return $id ? ['term_id' => $id] : null;
+			}
+			$id = Languages::find_term($name, $taxonomy, $language, $parent);
+			if (!$id && $create) {
+				$term = Languages::create_term($name, $taxonomy, $language, (int) $parent);
+				$id = is_array($term) ? (int) $term['term_id'] : 0;
+			}
+
+			return $id ? ['term_id' => $id] : null;
+		}
+		$term = term_exists($name, $taxonomy, $parent);
+		if (!$term && $create) {
+			$term = wp_insert_term($name, $taxonomy, ['parent' => (int) $parent]);
+		}
+
+		return is_array($term) ? ['term_id' => (int) $term['term_id']] : null;
+	}
+
 	/** Query of the posts of an API. */
 	private static function query(string $api_id, array $extra = []): \WP_Query {
 		return new \WP_Query($extra + [
@@ -454,6 +545,7 @@ final class Importer {
 			'meta_key' => self::SOURCE, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 			'meta_value' => $api_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 			'fields' => 'ids',
+			'lang' => '',
 		]);
 	}
 

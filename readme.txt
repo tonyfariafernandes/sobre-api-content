@@ -54,6 +54,12 @@ Everything is in Tools > Sobre API Content, in three tabs.
 * Paths offered in the mapping: the fields of the items of the first page; for an Airtable route, every column of the table from the schema of its base (token scope `schema.bases:read`), kept 12 hours. A path can also be typed as it is; a path the API does not offer shows in orange.
 * For developers: a linked resource is a join done by the plugin, embedded under `@name`; nothing is flattened. When the API offers expansion (`expand=customer`, `_embed`), use it instead: no extra call.
 
+= Languages (Polylang) =
+
+* With Polylang, a route of a translated post type has a Languages setting: one language, or every language in each item, one column per language ("Title - FR", "Title - EN").
+* The mapping is done once, in the language of the mapping; switching the language shown gives, for the title and each field, its column in that language (empty: the same value in every language). The markers of the route (`- FR`, `- EN`) fill the empty columns in one click.
+* Each item becomes one post per language, linked as translations; terms of a translated taxonomy are created in the language of the post and linked rank by rank; an item that disappears is deleted in every language.
+
 = Imports =
 
 The state of each API: last import and its result (created, updated, unchanged, skipped, deleted, errors), next automatic import (its last import, manual or automatic, plus its frequency: imported by hand at 18:10 every 20 minutes, next at 18:30), a warning when an import is more than 10 minutes late (the WordPress cron only runs when the site gets visits), number of imported contents, and two actions: **Import now** and **Delete the imported contents** (with their images).

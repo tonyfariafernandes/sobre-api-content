@@ -205,6 +205,149 @@
 		}
 	}
 
+	/*
+	 * Languages (Polylang, every language in columns): one language shown at a time. The language of the mapping shows
+	 * the whole mapping; another one only the column of the title and of each field in that language, kept in hidden
+	 * inputs (an empty column: the same value in every language).
+	 */
+	let languageData;
+	let shownLanguage = '';
+	function langData() {
+		if (languageData === undefined) {
+			const data = document.getElementById('sobre-api-languages');
+			languageData = data ? JSON.parse(data.textContent) : null;
+		}
+
+		return languageData;
+	}
+
+	function getLang(box, language) {
+		const input = box.querySelector(`input[data-lang="${language}"]`);
+
+		return input ? input.value : '';
+	}
+
+	function setLang(box, language, value) {
+		let input = box.querySelector(`input[data-lang="${language}"]`);
+		if (!value) {
+			if (input) {
+				input.remove();
+			}
+			return;
+		}
+		if (!input) {
+			input = document.createElement('input');
+			input.type = 'hidden';
+			input.dataset.lang = language;
+			input.name = box.dataset.sobreLangName + '[' + language + ']';
+			box.appendChild(input);
+		}
+		input.value = value;
+	}
+
+	// The hidden columns and the path of the mapping that go with a language row (the row just above it)
+	function langParts(row) {
+		const above = row.previousElementSibling;
+
+		return { box: above.querySelector('.sobre-api-lang-values'), source: above.querySelector('select[data-sobre-search], input[name$="[path]"], input[name$="[title_path]"]') };
+	}
+
+	function setComboValue(select, value) {
+		ensureOption(select, value);
+		select.value = value;
+		const input = document.getElementById(select.id + '-search');
+		if (input) {
+			input.value = value;
+		}
+	}
+
+	function refreshLanguage() {
+		const data = langData();
+		if (!data) {
+			return;
+		}
+		const other = shownLanguage !== '' && shownLanguage !== data.source;
+		document.body.classList.toggle('sobre-api-is-lang', other);
+		const name = other ? data.languages[shownLanguage].name : '';
+		let filled = 0;
+		let total = 0;
+		let absent = 0;
+		document.querySelectorAll('.sobre-api-lang-row').forEach((row) => {
+			if (row.closest('template')) {
+				return;
+			}
+			const { box, source } = langParts(row);
+			const editor = row.querySelector('[data-sobre-lang-editor]');
+			row.querySelector('[data-sobre-lang-label]').textContent = name;
+			row.querySelector('[data-sobre-lang-source]').textContent = source ? source.value : '';
+			const value = other ? getLang(box, shownLanguage) : '';
+			setComboValue(editor, value);
+			missing(editor);
+		});
+		const paths = pathsOf(document.querySelector('select[data-sobre-paths="items"]') || document.createElement('select'));
+		document.querySelectorAll('li[data-sobre-field]').forEach((item) => {
+			const panel = document.getElementById(item.dataset.sobreField);
+			if (!panel) {
+				return;
+			}
+			const source = panel.querySelector('[name$="[path]"]');
+			const box = panel.querySelector('.sobre-api-lang-values');
+			const shown = item.querySelector('[data-sobre-path]');
+			const value = other ? getLang(box, shownLanguage) : '';
+			total++;
+			filled += value ? 1 : 0;
+			const off = !!(value && paths && !(value in paths));
+			absent += off ? 1 : 0;
+			shown.textContent = other ? (value || shown.dataset.same) : (source ? source.value : '');
+			item.classList.toggle('is-same', other && !value);
+			item.classList.toggle('is-lang-missing', other && off);
+		});
+		const count = document.querySelector('[data-sobre-lang-count]');
+		if (count) {
+			count.textContent = other ? (filled === 1 ? count.dataset.textOne : count.dataset.text).replace('%1$d', filled).replace('%2$d', total) + (absent === 0 ? '' : (absent === 1 ? count.dataset.missingOne : count.dataset.missingSome.replace('%d', absent))) : '';
+		}
+		// The markers: the one of the language of the mapping, then the one of the language shown
+		const markers = document.querySelector('[data-sobre-markers]');
+		if (markers) {
+			markers.hidden = !other;
+			markers.querySelectorAll('input[data-lang]').forEach((input) => {
+				input.hidden = !(input.dataset.lang === data.source || input.dataset.lang === shownLanguage);
+			});
+			const sourceInput = markers.querySelector(`input[data-lang="${data.source}"]`);
+			markers.insertBefore(sourceInput, markers.firstChild);
+			let arrow = markers.querySelector('.sobre-api-markers-arrow');
+			if (!arrow) {
+				arrow = document.createElement('span');
+				arrow.className = 'sobre-api-markers-arrow';
+				arrow.setAttribute('aria-hidden', 'true');
+				arrow.textContent = '→';
+			}
+			sourceInput.after(arrow);
+		}
+	}
+
+	// The empty columns of the language shown, filled from the markers (Title - FR gives Title - EN); the filled ones stay
+	function fillLanguage() {
+		const data = langData();
+		const marker = (language) => (document.querySelector(`[data-sobre-markers] input[data-lang="${language}"]`) || { value: '' }).value.trim();
+		const from = marker(data.source);
+		const to = marker(shownLanguage);
+		if (!from || !to) {
+			document.querySelector(`[data-sobre-markers] input[data-lang="${from ? shownLanguage : data.source}"]`).focus();
+			return;
+		}
+		document.querySelectorAll('.sobre-api-lang-row').forEach((row) => {
+			if (row.closest('template')) {
+				return;
+			}
+			const { box, source } = langParts(row);
+			if (source && source.value.includes(from) && !getLang(box, shownLanguage)) {
+				setLang(box, shownLanguage, source.value.split(from).join(to));
+			}
+		});
+		refreshLanguage();
+	}
+
 	function searches(root) {
 		root.querySelectorAll('select[data-sobre-search]').forEach(search);
 	}
@@ -332,6 +475,10 @@
 				syncOrder();
 				moveGroup.focus();
 			}
+			return;
+		}
+		if (target.closest('[data-sobre-fill-lang]')) {
+			fillLanguage();
 			return;
 		}
 		if (target.closest('[data-sobre-add-group]')) {
@@ -486,6 +633,15 @@
 		searches(added);
 		refresh(label);
 		added.querySelectorAll('select[data-sobre-search]').forEach(missing);
+		// The columns of the other languages are copied too, with the next number
+		const toBoxes = added.querySelectorAll('.sobre-api-lang-values');
+		source.querySelectorAll('.sobre-api-lang-values').forEach((fromBox, i) => {
+			if (toBoxes[i]) {
+				fromBox.querySelectorAll('input[data-lang]').forEach((input) => {
+					setLang(toBoxes[i], input.dataset.lang, number !== undefined ? bump(input.value, number) : input.value);
+				});
+			}
+		});
 		return added;
 	}
 
@@ -644,8 +800,15 @@
 	document.addEventListener('change', (event) => {
 		refresh(event.target);
 		pagination(event.target);
-		if (event.target.matches('select[data-sobre-search]')) {
+		if (event.target.matches('[data-sobre-lang-editor]')) {
+			setLang(langParts(event.target.closest('tr')).box, shownLanguage, event.target.value);
+			refreshLanguage();
+		} else if (event.target.matches('select[data-sobre-search]')) {
 			missing(event.target);
+		}
+		if (event.target.matches('[data-sobre-lang-view]')) {
+			shownLanguage = event.target.value;
+			refreshLanguage();
 		}
 		if (event.target.matches('.sobre-api-pick')) {
 			pickLabel();
@@ -704,6 +867,11 @@
 		}
 		searches(document);
 		document.querySelectorAll('select[data-sobre-search]').forEach(missing);
+		const view = document.querySelector('[data-sobre-lang-view]');
+		if (view) {
+			shownLanguage = view.value;
+			refreshLanguage();
+		}
 		counts();
 		const first = document.querySelector('.sobre-api-field-item');
 		if (document.getElementById('sobre-api-field-panels')) {

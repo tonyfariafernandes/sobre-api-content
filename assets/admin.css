@@ -12,19 +12,37 @@
 }
 
 /* Routes: one folding block each */
+/* A route: the same folding box as the groups of the mapping, its header in grey, its settings below */
 .sobre-api-route {
 	margin: 0 0 12px;
-	padding: 0 12px;
 	background: #fff;
 	border: 1px solid #c3c4c7;
 }
 
 .sobre-api-route > summary {
-	padding: 12px 0;
+	display: flex;
+	gap: 8px;
+	align-items: baseline;
+	padding: 12px 14px;
 	cursor: pointer;
+	background: #f6f7f7;
+}
+
+.sobre-api-route[open] > summary {
+	border-bottom: 1px solid #dcdcde;
+}
+
+.sobre-api-route > :not(summary) {
+	margin-left: 14px;
+	margin-right: 14px;
+}
+
+.sobre-api-route > :last-child {
+	margin-bottom: 14px;
 }
 
 .sobre-api-route .form-table {
+	width: calc(100% - 28px);
 	margin-top: 0;
 }
 
@@ -547,4 +565,146 @@ select.is-missing {
 .sobre-api-mapping-list li:first-child [data-sobre-move-field="up"],
 .sobre-api-mapping-list li:last-child [data-sobre-move-field="down"] {
 	visibility: hidden;
+}
+
+/* Languages of a route (Polylang): the choices only for a translated post type, the columns only when chosen */
+.sobre-api-languages-on,
+.sobre-api-languages-columns {
+	display: none;
+}
+
+.sobre-api-route:has(select[name$="[post_type]"] option:checked[data-translated]) .sobre-api-languages-on {
+	display: block;
+}
+
+.sobre-api-route:has(select[name$="[post_type]"] option:checked[data-translated]) .sobre-api-languages-off {
+	display: none;
+}
+
+.sobre-api-languages-on:has(input[value="columns"]:checked) .sobre-api-languages-columns {
+	display: block;
+}
+
+.sobre-api-language {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 6px 0;
+}
+
+.sobre-api-language-name {
+	min-width: 140px;
+}
+
+
+/* Languages (Polylang): the language shown above the mapping; another language than the one of the mapping shows
+   only the columns of that language, the rest of the mapping is hidden so that it is set in one place */
+.sobre-api-langbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	padding: 10px 12px;
+	border: 1px solid #c3c4c7;
+	background: #fff;
+}
+
+.sobre-api-langbar label {
+	font-weight: 600;
+}
+
+.sobre-api-langbar .button[hidden] {
+	display: none;
+}
+
+.sobre-api-lang-row,
+.sobre-api-lang-values {
+	display: none;
+}
+
+.sobre-api-is-lang .sobre-api-lang-row {
+	display: table-row;
+}
+
+/* !important: the rows of the options of a type are shown by stronger rules (:has) */
+.sobre-api-is-lang form .form-table tr:not(.sobre-api-lang-row) {
+	display: none !important;
+}
+
+
+.sobre-api-is-lang .sobre-api-list-actions,
+.sobre-api-is-lang .sobre-api-list-actions + .description,
+.sobre-api-is-lang .sobre-api-pick,
+.sobre-api-is-lang .sobre-api-field-move,
+.sobre-api-is-lang .sobre-api-group-name,
+.sobre-api-is-lang .sobre-api-group-actions,
+.sobre-api-is-lang .sobre-api-group-move,
+.sobre-api-is-lang .sobre-api-panel-group,
+.sobre-api-is-lang [data-sobre-remove-field] {
+	display: none;
+}
+
+.sobre-api-mapping-list li.is-same [data-sobre-path] {
+	font-style: italic;
+	font-family: inherit;
+}
+
+.sobre-api-mapping-list li.is-lang-missing [data-sobre-path] {
+	color: #b26200;
+}
+
+.sobre-api-markers {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.sobre-api-markers[hidden],
+.sobre-api-markers input[hidden] {
+	display: none;
+}
+
+.sobre-api-markers input {
+	width: 6em;
+}
+
+/* Folding headers (routes, groups): a chevron, the one of the browser being lost with display: flex */
+.sobre-api-route > summary,
+.sobre-api-group > summary {
+	list-style: none;
+}
+
+.sobre-api-route > summary::-webkit-details-marker,
+.sobre-api-group > summary::-webkit-details-marker {
+	display: none;
+}
+
+.sobre-api-route > summary::before,
+.sobre-api-group > summary::before {
+	content: "";
+	flex: none;
+	align-self: center;
+	width: 6px;
+	height: 6px;
+	border-right: 2px solid #646970;
+	border-bottom: 2px solid #646970;
+	transform: rotate(-45deg);
+	transition: transform .15s;
+}
+
+.sobre-api-route[open] > summary::before,
+.sobre-api-group[open] > summary::before {
+	transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sobre-api-route > summary::before,
+	.sobre-api-group > summary::before {
+		transition: none;
+	}
+}
+
+/* The image identifier of a language only for the fields of image type */
+.sobre-api-is-lang .sobre-api-panel:not(:has(.sobre-api-type :is([value="image"], [value="featured_image"]):checked)) .sobre-api-lang-row-image {
+	display: none;
 }

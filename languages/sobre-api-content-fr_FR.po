@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: Sobre API Content 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sobre-api-"
 "content\n"
-"POT-Creation-Date: 2026-12-29T11:36:01+00:00\n"
+"POT-Creation-Date: 2026-12-29T13:03:17+00:00\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -41,11 +41,11 @@ msgstr "Tony Faria-Fernandes"
 msgid "https://adoptunsite.fr/"
 msgstr "https://adoptunsite.fr/"
 
-#: src/Admin/Connections.php:45
+#: src/Admin/Connections.php:46
 msgid "Connected APIs"
 msgstr "API connectées"
 
-#: src/Admin/Connections.php:47
+#: src/Admin/Connections.php:48
 msgid ""
 "No API yet. Add one with its authentication, then add a route for each list "
 "of contents to import."
@@ -53,67 +53,67 @@ msgstr ""
 "Aucune API pour l’instant. Ajoutez-en une : donnez son authentification, "
 "puis ajoutez une route pour chaque liste de contenus à importer."
 
-#: src/Admin/Connections.php:51 src/Admin/History.php:42
+#: src/Admin/Connections.php:52 src/Admin/History.php:42
 #: src/Admin/Imports.php:46
 msgid "API"
 msgstr "API"
 
-#: src/Admin/Connections.php:52 src/Admin/Connections.php:174
+#: src/Admin/Connections.php:53 src/Admin/Connections.php:175
 msgid "Routes"
 msgstr "Routes"
 
-#: src/Admin/Connections.php:53
+#: src/Admin/Connections.php:54
 msgid "Frequency"
 msgstr "Fréquence"
 
-#: src/Admin/Connections.php:58
+#: src/Admin/Connections.php:59
 msgid "(no name)"
 msgstr "(sans nom)"
 
-#: src/Admin/Connections.php:63
+#: src/Admin/Connections.php:64
 msgid "mapping to do"
 msgstr "mappage à faire"
 
-#: src/Admin/Connections.php:74
+#: src/Admin/Connections.php:75
 msgid "Add an API"
 msgstr "Ajouter une API"
 
-#: src/Admin/Connections.php:83
+#: src/Admin/Connections.php:84
 msgid "All APIs"
 msgstr "Toutes les API"
 
-#: src/Admin/Connections.php:84
+#: src/Admin/Connections.php:85
 msgid "New API"
 msgstr "Nouvelle API"
 
-#: src/Admin/Connections.php:89 src/Admin/Connections.php:225
+#: src/Admin/Connections.php:90 src/Admin/Connections.php:226
 msgid "Name"
 msgstr "Nom"
 
-#: src/Admin/Connections.php:93 src/Admin/Connections.php:96
+#: src/Admin/Connections.php:94 src/Admin/Connections.php:97
 msgid "Authentication"
 msgstr "Authentification"
 
-#: src/Admin/Connections.php:99
+#: src/Admin/Connections.php:100
 msgid "None (public API)"
 msgstr "Aucune (API publique)"
 
-#: src/Admin/Connections.php:100
+#: src/Admin/Connections.php:101
 msgid "Token (Authorization: Bearer header)"
 msgstr "Jeton (en-tête Authorization: Bearer)"
 
-#: src/Admin/Connections.php:101
+#: src/Admin/Connections.php:102
 msgid ""
 "OAuth 2, client credentials (the token is requested and renewed by the "
 "plugin)"
 msgstr ""
 "OAuth 2, identifiants client (l’extension demande et renouvelle le jeton)"
 
-#: src/Admin/Connections.php:111
+#: src/Admin/Connections.php:112
 msgid "Token"
 msgstr "Jeton"
 
-#: src/Admin/Connections.php:114
+#: src/Admin/Connections.php:115
 msgid ""
 "The key given by the API, not its address. Airtable: a personal access "
 "token, which starts with \"pat\"."
@@ -121,23 +121,23 @@ msgstr ""
 "La clé donnée par l’API, pas son adresse. Airtable : un jeton d’accès "
 "personnel, qui commence par « pat »."
 
-#: src/Admin/Connections.php:118
+#: src/Admin/Connections.php:119
 msgid "Client ID"
 msgstr "Identifiant client"
 
-#: src/Admin/Connections.php:122
+#: src/Admin/Connections.php:123
 msgid "Client secret"
 msgstr "Secret client"
 
-#: src/Admin/Connections.php:126
+#: src/Admin/Connections.php:127
 msgid "Token address"
 msgstr "Adresse du jeton"
 
-#: src/Admin/Connections.php:130
+#: src/Admin/Connections.php:131
 msgid "Automatic import"
 msgstr "Import automatique"
 
-#: src/Admin/Connections.php:137
+#: src/Admin/Connections.php:138
 msgid ""
 "Also import when another service asks for it, for example as soon as the "
 "data change in Airtable"
@@ -145,38 +145,38 @@ msgstr ""
 "Importer aussi quand un autre service le demande, par exemple dès que les "
 "données changent dans Airtable"
 
-#: src/Admin/Connections.php:140
+#: src/Admin/Connections.php:141
 msgid ""
 "The secret address to give to that service shows here once the API is added."
 msgstr ""
 "L’adresse secrète à donner à ce service s’affichera ici une fois l’API "
 "ajoutée."
 
-#: src/Admin/Connections.php:143
+#: src/Admin/Connections.php:144
 msgid "Secret address to give to that service (Airtable, Make, Zapier…)"
 msgstr "Adresse secrète à donner à ce service (Airtable, Make, Zapier…)"
 
-#: src/Admin/Connections.php:146
+#: src/Admin/Connections.php:147
 msgid "Copied"
 msgstr "Copiée"
 
-#: src/Admin/Connections.php:146
+#: src/Admin/Connections.php:147
 msgid "Copy"
 msgstr "Copier"
 
-#: src/Admin/Connections.php:149
+#: src/Admin/Connections.php:150
 msgid "Works once saved."
 msgstr "Active une fois enregistrée."
 
-#: src/Admin/Connections.php:152
+#: src/Admin/Connections.php:153
 msgid "How to use it"
 msgstr "Comment s’en servir ?"
 
-#: src/Admin/Connections.php:155
+#: src/Admin/Connections.php:156
 msgid "Airtable"
 msgstr "Airtable"
 
-#: src/Admin/Connections.php:156
+#: src/Admin/Connections.php:157
 msgid ""
 "Automations > Create an automation > trigger \"When a record is created\" or "
 "\"When a record is updated\" > action \"Run a script\", with this script:"
@@ -185,11 +185,11 @@ msgstr ""
 "created » ou « When a record is updated » > action « Run a script », avec ce "
 "script :"
 
-#: src/Admin/Connections.php:160
+#: src/Admin/Connections.php:161
 msgid "Make or Zapier"
 msgstr "Make ou Zapier"
 
-#: src/Admin/Connections.php:161
+#: src/Admin/Connections.php:162
 msgid ""
 "an HTTP module (Make) or Webhooks by Zapier, POST request to the secret "
 "address."
@@ -197,7 +197,7 @@ msgstr ""
 "un module HTTP (Make) ou Webhooks by Zapier, requête POST vers l’adresse "
 "secrète."
 
-#: src/Admin/Connections.php:164
+#: src/Admin/Connections.php:165
 msgid ""
 "The address only starts the import of this API, and answers at once while "
 "the import runs in the background. To keep the key out of the address, send "
@@ -207,7 +207,7 @@ msgstr ""
 "pendant que l’import tourne en arrière-plan. Pour ne pas mettre la clé dans "
 "l’adresse, envoyez-la dans l’en-tête X-Sobre-Key au lieu de key=."
 
-#: src/Admin/Connections.php:165
+#: src/Admin/Connections.php:166
 msgid ""
 "Keep it private: anyone with it can start an import (nothing else). If it "
 "leaked, make a new key: the old address stops working, give the new one to "
@@ -217,16 +217,16 @@ msgstr ""
 "elle a fuité, créez une nouvelle clé : l’ancienne adresse cesse de marcher, "
 "donnez la nouvelle à l’autre service."
 
-#: src/Admin/Connections.php:166
+#: src/Admin/Connections.php:167
 msgid "Make a new key? The current secret address will stop working."
 msgstr ""
 "Créer une nouvelle clé ? L’adresse secrète actuelle cessera de fonctionner."
 
-#: src/Admin/Connections.php:166
+#: src/Admin/Connections.php:167
 msgid "Make a new key"
 msgstr "Créer une nouvelle clé"
 
-#: src/Admin/Connections.php:175
+#: src/Admin/Connections.php:176
 msgid ""
 "A route is an address of the API that gives a list of contents, imported "
 "into one post type."
@@ -234,23 +234,23 @@ msgstr ""
 "Une route est une adresse de l’API qui renvoie une liste de contenus, "
 "importés dans un type de publication."
 
-#: src/Admin/Connections.php:183
+#: src/Admin/Connections.php:184
 msgid "Add a route"
 msgstr "Ajouter une route"
 
-#: src/Admin/Connections.php:184
+#: src/Admin/Connections.php:185
 msgid "Add the API"
 msgstr "Ajouter l’API"
 
-#: src/Admin/Connections.php:184
+#: src/Admin/Connections.php:185
 msgid "Save"
 msgstr "Enregistrer"
 
-#: src/Admin/Connections.php:192
+#: src/Admin/Connections.php:193
 msgid "Delete this API"
 msgstr "Supprimer cette API"
 
-#: src/Admin/Connections.php:195
+#: src/Admin/Connections.php:196
 msgid ""
 "The settings of the API and its routes are deleted; the contents already "
 "imported stay (delete them first from the Imports tab if needed)."
@@ -258,19 +258,19 @@ msgstr ""
 "Les réglages de l’API et ses routes sont supprimés ; les contenus déjà "
 "importés restent (supprimez-les d’abord depuis l’onglet Imports si besoin)."
 
-#: src/Admin/Connections.php:196
+#: src/Admin/Connections.php:197
 msgid "Delete this API and its routes?"
 msgstr "Supprimer cette API et ses routes ?"
 
-#: src/Admin/Connections.php:196
+#: src/Admin/Connections.php:197
 msgid "Delete the API"
 msgstr "Supprimer l’API"
 
-#: src/Admin/Connections.php:204
+#: src/Admin/Connections.php:205
 msgid "Saved: leave empty to keep it"
 msgstr "Enregistré : laissez vide pour le garder"
 
-#: src/Admin/Connections.php:205
+#: src/Admin/Connections.php:206
 msgid ""
 "Never shown again once saved. Stored in the database of the site, like the "
 "other settings."
@@ -278,31 +278,31 @@ msgstr ""
 "Jamais réaffiché une fois enregistré. Conservé dans la base de données du "
 "site, comme les autres réglages."
 
-#: src/Admin/Connections.php:217
+#: src/Admin/Connections.php:218
 msgid "New route"
 msgstr "Nouvelle route"
 
-#: src/Admin/Connections.php:219
+#: src/Admin/Connections.php:220
 msgid "field mapping to do"
 msgstr "mappage des champs à faire"
 
-#: src/Admin/Connections.php:226
+#: src/Admin/Connections.php:227
 msgid "Job offers"
 msgstr "Offres d’emploi"
 
-#: src/Admin/Connections.php:229
+#: src/Admin/Connections.php:230
 msgid "Address"
 msgstr "Adresse"
 
-#: src/Admin/Connections.php:233
+#: src/Admin/Connections.php:234
 msgid "Imported into"
 msgstr "Importé dans"
 
-#: src/Admin/Connections.php:236
+#: src/Admin/Connections.php:237
 msgid "Choose a post type"
 msgstr "Choisir un type de publication"
 
-#: src/Admin/Connections.php:246
+#: src/Admin/Connections.php:247
 msgid ""
 "Register the post type in your theme or with a plugin before, if it does not "
 "exist yet."
@@ -310,19 +310,19 @@ msgstr ""
 "S’il n’existe pas encore, déclarez d’abord le type de publication dans votre "
 "thème ou avec une extension."
 
-#: src/Admin/Connections.php:250
+#: src/Admin/Connections.php:254
 msgid "Parameters"
 msgstr "Paramètres"
 
-#: src/Admin/Connections.php:252
+#: src/Admin/Connections.php:256
 msgid "No parameter."
 msgstr "Aucun paramètre."
 
-#: src/Admin/Connections.php:257
+#: src/Admin/Connections.php:261
 msgid "Add a parameter"
 msgstr "Ajouter un paramètre"
 
-#: src/Admin/Connections.php:258
+#: src/Admin/Connections.php:262
 msgid ""
 "Added to the address (?key=value). A line with \"Sent to the API\" unticked "
 "is kept but not sent."
@@ -330,19 +330,19 @@ msgstr ""
 "Ajoutés à l’adresse (?clé=valeur). Une ligne dont « Envoyé à l’API » est "
 "décoché est gardée mais pas envoyée."
 
-#: src/Admin/Connections.php:262
+#: src/Admin/Connections.php:266
 msgid "Linked resources"
 msgstr "Ressources liées"
 
-#: src/Admin/Connections.php:264
+#: src/Admin/Connections.php:268
 msgid "No linked resource."
 msgstr "Aucune ressource liée."
 
-#: src/Admin/Connections.php:269
+#: src/Admin/Connections.php:273
 msgid "Add a linked resource"
 msgstr "Ajouter une ressource liée"
 
-#: src/Admin/Connections.php:270
+#: src/Admin/Connections.php:274
 msgid ""
 "When an item only gives the identifier of another resource of the API "
 "(customer_id: 456), to read its data too (@customer.name)."
@@ -350,12 +350,12 @@ msgstr ""
 "Quand un élément ne donne que l’identifiant d’une autre ressource de l’API "
 "(customer_id : 456), pour lire aussi ses données (@customer.name)."
 
-#: src/Admin/Connections.php:272
+#: src/Admin/Connections.php:276
 msgid "How it works"
 msgstr "Comment ça marche ?"
 
 #. translators: 1: maximum number of lines, 2: maximum number of calls
-#: src/Admin/Connections.php:276
+#: src/Admin/Connections.php:280
 #, php-format
 msgid ""
 "When an item only gives the identifier of a resource (customer_id: 456) that "
@@ -377,42 +377,42 @@ msgstr ""
 "(un paramètre comme expand=customer), ou pour un champ de recherche (lookup) "
 "d’Airtable."
 
-#: src/Admin/Connections.php:283 src/Admin/Connections.php:286
+#: src/Admin/Connections.php:287 src/Admin/Connections.php:290
 msgid "Pagination"
 msgstr "Pagination"
 
-#: src/Admin/Connections.php:289
+#: src/Admin/Connections.php:293
 msgid "None: everything comes in one answer"
 msgstr "Aucune : tout arrive en une réponse"
 
-#: src/Admin/Connections.php:290
+#: src/Admin/Connections.php:294
 msgid "Page number (?page=1, ?page=2…)"
 msgstr "Numéro de page (?page=1, ?page=2…)"
 
-#: src/Admin/Connections.php:291
+#: src/Admin/Connections.php:295
 msgid "Token given by each answer (offset, cursor: Airtable, Stripe…)"
 msgstr "Jeton donné par chaque réponse (offset, cursor : Airtable, Stripe…)"
 
-#: src/Admin/Connections.php:301
+#: src/Admin/Connections.php:305
 msgid "Parameter of the page or token"
 msgstr "Paramètre de la page ou du jeton"
 
-#: src/Admin/Connections.php:305
+#: src/Admin/Connections.php:309
 msgid "First page"
 msgstr "Première page"
 
-#: src/Admin/Connections.php:307
+#: src/Admin/Connections.php:311
 msgid ""
 "Some APIs start at 0, others at 1. The import stops at the first empty page."
 msgstr ""
 "Certaines API commencent à 0, d’autres à 1. L’import s’arrête à la première "
 "page vide."
 
-#: src/Admin/Connections.php:310
+#: src/Admin/Connections.php:314
 msgid "Token in the answer"
 msgstr "Jeton dans la réponse"
 
-#: src/Admin/Connections.php:312
+#: src/Admin/Connections.php:316
 msgid ""
 "Path of the next token in the answer: offset (Airtable), meta.next_cursor… "
 "The import stops when there is none."
@@ -420,78 +420,114 @@ msgstr ""
 "Chemin du jeton suivant dans la réponse : offset (Airtable), "
 "meta.next_cursor… L’import s’arrête quand il n’y en a plus."
 
-#: src/Admin/Connections.php:315
+#: src/Admin/Connections.php:319
 msgid "Maximum pages"
 msgstr "Pages au maximum"
 
 #. translators: %d: safety limit of pages
-#: src/Admin/Connections.php:320
+#: src/Admin/Connections.php:324
 #, php-format
 msgid "0: no maximum (safety limit of %d pages)."
 msgstr "0 : pas de maximum (limite de sécurité de %d pages)."
 
-#: src/Admin/Connections.php:326 src/Admin/Connections.php:327
-#: src/Admin/Mapping.php:121
+#: src/Admin/Connections.php:330 src/Admin/Connections.php:331
+#: src/Admin/Mapping.php:122
 msgid "Reading the API…"
 msgstr "Lecture de l’API…"
 
-#: src/Admin/Connections.php:326
+#: src/Admin/Connections.php:330
 msgid "Save and map the fields"
 msgstr "Enregistrer et faire le mappage"
 
-#: src/Admin/Connections.php:327
+#: src/Admin/Connections.php:331
 msgid "Save and test"
 msgstr "Enregistrer et tester"
 
-#: src/Admin/Connections.php:328
+#: src/Admin/Connections.php:332
 msgid "Remove this route? It is deleted when you save."
 msgstr "Retirer cette route ? Elle est supprimée à l’enregistrement."
 
-#: src/Admin/Connections.php:328
+#: src/Admin/Connections.php:332
 msgid "Remove the route"
 msgstr "Retirer la route"
 
-#: src/Admin/Connections.php:341
+#: src/Admin/Connections.php:348 src/Admin/Connections.php:356
+msgid "Languages"
+msgstr "Langues"
+
+#: src/Admin/Connections.php:351
+msgid ""
+"This post type is not translated by Polylang: the contents are imported "
+"without language."
+msgstr ""
+"Ce type de publication n’est pas traduit par Polylang : les contenus sont "
+"importés sans langue."
+
+#: src/Admin/Connections.php:352
+msgid "Make it translatable"
+msgstr "Le rendre traduisible"
+
+#: src/Admin/Connections.php:357
+msgid "One language"
+msgstr "Une seule langue"
+
+#: src/Admin/Connections.php:358
+msgid "Every language in each item, one column per language"
+msgstr "Toutes les langues dans chaque élément, une colonne par langue"
+
+#: src/Admin/Connections.php:361
+msgid "Language of the mapping"
+msgstr "Langue du mappage"
+
+#: src/Admin/Connections.php:369
+msgid ""
+"Languages to import, linked as translations of each other. Their columns are "
+"chosen in the mapping."
+msgstr ""
+"Langues à importer, reliées entre elles comme traductions. Leurs colonnes se "
+"choisissent dans le mappage."
+
+#: src/Admin/Connections.php:387
 msgid "Key"
 msgstr "Clé"
 
-#: src/Admin/Connections.php:345
+#: src/Admin/Connections.php:391
 msgid "Value"
 msgstr "Valeur"
 
-#: src/Admin/Connections.php:349
+#: src/Admin/Connections.php:395
 msgid "Description (optional)"
 msgstr "Description (facultative)"
 
-#: src/Admin/Connections.php:353
+#: src/Admin/Connections.php:399
 msgid "Sent to the API"
 msgstr "Envoyé à l’API"
 
-#: src/Admin/Connections.php:354 src/Admin/Connections.php:382
+#: src/Admin/Connections.php:400 src/Admin/Connections.php:428
 msgid "Remove"
 msgstr "Retirer"
 
-#: src/Admin/Connections.php:367
+#: src/Admin/Connections.php:413
 msgid "Alias"
 msgstr "Alias"
 
-#: src/Admin/Connections.php:369
+#: src/Admin/Connections.php:415
 msgid "Prefix of its fields in the field mapping: @customer.name."
 msgstr "Préfixe de ses champs dans le mappage : @customer.name."
 
-#: src/Admin/Connections.php:372
+#: src/Admin/Connections.php:418
 msgid "Field of the identifier"
 msgstr "Champ de l’identifiant"
 
-#: src/Admin/Connections.php:374
+#: src/Admin/Connections.php:420
 msgid "In each item: an identifier, or a list of them."
 msgstr "Dans chaque élément : un identifiant, ou une liste d’identifiants."
 
-#: src/Admin/Connections.php:377
+#: src/Admin/Connections.php:423
 msgid "Route of the resource"
 msgstr "Route de la ressource"
 
-#: src/Admin/Connections.php:379
+#: src/Admin/Connections.php:425
 msgid ""
 "The address that gives one resource, with {id} in place of its identifier. "
 "Same host as the route of the items."
@@ -499,31 +535,31 @@ msgstr ""
 "L’adresse qui renvoie une ressource, avec {id} à la place de son "
 "identifiant. Même hôte que la route des éléments."
 
-#: src/Admin/Connections.php:402
+#: src/Admin/Connections.php:448
 msgid "Test failed."
 msgstr "Échec du test."
 
-#: src/Admin/Connections.php:409
+#: src/Admin/Connections.php:455
 msgid "Test passed."
 msgstr "Test réussi."
 
 #. translators: 1: number of items, 2: path of the list
-#: src/Admin/Connections.php:412
+#: src/Admin/Connections.php:458
 #, php-format
 msgid "%1$d items on the first page, list found at: %2$s"
 msgstr "%1$d éléments sur la première page, liste trouvée à : %2$s"
 
 #. translators: 1: number of items, 2: path of the list
-#: src/Admin/Connections.php:412
+#: src/Admin/Connections.php:458
 msgid "the answer itself"
 msgstr "la réponse elle-même"
 
-#: src/Admin/Connections.php:418
+#: src/Admin/Connections.php:464
 msgid "First item"
 msgstr "Premier élément"
 
 #. translators: %s: path found
-#: src/Admin/History.php:26 src/Admin/Mapping.php:153 src/Admin/Mapping.php:409
+#: src/Admin/History.php:26 src/Admin/Mapping.php:183 src/Admin/Mapping.php:476
 msgid "Automatic"
 msgstr "Automatique"
 
@@ -829,25 +865,25 @@ msgstr "%d supprimés"
 msgid "%d errors"
 msgstr "%d erreurs"
 
-#: src/Admin/Mapping.php:90
+#: src/Admin/Mapping.php:91
 msgid "Field mapping"
 msgstr "Mappage des champs"
 
 #. translators: 1: route address, 2: post type
-#: src/Admin/Mapping.php:94
+#: src/Admin/Mapping.php:95
 #, php-format
 msgid "Each item of %1$s becomes a post of the type %2$s."
 msgstr "Chaque élément de %1$s devient une publication de type %2$s."
 
-#: src/Admin/Mapping.php:105
+#: src/Admin/Mapping.php:106
 msgid "The API could not be read:"
 msgstr "L’API n’a pas pu être lue :"
 
-#: src/Admin/Mapping.php:105
+#: src/Admin/Mapping.php:106
 msgid "The paths can still be typed by hand."
 msgstr "Les chemins peuvent quand même être saisis à la main."
 
-#: src/Admin/Mapping.php:107
+#: src/Admin/Mapping.php:108
 msgid ""
 "No list of items found in the answer: give its path in \"List of items\" "
 "below."
@@ -856,12 +892,12 @@ msgstr ""
 "« Liste des éléments » ci-dessous."
 
 #. translators: %d: number of items
-#: src/Admin/Mapping.php:113
+#: src/Admin/Mapping.php:114
 #, php-format
 msgid "Example item, in JSON (%d items on the first page)"
 msgstr "Élément d’exemple, en JSON (%d éléments sur la première page)"
 
-#: src/Admin/Mapping.php:116
+#: src/Admin/Mapping.php:117
 msgid ""
 "One example item, made from the first one and completed with the fields "
 "found in the next ones (some APIs, like Airtable, leave out the empty "
@@ -873,12 +909,12 @@ msgstr ""
 "[ ] est une liste : un chemin comme images.url lit sa première entrée, "
 "images.1.url la deuxième. Les textes longs sont coupés."
 
-#: src/Admin/Mapping.php:121
+#: src/Admin/Mapping.php:122
 msgid "Read the API again"
 msgstr "Relire l’API"
 
 #. translators: %d: number of columns
-#: src/Admin/Mapping.php:126
+#: src/Admin/Mapping.php:127
 #, php-format
 msgid "All the %d column of the Airtable table are listed, from its schema."
 msgid_plural ""
@@ -887,7 +923,7 @@ msgstr[0] "La colonne de la table Airtable est proposée, lue dans son schéma."
 msgstr[1] ""
 "Les %d colonnes de la table Airtable sont proposées, lues dans son schéma."
 
-#: src/Admin/Mapping.php:130
+#: src/Admin/Mapping.php:131
 msgid ""
 "Only the columns filled in the first page are listed: add the scope "
 "schema.bases:read to the token to list them all."
@@ -895,17 +931,70 @@ msgstr ""
 "Seules les colonnes remplies sur la première page sont proposées : ajoutez "
 "la portée schema.bases:read au jeton pour les voir toutes."
 
-#: src/Admin/Mapping.php:148
+#: src/Admin/Mapping.php:159
+msgid "Language shown"
+msgstr "Langue affichée"
+
+#. translators: %s: language
+#: src/Admin/Mapping.php:162
+#, php-format
+msgid "%s (language of the mapping)"
+msgstr "%s (langue du mappage)"
+
+#. translators: %s: language
+#: src/Admin/Mapping.php:168
+#, php-format
+msgid "Marker of the columns in %s"
+msgstr "Marqueur des colonnes en %s"
+
+#: src/Admin/Mapping.php:171
+msgid ""
+"Fills the empty columns of this language: the marker of the language of the "
+"mapping replaced by the one of this language (Title - FR gives Title - EN). "
+"The columns already set stay."
+msgstr ""
+"Remplit les colonnes vides de cette langue : le marqueur de la langue du "
+"mappage est remplacé par celui de cette langue (Titre - FR donne Titre - "
+"EN). Les colonnes déjà choisies restent."
+
+#: src/Admin/Mapping.php:171
+msgid "Fill the empty columns"
+msgstr "Remplir les colonnes vides"
+
+#. translators: 1: fields with a column in this language, 2: all the fields
+#: src/Admin/Mapping.php:173
+#, php-format
+msgid "%1$d fields out of %2$d have their own column"
+msgstr "%1$d champs sur %2$d ont leur propre colonne"
+
+#. translators: %2$d: all the fields
+#: src/Admin/Mapping.php:173
+#, php-format
+msgid "1 field out of %2$d has its own column"
+msgstr "1 champ sur %2$d a sa propre colonne"
+
+#. translators: %2$d: all the fields
+#: src/Admin/Mapping.php:173
+msgid ", 1 not found"
+msgstr ", 1 introuvable"
+
+#. translators: %d: columns not found in the API
+#: src/Admin/Mapping.php:173
+#, php-format
+msgid ", %d not found"
+msgstr ", %d introuvables"
+
+#: src/Admin/Mapping.php:178
 msgid "List of items"
 msgstr "Liste des éléments"
 
 #. translators: %s: path found
-#: src/Admin/Mapping.php:153
+#: src/Admin/Mapping.php:183
 #, php-format
 msgid "Automatic (%s)"
 msgstr "Automatique (%s)"
 
-#: src/Admin/Mapping.php:155
+#: src/Admin/Mapping.php:185
 msgid ""
 "The list to go through, in the answer of the API: each of its entries "
 "becomes a post. Automatic: the answer itself, or its data, records, items or "
@@ -915,30 +1004,30 @@ msgstr ""
 "devient une publication. Automatique : la réponse elle-même, ou sa clé data, "
 "records, items ou results."
 
-#: src/Admin/Mapping.php:159
+#: src/Admin/Mapping.php:189
 msgid "Title"
 msgstr "Titre"
 
-#: src/Admin/Mapping.php:161 src/Admin/Mapping.php:349
+#: src/Admin/Mapping.php:191 src/Admin/Mapping.php:414
 msgid "Choose a field"
 msgstr "Choisir un champ"
 
-#: src/Admin/Mapping.php:162
+#: src/Admin/Mapping.php:192
 msgid ""
 "Required: the title of the post. An item without a title is not imported."
 msgstr ""
 "Obligatoire : le titre de la publication. Un élément sans titre n’est pas "
 "importé."
 
-#: src/Admin/Mapping.php:166
+#: src/Admin/Mapping.php:198
 msgid "Identifier"
 msgstr "Identifiant"
 
-#: src/Admin/Mapping.php:168
+#: src/Admin/Mapping.php:200
 msgid "The title"
 msgstr "Le titre"
 
-#: src/Admin/Mapping.php:169
+#: src/Admin/Mapping.php:201
 msgid ""
 "Finds the post again at each import, to update it instead of creating "
 "another one. Choose a field that never changes (id). With the title, a "
@@ -948,62 +1037,62 @@ msgstr ""
 "créer une autre. Choisissez un champ qui ne change jamais (id). Avec le "
 "titre, un élément renommé devient une nouvelle publication."
 
-#: src/Admin/Mapping.php:174
+#: src/Admin/Mapping.php:206
 msgid "Other fields"
 msgstr "Autres champs"
 
-#: src/Admin/Mapping.php:181
+#: src/Admin/Mapping.php:213
 msgid "Save the field mapping"
 msgstr "Enregistrer le mappage"
 
 #. translators: %d: number of entries
-#: src/Admin/Mapping.php:189
+#: src/Admin/Mapping.php:221
 #, php-format
 msgid "%d entry"
 msgid_plural "%d entries"
 msgstr[0] "%d entrée"
 msgstr[1] "%d entrées"
 
-#: src/Admin/Mapping.php:204
+#: src/Admin/Mapping.php:236 src/Admin/Mapping.php:323
 msgid "Not found in the API: check its name"
 msgstr "Introuvable dans l’API : vérifiez son nom"
 
 #. translators: %s: path typed
-#: src/Admin/Mapping.php:204
+#: src/Admin/Mapping.php:236 src/Admin/Mapping.php:323
 #, php-format
 msgid "Use \"%s\""
 msgstr "Utiliser « %s »"
 
-#: src/Admin/Mapping.php:244
+#: src/Admin/Mapping.php:276
 msgid "Add a field"
 msgstr "Ajouter un champ"
 
 #. translators: %d: number of ticked fields
-#: src/Admin/Mapping.php:245
+#: src/Admin/Mapping.php:277
 msgctxt "button: make a group"
 msgid "Group"
 msgstr "Grouper"
 
 #. translators: %d: number of ticked fields
-#: src/Admin/Mapping.php:245
+#: src/Admin/Mapping.php:277
 #, php-format
 msgctxt "button: make a group of the ticked fields"
 msgid "Group (%d)"
 msgstr "Grouper (%d)"
 
 #. translators: %d: number of ticked fields
-#: src/Admin/Mapping.php:245
+#: src/Admin/Mapping.php:277
 msgid "Make a group, with the ticked fields if any"
 msgstr "Créer un groupe, avec les champs cochés s’il y en a"
 
 #. translators: %d: number of ticked fields
-#: src/Admin/Mapping.php:246
+#: src/Admin/Mapping.php:278
 #, php-format
 msgid "Duplicate (%d)"
 msgstr "Dupliquer (%d)"
 
 #. translators: %d: number of ticked fields
-#: src/Admin/Mapping.php:246
+#: src/Admin/Mapping.php:278
 msgid ""
 "Copy the ticked fields; their numbers go up by one (card 1 gives card 2)"
 msgstr ""
@@ -1011,11 +1100,11 @@ msgstr ""
 "card 2)"
 
 #. translators: %d: number of ticked fields
-#: src/Admin/Mapping.php:246
+#: src/Admin/Mapping.php:278
 msgid "Duplicate"
 msgstr "Dupliquer"
 
-#: src/Admin/Mapping.php:248
+#: src/Admin/Mapping.php:280
 msgid ""
 "Tick fields (shift + click for several), then group or duplicate them. "
 "Groups only tidy this list and change nothing in the import. A copy takes "
@@ -1026,7 +1115,7 @@ msgstr ""
 "l’import. Une copie prend le numéro suivant : Icône card 1 donne Icône card "
 "2, dans son libellé, sa clé et son chemin."
 
-#: src/Admin/Mapping.php:250
+#: src/Admin/Mapping.php:282
 msgid ""
 "Besides the title: post meta (text, number, image…), featured image, "
 "publication date, terms."
@@ -1034,82 +1123,114 @@ msgstr ""
 "En plus du titre : métadonnées (texte, nombre, image…), image mise en avant, "
 "date de publication, termes."
 
-#: src/Admin/Mapping.php:259
+#: src/Admin/Mapping.php:291
 msgid "Choose a field in the list, or add one."
 msgstr "Choisissez un champ dans la liste, ou ajoutez-en un."
 
-#: src/Admin/Mapping.php:274
+#: src/Admin/Mapping.php:315
+msgid "Title in"
+msgstr "Titre en"
+
+#: src/Admin/Mapping.php:315
+msgid "Choose the title column (else this language is not imported)"
+msgstr "Choisir la colonne du titre (sinon cette langue n’est pas importée)"
+
+#: src/Admin/Mapping.php:316
+msgid "Column in"
+msgstr "Colonne en"
+
+#: src/Admin/Mapping.php:316
+msgid "Same value as the language of the mapping"
+msgstr "Même valeur que la langue du mappage"
+
+#: src/Admin/Mapping.php:317
+msgid "Image identifier in"
+msgstr "Identifiant de l’image en"
+
+#: src/Admin/Mapping.php:317
+msgid "Same as the language of the mapping"
+msgstr "Le même que dans la langue du mappage"
+
+#: src/Admin/Mapping.php:326
+msgid "In the language of the mapping:"
+msgstr "Dans la langue du mappage :"
+
+#: src/Admin/Mapping.php:339
 msgid "New group"
 msgstr "Nouveau groupe"
 
-#: src/Admin/Mapping.php:276
+#: src/Admin/Mapping.php:341
 msgid "Move the group up"
 msgstr "Monter le groupe"
 
-#: src/Admin/Mapping.php:277
+#: src/Admin/Mapping.php:342
 msgid "Move the group down"
 msgstr "Descendre le groupe"
 
-#: src/Admin/Mapping.php:279
+#: src/Admin/Mapping.php:344
 msgid "1 field"
 msgstr "1 champ"
 
 #. translators: %d: number of fields
-#: src/Admin/Mapping.php:279
+#: src/Admin/Mapping.php:344
 #, php-format
 msgid "%d fields"
 msgstr "%d champs"
 
 #. translators: %d: number of fields
-#: src/Admin/Mapping.php:279
+#: src/Admin/Mapping.php:344
 msgid "no field"
 msgstr "aucun champ"
 
-#: src/Admin/Mapping.php:283
+#: src/Admin/Mapping.php:348
 msgid "Name of the group"
 msgstr "Nom du groupe"
 
-#: src/Admin/Mapping.php:284
+#: src/Admin/Mapping.php:349
 msgid "Product card"
 msgstr "Carte produit"
 
-#: src/Admin/Mapping.php:294
+#: src/Admin/Mapping.php:359
 msgid "Add a field here"
 msgstr "Ajouter un champ ici"
 
-#: src/Admin/Mapping.php:295
+#: src/Admin/Mapping.php:360
 msgid "Remove the group (its fields are kept)"
 msgstr "Retirer le groupe (ses champs sont gardés)"
 
 #. translators: %s: label of the field
-#: src/Admin/Mapping.php:306
+#: src/Admin/Mapping.php:371
 #, php-format
 msgid "Select \"%s\""
 msgstr "Sélectionner « %s »"
 
-#: src/Admin/Mapping.php:308
+#: src/Admin/Mapping.php:373
 msgid "New field"
 msgstr "Nouveau champ"
 
-#: src/Admin/Mapping.php:313
+#: src/Admin/Mapping.php:374
+msgid "same value"
+msgstr "même valeur"
+
+#: src/Admin/Mapping.php:378
 msgid "Move the field up"
 msgstr "Monter le champ"
 
-#: src/Admin/Mapping.php:314
+#: src/Admin/Mapping.php:379
 msgid "Move the field down"
 msgstr "Descendre le champ"
 
-#: src/Admin/Mapping.php:326
+#: src/Admin/Mapping.php:391
 msgid "Plain text, without tags. A list of texts is joined with commas."
 msgstr ""
 "Texte brut, sans balises. Une liste de textes est jointe par des virgules."
 
-#: src/Admin/Mapping.php:327
+#: src/Admin/Mapping.php:392
 msgid "The HTML is kept, filtered by WordPress: no script nor event attribute."
 msgstr ""
 "Le HTML est gardé, filtré par WordPress : ni script ni attribut d’événement."
 
-#: src/Admin/Mapping.php:328
+#: src/Admin/Mapping.php:393
 msgid ""
 "Converts headings (### Title), lists, paragraphs, **bold**, *italics* and "
 "[link](address) to HTML, filtered by WordPress. In a bound paragraph, "
@@ -1119,7 +1240,7 @@ msgstr ""
 "*italique* et [lien](adresse), filtré par WordPress. Dans un paragraphe lié, "
 "les titres deviennent des lignes en gras."
 
-#: src/Admin/Mapping.php:329
+#: src/Admin/Mapping.php:394
 msgid ""
 "The content of the post (Post Content block), converted from Markdown: "
 "headings, lists, paragraphs, bold, italics, links. For a long text, better "
@@ -1129,13 +1250,13 @@ msgstr ""
 "titres, listes, paragraphes, gras, italique, liens. Pour un long texte, "
 "mieux qu’un paragraphe lié."
 
-#: src/Admin/Mapping.php:330
+#: src/Admin/Mapping.php:395
 msgid ""
 "The content of the post (Post Content block), as HTML filtered by WordPress."
 msgstr ""
 "Le contenu de la publication (bloc Contenu), en HTML filtré par WordPress."
 
-#: src/Admin/Mapping.php:331
+#: src/Admin/Mapping.php:396
 msgid ""
 "The excerpt of the post (Post Excerpt block, for the cards of a Query Loop): "
 "plain text, without any sign of Markdown (**, ###, links) nor tag. It can "
@@ -1145,27 +1266,27 @@ msgstr ""
 "requête) : texte brut, sans aucun signe de Markdown (**, ###, liens) ni "
 "balise. Il peut venir du même champ que le contenu."
 
-#: src/Admin/Mapping.php:332
+#: src/Admin/Mapping.php:397
 msgid "A cleaned address: javascript: and invalid addresses are removed."
 msgstr ""
 "Une adresse nettoyée : javascript: et les adresses invalides sont retirés."
 
-#: src/Admin/Mapping.php:333
+#: src/Admin/Mapping.php:398
 msgid "A whole or decimal number. Any other value leaves the field empty."
 msgstr "Un nombre entier ou décimal. Toute autre valeur laisse le champ vide."
 
-#: src/Admin/Mapping.php:334
+#: src/Admin/Mapping.php:399
 msgid ""
 "Kept as sent. Shown in the date format of the site through block bindings."
 msgstr ""
 "Gardée telle qu’envoyée. Affichée au format de date du site par les liaisons "
 "de blocs."
 
-#: src/Admin/Mapping.php:335
+#: src/Admin/Mapping.php:400
 msgid "Kept as JSON text, for a use in PHP (json_decode)."
 msgstr "Gardé en texte JSON, pour un usage en PHP (json_decode)."
 
-#: src/Admin/Mapping.php:336
+#: src/Admin/Mapping.php:401
 msgid ""
 "The address of an image, in a field. With \"In the Media Library\", the "
 "image is downloaded and its attachment ID is also saved, in "
@@ -1175,7 +1296,7 @@ msgstr ""
 "est téléchargée et l’ID de son fichier est aussi enregistré, dans "
 "<clé>_attachment_id."
 
-#: src/Admin/Mapping.php:337
+#: src/Admin/Mapping.php:402
 msgid ""
 "Downloaded to the Media Library and set as the featured image. Downloaded "
 "again only when the image changes (see Image identifier): the file is "
@@ -1188,11 +1309,11 @@ msgstr ""
 "valides, et ses métadonnées et son cache sont mis à jour. Supprimée avec la "
 "publication."
 
-#: src/Admin/Mapping.php:338
+#: src/Admin/Mapping.php:403
 msgid "The date of the post. A future date schedules the post."
 msgstr "La date de la publication. Une date future programme la publication."
 
-#: src/Admin/Mapping.php:339
+#: src/Admin/Mapping.php:404
 msgid ""
 "The terms of the post in a taxonomy of its post type: a text, a list of "
 "texts or a list of objects. They replace the terms of the post at each "
@@ -1202,7 +1323,7 @@ msgstr ""
 "liste de textes ou une liste d’objets. Ils remplacent les termes de la "
 "publication à chaque import."
 
-#: src/Admin/Mapping.php:340
+#: src/Admin/Mapping.php:405
 msgid ""
 "The field gives the identifier of the parent item, in this route or another "
 "one: the post is placed under the post imported from it (page hierarchy). "
@@ -1212,11 +1333,11 @@ msgstr ""
 "autre : la publication est placée sous celle qui en a été importée "
 "(hiérarchie des pages). Résolu une fois toutes les routes de l’API importées."
 
-#: src/Admin/Mapping.php:347
+#: src/Admin/Mapping.php:412
 msgid "Field of the item"
 msgstr "Champ de l’élément"
 
-#: src/Admin/Mapping.php:350
+#: src/Admin/Mapping.php:415
 msgid ""
 "The value of the API to import, read in each item. In a list (Airtable "
 "attachments), the first entry: fields.Logo.url; fields.Logo.1.url for the "
@@ -1227,11 +1348,11 @@ msgstr ""
 "fields.Logo.1.url pour la deuxième. Sans champ, la ligne n’est pas "
 "enregistrée."
 
-#: src/Admin/Mapping.php:354
+#: src/Admin/Mapping.php:421
 msgid "Index in the list"
 msgstr "Index dans la liste"
 
-#: src/Admin/Mapping.php:357
+#: src/Admin/Mapping.php:424
 msgid ""
 "If the field gives a list of values like [\"value1\", \"value2\"], the one "
 "to take: 0 for the first, 1 for the second… Leave empty for a field that is "
@@ -1243,15 +1364,15 @@ msgstr ""
 "un champ qui n’est pas une liste, ou pour garder toute la liste (jointe par "
 "des virgules dans un texte, un terme par valeur dans une taxonomie)."
 
-#: src/Admin/Mapping.php:361
+#: src/Admin/Mapping.php:428
 msgid "Type"
 msgstr "Type"
 
-#: src/Admin/Mapping.php:380
+#: src/Admin/Mapping.php:447
 msgid "Label"
 msgstr "Libellé"
 
-#: src/Admin/Mapping.php:383
+#: src/Admin/Mapping.php:450
 msgid ""
 "A readable name, to find the field in this list. For a post meta, also its "
 "description in the REST API."
@@ -1259,11 +1380,11 @@ msgstr ""
 "Un nom lisible, pour retrouver le champ dans cette liste. Pour une "
 "métadonnée, c’est aussi sa description dans l’API REST."
 
-#: src/Admin/Mapping.php:387 src/Admin/Mapping.php:394
+#: src/Admin/Mapping.php:454 src/Admin/Mapping.php:461
 msgid "Field key"
 msgstr "Clé du champ"
 
-#: src/Admin/Mapping.php:390
+#: src/Admin/Mapping.php:457
 msgid ""
 "The value is saved as a custom field (post meta) under this key, shown in "
 "the REST API: usable in block bindings and with get_post_meta(). Lowercase "
@@ -1275,7 +1396,7 @@ msgstr ""
 "get_post_meta(). Minuscules, chiffres, - et _. Vide : tirée du libellé "
 "(« Heures d’ouverture » donne heures_d_ouverture)."
 
-#: src/Admin/Mapping.php:395
+#: src/Admin/Mapping.php:462
 msgid ""
 "None: this type fills WordPress itself (the content, the excerpt, the terms, "
 "the featured image or the date of the post), not a custom field."
@@ -1284,15 +1405,15 @@ msgstr ""
 "termes, l’image mise en avant ou la date de la publication), pas un champ "
 "personnalisé."
 
-#: src/Admin/Mapping.php:400
+#: src/Admin/Mapping.php:467
 msgid "Media Library"
 msgstr "Médiathèque"
 
-#: src/Admin/Mapping.php:402
+#: src/Admin/Mapping.php:469
 msgid "In the Media Library"
 msgstr "Dans la médiathèque"
 
-#: src/Admin/Mapping.php:403
+#: src/Admin/Mapping.php:470
 msgid ""
 "The image is downloaded to the site, so it stays visible when the addresses "
 "of the API expire (Airtable: after a few hours). It is downloaded again only "
@@ -1306,11 +1427,11 @@ msgstr ""
 "même ID, et elle est supprimée avec la publication. Décoché : seule "
 "l’adresse donnée par l’API est gardée."
 
-#: src/Admin/Mapping.php:407
+#: src/Admin/Mapping.php:474
 msgid "Image identifier"
 msgstr "Identifiant de l’image"
 
-#: src/Admin/Mapping.php:410
+#: src/Admin/Mapping.php:477
 msgid ""
 "A value that stays the same as long as the image is the same, even when its "
 "address changes (Airtable gives a new address every few hours): the image is "
@@ -1324,35 +1445,35 @@ msgstr ""
 "fields.Logo.id. Automatique : l’id voisin de l’adresse (Logo.id pour "
 "Logo.url) s’il existe, sinon l’adresse sans ses paramètres."
 
-#: src/Admin/Mapping.php:414 src/Admin/Mapping.php:418
+#: src/Admin/Mapping.php:483 src/Admin/Mapping.php:487
 msgid "Fallback image"
 msgstr "Image de secours"
 
-#: src/Admin/Mapping.php:418
+#: src/Admin/Mapping.php:487
 msgid "Choose an image"
 msgstr "Choisir une image"
 
-#: src/Admin/Mapping.php:419
+#: src/Admin/Mapping.php:488
 msgid "Remove the image"
 msgstr "Retirer l’image"
 
-#: src/Admin/Mapping.php:420
+#: src/Admin/Mapping.php:489
 msgid "Used when the API sends no image for an item. Optional."
 msgstr "Utilisée quand l’API n’envoie pas d’image pour un élément. Facultatif."
 
-#: src/Admin/Mapping.php:424
+#: src/Admin/Mapping.php:493
 msgid "Date format"
 msgstr "Format de la date"
 
-#: src/Admin/Mapping.php:428
+#: src/Admin/Mapping.php:497
 msgid "Detected"
 msgstr "Détecté"
 
-#: src/Admin/Mapping.php:428
+#: src/Admin/Mapping.php:497
 msgid "Unix timestamp"
 msgstr "Horodatage Unix"
 
-#: src/Admin/Mapping.php:431
+#: src/Admin/Mapping.php:500
 msgid ""
 "Detected: ISO 8601 (2026-12-15T10:30:00Z) and most usual formats, or a Unix "
 "timestamp in seconds or milliseconds. Choose a format only for dates like "
@@ -1363,11 +1484,11 @@ msgstr ""
 "format seulement pour des dates comme 15/12/2026, qui pourraient être lues à "
 "l’envers."
 
-#: src/Admin/Mapping.php:435
+#: src/Admin/Mapping.php:504
 msgid "Route of the parents"
 msgstr "Route des parents"
 
-#: src/Admin/Mapping.php:442
+#: src/Admin/Mapping.php:511
 msgid ""
 "The route of this API that imports the parent items (often this one). The "
 "value of the field is compared with the Identifier of that route (id for "
@@ -1377,33 +1498,35 @@ msgstr ""
 "La valeur du champ est comparée à l’Identifiant de cette route (id pour "
 "Airtable) : réglez-le dans le mappage de cette route."
 
-#: src/Admin/Mapping.php:446
+#: src/Admin/Mapping.php:515
 msgid "Taxonomy"
 msgstr "Taxonomie"
 
-#: src/Admin/Mapping.php:453
+#: src/Admin/Mapping.php:522
 msgid "The taxonomies of the post type of the route."
 msgstr "Les taxonomies du type de publication de la route."
 
-#: src/Admin/Mapping.php:453
+#: src/Admin/Mapping.php:522
 msgid ""
 "This post type has no taxonomy: register one in the theme or with a plugin."
-msgstr "Ce type de publication n’a pas de taxonomie : déclarez-en une dans le thème ou avec une extension."
+msgstr ""
+"Ce type de publication n’a pas de taxonomie : déclarez-en une dans le thème "
+"ou avec une extension."
 
-#: src/Admin/Mapping.php:454
+#: src/Admin/Mapping.php:523
 msgid "Create missing terms"
 msgstr "Créer les termes manquants"
 
-#: src/Admin/Mapping.php:455
+#: src/Admin/Mapping.php:524
 msgid "Unticked: only the terms that already exist are given to the post."
 msgstr ""
 "Décoché : seuls les termes qui existent déjà sont donnés à la publication."
 
-#: src/Admin/Mapping.php:459
+#: src/Admin/Mapping.php:528
 msgid "Key in each object"
 msgstr "Clé dans chaque objet"
 
-#: src/Admin/Mapping.php:462
+#: src/Admin/Mapping.php:531
 msgid ""
 "When the API sends a list of objects, like [{\"name\": \"Full time\"}], the "
 "key of the term name in each object. Empty for a text or a list of texts."
@@ -1412,15 +1535,15 @@ msgstr ""
 "la clé du nom du terme dans chaque objet. Vide pour un texte ou une liste de "
 "textes."
 
-#: src/Admin/Mapping.php:466
+#: src/Admin/Mapping.php:535
 msgid "Field of the parent term"
 msgstr "Champ du terme parent"
 
-#: src/Admin/Mapping.php:468
+#: src/Admin/Mapping.php:537
 msgid "No parent"
 msgstr "Pas de parent"
 
-#: src/Admin/Mapping.php:469
+#: src/Admin/Mapping.php:538
 msgid ""
 "For a hierarchical taxonomy (like categories), when the API sends the parent "
 "in another field: Category \"Fashion\" and Sub-category \"Leather goods\". "
@@ -1434,11 +1557,11 @@ msgstr ""
 "champ (créé si demandé). La publication les reçoit ; ajoutez aussi une ligne "
 "pour le champ parent si la publication doit recevoir le parent."
 
-#: src/Admin/Mapping.php:473
+#: src/Admin/Mapping.php:542
 msgid "Parent and child separator"
 msgstr "Séparateur parent et enfant"
 
-#: src/Admin/Mapping.php:476
+#: src/Admin/Mapping.php:545
 msgid ""
 "For a hierarchical taxonomy (like categories), when the API sends the parent "
 "and the child in one value, like \"Clothes > Women\": the sign between them. "
@@ -1453,27 +1576,27 @@ msgstr ""
 "Laissez vide quand les noms contiennent le signe, comme « Maroquinerie / "
 "Bagagerie »."
 
-#: src/Admin/Mapping.php:482
+#: src/Admin/Mapping.php:551
 msgid "Group"
 msgstr "Groupe"
 
-#: src/Admin/Mapping.php:484
+#: src/Admin/Mapping.php:553
 msgid "No group"
 msgstr "Sans groupe"
 
-#: src/Admin/Mapping.php:490
+#: src/Admin/Mapping.php:559
 msgid "Remove this field? It is deleted when you save."
 msgstr "Retirer ce champ ? Il est supprimé à l’enregistrement."
 
-#: src/Admin/Mapping.php:490
+#: src/Admin/Mapping.php:559
 msgid "Remove this field"
 msgstr "Retirer ce champ"
 
-#: src/Admin/Mapping.php:501
+#: src/Admin/Mapping.php:570
 msgid "Show the fields in the site"
 msgstr "Afficher les champs sur le site"
 
-#: src/Admin/Mapping.php:503
+#: src/Admin/Mapping.php:572
 msgid ""
 "In Appearance > Editor, open the template of this post type (single), or a "
 "Query Loop that lists it (cards)."
@@ -1481,7 +1604,7 @@ msgstr ""
 "Dans Apparence > Éditeur, ouvrez le modèle de ce type de publication "
 "(single), ou une boucle de requête qui l’affiche (cartes)."
 
-#: src/Admin/Mapping.php:504
+#: src/Admin/Mapping.php:573
 msgid ""
 "Select a Paragraph, Heading, Image or Button block, then in its settings, "
 "Attributes panel, bind its text, image or link to one of the fields above: "
@@ -1491,7 +1614,7 @@ msgstr ""
 "réglages, panneau Attributs, liez son texte, son image ou son lien à l’un "
 "des champs ci-dessus : ils sont listés par leur libellé."
 
-#: src/Admin/Mapping.php:506
+#: src/Admin/Mapping.php:575
 msgid ""
 "The fields are native custom fields (post meta shown in the REST API): dates "
 "show in the date format of the site, HTML and Markdown fit in the block. For "
@@ -1771,46 +1894,56 @@ msgstr "Route « %1$s » : %2$s"
 msgid "Route \"%1$s\": %2$d items received."
 msgstr "Route « %1$s » : %2$d éléments reçus."
 
+#. translators: 1: route name, 2: language
+#: src/Importer.php:84
+#, php-format
+msgid ""
+"Route \"%1$s\": no title column in %2$s in the mapping, this language is not "
+"imported."
+msgstr ""
+"Route « %1$s » : pas de colonne de titre en %2$s dans le mappage, cette "
+"langue n’est pas importée."
+
 #. translators: 1: route name, 2: number of calls
-#: src/Importer.php:93
+#: src/Importer.php:129
 #, php-format
 msgid "Route \"%1$s\": %2$d linked resources read."
 msgstr "Route « %1$s » : %2$d ressources liées lues."
 
-#: src/Importer.php:99
+#: src/Importer.php:135
 msgid "The API sent no item: the imported contents are kept."
 msgstr "L’API n’a envoyé aucun élément : les contenus importés sont gardés."
 
-#: src/Importer.php:101
+#: src/Importer.php:137
 msgid "Incomplete import: no content deleted."
 msgstr "Import incomplet : aucun contenu supprimé."
 
-#: src/Importer.php:122
+#: src/Importer.php:158
 msgid "no address."
 msgstr "pas d’adresse."
 
-#: src/Importer.php:124
+#: src/Importer.php:160
 msgid "the post type does not exist."
 msgstr "le type de publication n’existe pas."
 
-#: src/Importer.php:126
+#: src/Importer.php:162
 msgid "no field mapping (the title is needed)."
 msgstr "pas de mappage des champs (le titre est nécessaire)."
 
 #. translators: 1: route name, 2: problem
-#: src/Importer.php:130
+#: src/Importer.php:166
 #, php-format
 msgid "Route \"%1$s\" skipped: %2$s"
 msgstr "Route « %1$s » ignorée : %2$s"
 
 #. translators: 1: title, 2: error message
-#: src/Importer.php:189
+#: src/Importer.php:225
 #, php-format
 msgid "\"%1$s\" not saved: %2$s"
 msgstr "« %1$s » non enregistré : %2$s"
 
 #. translators: 1: label of the field, 2: number of references, 3: some of them
-#: src/Importer.php:292
+#: src/Importer.php:331
 #, php-format
 msgid ""
 "Field \"%1$s\": %2$d references point to no imported item (%3$s). They are "
@@ -1820,7 +1953,7 @@ msgstr ""
 "Elles sont réessayées à chaque import."
 
 #. translators: 1: term name, 2: taxonomy name
-#: src/Importer.php:389
+#: src/Importer.php:444
 #, php-format
 msgid ""
 "The term \"%1$s\" does not exist in %2$s and is not created: tick \"Create "
@@ -1922,13 +2055,13 @@ msgid "Parent post (item of a route)"
 msgstr "Publication parente (élément d’une route)"
 
 #. translators: %d: number of the group
-#: src/Settings.php:277
+#: src/Settings.php:328
 #, php-format
 msgid "Group %d"
 msgstr "Groupe %d"
 
 #. translators: %s: field key
-#: src/Settings.php:299
+#: src/Settings.php:350
 #, php-format
 msgid ""
 "The field key \"%s\" is reserved or used twice: that field was not saved."
@@ -1937,7 +2070,7 @@ msgstr ""
 "été enregistré."
 
 #. translators: %s: label or path of the field
-#: src/Settings.php:325
+#: src/Settings.php:384
 #, php-format
 msgid ""
 "The field \"%s\" points to no route of this API: that field was not saved."
@@ -1945,6 +2078,6 @@ msgstr ""
 "Le champ « %s » ne pointe vers aucune route de cette API : ce champ n’a pas "
 "été enregistré."
 
-#: src/Settings.php:340
+#: src/Settings.php:399
 msgid "Choose the field of the title: without it, nothing can be imported."
 msgstr "Choisissez le champ du titre : sans lui, rien ne peut être importé."

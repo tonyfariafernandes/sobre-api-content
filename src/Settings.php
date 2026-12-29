@@ -179,7 +179,10 @@ final class Settings {
 			// The mapping is saved by its own form: kept as it is when the route is saved
 			'fields' => $saved['fields'] ?? [],
 			'groups' => $saved['groups'] ?? [],
+			'title_langs' => $saved['title_langs'] ?? [],
 			'joins' => [],
+			// Shown only when Polylang is active: kept as saved when the form does not have it
+			'languages' => isset($input['languages']) ? self::sanitize_languages((array) $input['languages'], $saved['languages'] ?? []) : ($saved['languages'] ?? []),
 		];
 		$names = [];
 		foreach (array_slice((array) ($input['joins'] ?? []), 0, self::MAX_JOINS) as $join) {
@@ -206,6 +209,36 @@ final class Settings {
 		}
 
 		return $route;
+	}
+
+	/** Markers of the columns of each language (" - FR", " - EN"), only for the languages of the site. */
+	public static function sanitize_markers(array $input): array {
+		$all = Languages::all();
+		$markers = [];
+		foreach ($input as $language => $marker) {
+			if (isset($all[$language]) && is_scalar($marker)) {
+				$markers[$language] = substr(sanitize_text_field((string) $marker), 0, 40);
+			}
+		}
+
+		return $markers;
+	}
+
+	/**
+	 * Languages of a route (Polylang): one language, or every language in columns of each item. Only the languages of
+	 * the site are kept.
+	 */
+	public static function sanitize_languages(array $input, array $saved = []): array {
+		$all = Languages::all();
+		// The markers are set in the mapping, where they fill the columns: kept as saved when the input has none
+		$markers = isset($input['markers']) ? self::sanitize_markers((array) $input['markers']) : (array) ($saved['markers'] ?? []);
+
+		return [
+			'mode' => ($input['mode'] ?? '') === 'columns' ? 'columns' : 'one',
+			'source' => isset($all[$input['source'] ?? '']) ? $input['source'] : Languages::default_language(),
+			'markers' => $markers,
+			'import' => array_values(array_intersect(array_map('strval', (array) ($input['import'] ?? [])), array_keys($all))),
+		];
 	}
 
 	/**
@@ -270,6 +303,24 @@ final class Settings {
 		$route['title_path'] = self::path($input['title_path'] ?? '');
 		$route['fields'] = [];
 		$keys = [];
+		// Columns of the other languages (Polylang): language => path, only the ones filled. Polylang turned off for a
+		// while: the columns are kept as they are (any language code), not lost at the next saving
+		$languages = Languages::active() ? array_keys(Languages::all()) : null;
+		$columns = function ($input) use ($languages) {
+			$out = [];
+			foreach ((array) $input as $language => $path) {
+				$path = self::path(is_scalar($path) ? (string) $path : '');
+				$language = (string) $language;
+				if ($path !== '' && ($languages === null ? sanitize_key($language) === $language && $language !== '' : in_array($language, $languages, true))) {
+					$out[$language] = $path;
+				}
+			}
+			return $out;
+		};
+		$route['title_langs'] = $columns($input['title_langs'] ?? []);
+		if (isset($input['markers'])) {
+			$route['languages']['markers'] = self::sanitize_markers((array) $input['markers']);
+		}
 		// Groups of fields: only to tidy the mapping screen, never read by the import
 		$route['groups'] = [];
 		foreach (array_slice((array) ($input['groups'] ?? []), 0, 30, true) as $group => $name) {
@@ -303,6 +354,14 @@ final class Settings {
 				}
 				$keys[$key] = true;
 				$clean['key'] = $key;
+			}
+			$langs = $columns($field['langs'] ?? []);
+			if ($langs) {
+				$clean['langs'] = $langs;
+			}
+			$langs_image = $columns($field['langs_image'] ?? []);
+			if ($langs_image) {
+				$clean['langs_image'] = $langs_image;
 			}
 			$group = sanitize_key($field['group'] ?? '');
 			if ($group !== '' && isset($route['groups'][$group])) {

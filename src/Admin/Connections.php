@@ -8,6 +8,7 @@
 namespace Sobre\ApiContent\Admin;
 
 use Sobre\ApiContent\Client;
+use Sobre\ApiContent\Languages;
 use Sobre\ApiContent\Settings;
 use Sobre\ApiContent\Webhook;
 
@@ -240,12 +241,15 @@ final class Connections {
 									continue;
 								}
 								?>
-								<option value="<?php echo esc_attr($type->name); ?>" <?php selected($route['post_type'] ?? '', $type->name); ?>><?php echo esc_html($type->labels->name); ?></option>
+								<option value="<?php echo esc_attr($type->name); ?>"<?php echo Languages::translatable_post_type($type->name) ? ' data-translated="1"' : ''; ?> <?php selected($route['post_type'] ?? '', $type->name); ?>><?php echo esc_html($type->labels->name); ?></option>
 							<?php endforeach; ?>
 						</select>
 						<p class="description"><?php esc_html_e('Register the post type in your theme or with a plugin before, if it does not exist yet.', 'sobre-api-content'); ?></p>
 					</td>
 				</tr>
+				<?php if (Languages::active()) : ?>
+					<?php self::languages($id, $route); ?>
+				<?php endif; ?>
 				<tr>
 					<th scope="row"><?php esc_html_e('Parameters', 'sobre-api-content'); ?></th>
 					<td>
@@ -328,6 +332,48 @@ final class Connections {
 				<button type="button" class="button-link button-link-delete" data-sobre-remove=".sobre-api-route" data-confirm="<?php esc_attr_e('Remove this route? It is deleted when you save.', 'sobre-api-content'); ?>"><?php esc_html_e('Remove the route', 'sobre-api-content'); ?></button>
 			</p>
 		</details>
+		<?php
+	}
+
+	/**
+	 * Languages of the route (Polylang only): one language, or every language in columns of each item. The mapping is
+	 * written for one language; the others are read in the columns whose names carry their marker.
+	 */
+	private static function languages(string $id, array $route): void {
+		$name = 'sobre_routes[' . $id . '][languages]';
+		$all = Languages::all();
+		$settings = ($route['languages'] ?? []) + ['mode' => 'one', 'source' => Languages::default_language(), 'markers' => [], 'import' => []];
+		?>
+		<tr class="sobre-api-languages">
+			<th scope="row"><?php esc_html_e('Languages', 'sobre-api-content'); ?></th>
+			<td>
+				<p class="sobre-api-languages-off description">
+					<?php esc_html_e('This post type is not translated by Polylang: the contents are imported without language.', 'sobre-api-content'); ?>
+					<a href="<?php echo esc_url(Languages::settings_url()); ?>"><?php esc_html_e('Make it translatable', 'sobre-api-content'); ?></a>
+				</p>
+				<div class="sobre-api-languages-on">
+					<fieldset>
+						<legend class="screen-reader-text"><?php esc_html_e('Languages', 'sobre-api-content'); ?></legend>
+						<label><input type="radio" name="<?php echo esc_attr($name . '[mode]'); ?>" value="one" <?php checked($settings['mode'], 'one'); ?>> <?php esc_html_e('One language', 'sobre-api-content'); ?></label><br>
+						<label><input type="radio" name="<?php echo esc_attr($name . '[mode]'); ?>" value="columns" <?php checked($settings['mode'], 'columns'); ?>> <?php esc_html_e('Every language in each item, one column per language', 'sobre-api-content'); ?></label>
+					</fieldset>
+					<p>
+						<label for="<?php echo esc_attr('sobre-lang-' . $id); ?>"><?php esc_html_e('Language of the mapping', 'sobre-api-content'); ?></label>
+						<select id="<?php echo esc_attr('sobre-lang-' . $id); ?>" name="<?php echo esc_attr($name . '[source]'); ?>">
+							<?php foreach ($all as $slug => $language) : ?>
+								<option value="<?php echo esc_attr($slug); ?>" <?php selected($settings['source'], $slug); ?>><?php echo esc_html($language); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</p>
+					<div class="sobre-api-languages-columns">
+						<p class="description"><?php esc_html_e('Languages to import, linked as translations of each other. Their columns are chosen in the mapping.', 'sobre-api-content'); ?></p>
+						<?php foreach ($all as $slug => $language) : ?>
+							<label class="sobre-api-language"><input type="checkbox" name="<?php echo esc_attr($name . '[import][]'); ?>" value="<?php echo esc_attr($slug); ?>" <?php checked($slug === $settings['source'] || in_array($slug, $settings['import'], true)); ?>> <?php echo esc_html($language); ?></label>
+						<?php endforeach; ?>
+					</div>
+				</div>
+			</td>
+		</tr>
 		<?php
 	}
 
