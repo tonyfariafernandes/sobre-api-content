@@ -175,6 +175,9 @@ final class Mapping {
 			<?php self::fields($route, $paths, array_map(function ($r) {
 				return $r['name'];
 			}, $api['routes'] ?? [])); ?>
+			<?php // Last input of the form: if it does not reach the server, the sending was cut (max_input_vars) ?>
+			<input type="hidden" name="mapping[_end]" value="1">
+			<input type="hidden" name="mapping_json" value="" data-sobre-mapping-json>
 			<?php submit_button(__('Save the field mapping', 'sobre-api-content')); ?>
 		</form>
 		<?php self::help($route); ?>
@@ -510,7 +513,14 @@ final class Mapping {
 		if (!isset($apis[$api_id]['routes'][$route_id])) {
 			Page::back([], 'missing');
 		}
-		$input = (array) wp_unslash($_POST['mapping'] ?? []); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- cleaned field by field in sanitize_mapping()
+		// The script sends the whole mapping in one field; without it, the inputs one by one
+		$json = isset($_POST['mapping_json']) ? (string) wp_unslash($_POST['mapping_json']) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- decoded then cleaned field by field in sanitize_mapping()
+		$input = $json !== '' ? Settings::from_pairs($json) : (array) wp_unslash($_POST['mapping'] ?? []); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- cleaned field by field in sanitize_mapping()
+		// The last input missing: the server cut the sending, saving it would lose the last fields
+		if (!is_array($input) || empty($input['_end'])) {
+			Page::back(['api' => $api_id, 'route' => $route_id], 'mapping-cut');
+		}
+		unset($input['_end']);
 		[$route, $errors] = Settings::sanitize_mapping($input, $apis[$api_id]['routes'][$route_id], array_map(function ($r) {
 			return $r['name'];
 		}, $apis[$api_id]['routes']));

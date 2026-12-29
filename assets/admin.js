@@ -562,6 +562,30 @@
 		element.after(spinner, message);
 	}
 
+	// The mapping sent in one field: PHP drops the inputs beyond max_input_vars (1000 by default) without a word
+	document.addEventListener('submit', (event) => {
+		const json = event.target.querySelector('[data-sobre-mapping-json]');
+		if (!json || event.defaultPrevented) {
+			return;
+		}
+		const pairs = [];
+		new FormData(event.target).forEach((value, name) => {
+			if (name.startsWith('mapping[')) {
+				pairs.push([name, String(value)]);
+			}
+		});
+		json.value = JSON.stringify(pairs);
+		event.target.querySelectorAll('[name^="mapping["]').forEach((input) => {
+			input.disabled = true;
+		});
+	});
+	// Back to the page from the history: the inputs disabled for the sending are usable again
+	window.addEventListener('pageshow', () => {
+		document.querySelectorAll('[name^="mapping["]:disabled').forEach((input) => {
+			input.disabled = false;
+		});
+	});
+
 	document.addEventListener('submit', (event) => {
 		const button = event.submitter;
 		if (!button || !button.dataset.sobreBusy) {

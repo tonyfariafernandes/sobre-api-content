@@ -124,6 +124,7 @@ final class Page {
 			'token-url' => ['error', __('API saved, but not its token: an address was pasted instead of the key. The addresses go in the routes.', 'sobre-api-content')],
 			'api-deleted' => ['success', __('API deleted. Its imported contents are kept: delete them first from the Imports tab if needed.', 'sobre-api-content')],
 			'mapping-saved' => ['success', __('Field mapping saved. The contents will be updated at the next import.', 'sobre-api-content')],
+			'mapping-cut' => ['error', __('Nothing was saved: the server cut the sending of this long mapping (PHP max_input_vars). Turn JavaScript on, or raise max_input_vars on the server.', 'sobre-api-content')],
 			'mapping-errors' => ['warning', __('Field mapping saved, with problems: see below.', 'sobre-api-content')],
 			'queued' => ['info', __('Import started in the background: you can leave this page. Its result shows below when it is finished, and in the History tab.', 'sobre-api-content')],
 			'imported' => ['success', __('Import finished: see the result below and the details in the History tab.', 'sobre-api-content')],

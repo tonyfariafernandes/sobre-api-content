@@ -207,6 +207,39 @@ final class Settings {
 	}
 
 	/**
+	 * The mapping form sent as one JSON field ([[name, value], ...]): a long mapping has more inputs than PHP accepts
+	 * (max_input_vars, 1000 by default), and PHP drops the last ones without a word. The names (mapping[fields][3][path])
+	 * are turned back into the same nested array as $_POST['mapping']; parse_str() is not used, it has the same limit.
+	 */
+	public static function from_pairs(string $json): ?array {
+		$pairs = strlen($json) <= 4 * MB_IN_BYTES ? json_decode($json, true, 4) : null;
+		if (!is_array($pairs)) {
+			return null;
+		}
+		$out = [];
+		foreach ($pairs as $pair) {
+			if (!is_array($pair) || count($pair) !== 2 || !is_string($pair[0]) || !is_scalar($pair[1]) || !preg_match('/^mapping((?:\[[^\[\]]*\])+)$/', $pair[0], $m)) {
+				continue;
+			}
+			preg_match_all('/\[([^\[\]]*)\]/', $m[1], $keys);
+			if (count($keys[1]) > 4 || in_array('', $keys[1], true)) {
+				continue;
+			}
+			$node = &$out;
+			foreach ($keys[1] as $key) {
+				if (!isset($node[$key]) || !is_array($node[$key])) {
+					$node[$key] = [];
+				}
+				$node = &$node[$key];
+			}
+			$node = (string) $pair[1];
+			unset($node);
+		}
+
+		return $out;
+	}
+
+	/**
 	 * Address of a linked resource: an address with {id} once, on the same scheme and host (and port) as the route,
 	 * so that the token of the API is never sent elsewhere.
 	 */
