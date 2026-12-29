@@ -341,3 +341,17 @@
 .sobre-api-help {
 	margin-top: 12px;
 }
+
+/* Example item of the mapping screen, in JSON */
+.sobre-api-json {
+	max-height: 420px;
+	overflow: auto;
+	margin: 8px 0 0;
+	padding: 12px 14px;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	background: #fff;
+	font-size: 12px;
+	line-height: 1.5;
+	white-space: pre;
+}

@@ -63,14 +63,6 @@ final class Mapping {
 		$errors = get_transient('sobre_api_content_mapping_' . get_current_user_id());
 		delete_transient('sobre_api_content_mapping_' . get_current_user_id());
 		$type = get_post_type_object($route['post_type']);
-		$kinds = [
-			'list' => __('list', 'sobre-api-content'),
-			'object' => __('object', 'sobre-api-content'),
-			'text' => __('text', 'sobre-api-content'),
-			'number' => __('number', 'sobre-api-content'),
-			'boolean' => __('true or false', 'sobre-api-content'),
-			'null' => __('empty', 'sobre-api-content'),
-		];
 		?>
 		<p><a href="<?php echo esc_url(Page::url(['api' => $api_id]) . '#route-' . $route_id); ?>">&larr; <?php echo esc_html($api['name'] . ' / ' . $route['name']); ?></a></p>
 		<h2><?php esc_html_e('Field mapping', 'sobre-api-content'); ?></h2>
@@ -96,25 +88,11 @@ final class Mapping {
 				<summary>
 					<?php
 					/* translators: %d: number of items */
-					echo esc_html(sprintf(__('Fields of the first item (%d items on the first page)', 'sobre-api-content'), count($items)));
+					echo esc_html(sprintf(__('Example item, in JSON (%d items on the first page)', 'sobre-api-content'), count($items)));
 					?>
 				</summary>
-				<table class="widefat striped">
-					<thead><tr>
-						<th scope="col"><?php esc_html_e('Path', 'sobre-api-content'); ?></th>
-						<th scope="col"><?php esc_html_e('Kind', 'sobre-api-content'); ?></th>
-						<th scope="col"><?php esc_html_e('Example', 'sobre-api-content'); ?></th>
-					</tr></thead>
-					<tbody>
-					<?php foreach ($paths as $path => [$kind, $sample]) : ?>
-						<tr>
-							<td><code><?php echo esc_html($path); ?></code></td>
-							<td><?php echo esc_html($kinds[$kind] ?? $kind); ?></td>
-							<td><?php echo esc_html(self::sample_text($kind, $sample)); ?></td>
-						</tr>
-					<?php endforeach; ?>
-					</tbody>
-				</table>
+				<p class="description"><?php esc_html_e('One example item, made from the first one and completed with the fields found in the next ones (some APIs, like Airtable, leave out the empty fields). [ ] is a list: a path like images.url reads its first entry, images.1.url the second one. Long texts are cut.', 'sobre-api-content'); ?></p>
+				<pre class="sobre-api-json"><?php echo esc_html((string) wp_json_encode(Client::shorten(Client::merged($items)), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)); ?></pre>
 			</details>
 		<?php endif; ?>
 		<p><a href="<?php echo esc_url(Page::url(['api' => $api_id, 'route' => $route_id, 'refresh' => 1])); ?>" data-sobre-busy="<?php esc_attr_e('Reading the API…', 'sobre-api-content'); ?>"><?php esc_html_e('Read the API again', 'sobre-api-content'); ?></a></p>

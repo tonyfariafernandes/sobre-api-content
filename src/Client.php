@@ -299,6 +299,53 @@ final class Client {
 	}
 
 	/**
+	 * One example item made from the items of a page: the first one, completed with the keys found only in the next ones
+	 * (an API that leaves out the empty fields), objects merged level by level, a list kept from the first item that has
+	 * one that is not empty. For the mapping screen.
+	 */
+	public static function merged(array $items, int $max = 100): array {
+		$merge = function ($a, $b) use (&$merge) {
+			if (!is_array($a) || !is_array($b) || self::is_list($a) || self::is_list($b)) {
+				return ($a === null || $a === '' || $a === []) ? $b : $a;
+			}
+			foreach ($b as $key => $value) {
+				$a[$key] = array_key_exists($key, $a) ? $merge($a[$key], $value) : $value;
+			}
+
+			return $a;
+		};
+		$example = [];
+		foreach (array_slice($items, 0, $max) as $item) {
+			if (is_array($item)) {
+				$example = $merge($example, $item);
+			}
+		}
+
+		return $example;
+	}
+
+	/** Long texts cut and long lists reduced, to show an example readable on screen. */
+	public static function shorten($data, int $depth = 0) {
+		if (is_string($data)) {
+			return mb_strlen($data) > 120 ? mb_substr($data, 0, 120) . '…' : $data;
+		}
+		if (!is_array($data) || $depth > 8) {
+			return $data;
+		}
+		$list = self::is_list($data);
+		$out = [];
+		foreach ($list ? array_slice($data, 0, 3) : $data as $key => $value) {
+			$out[$key] = self::shorten($value, $depth + 1);
+		}
+		if ($list && count($data) > 3) {
+			/* translators: %d: number of other entries */
+			$out[] = sprintf(__('… %d more', 'sobre-api-content'), count($data) - 3);
+		}
+
+		return $out;
+	}
+
+	/**
 	 * Paths of all the items of a page, for the mapping screen: some APIs leave out the empty fields (Airtable), so a
 	 * field missing from the first item may be in the next ones. Each path keeps the first non-empty example found.
 	 */
