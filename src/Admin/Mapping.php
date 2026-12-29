@@ -288,6 +288,7 @@ final class Mapping {
 		?>
 		<div class="sobre-api-panel" id="<?php echo esc_attr($id); ?>">
 			<table class="form-table" role="presentation">
+				<tbody>
 				<tr>
 					<th scope="row"><label for="<?php echo esc_attr($id . '-path'); ?>"><?php esc_html_e('Field of the item', 'sobre-api-content'); ?></label></th>
 					<td>
@@ -319,6 +320,8 @@ final class Mapping {
 						<?php endforeach; ?>
 					</td>
 				</tr>
+				</tbody>
+				<tbody>
 				<tr>
 					<th scope="row"><label for="<?php echo esc_attr($id . '-label'); ?>"><?php esc_html_e('Label', 'sobre-api-content'); ?></label></th>
 					<td>
@@ -337,6 +340,8 @@ final class Mapping {
 					<th scope="row"><?php esc_html_e('Field key', 'sobre-api-content'); ?></th>
 					<td><p class="description"><?php esc_html_e('None: this type fills WordPress itself (the content, the excerpt, the terms, the featured image or the date of the post), not a custom field.', 'sobre-api-content'); ?></p></td>
 				</tr>
+				</tbody>
+				<tbody class="sobre-api-options">
 				<tr class="sobre-api-opt sobre-api-opt-image">
 					<th scope="row"><?php esc_html_e('Media Library', 'sobre-api-content'); ?></th>
 					<td>
@@ -417,6 +422,7 @@ final class Mapping {
 						<p class="description"><?php esc_html_e('For a hierarchical taxonomy (like categories), when the API sends the parent and the child in one value, like "Clothes > Women": the sign between them. The post gets the deepest term, placed under its parent (created if asked). Empty: each value is one term. Leave it empty when the names contain the sign, like "Leather goods / Luggage".', 'sobre-api-content'); ?></p>
 					</td>
 				</tr>
+			</tbody>
 			</table>
 			<p class="sobre-api-panel-group">
 				<label for="<?php echo esc_attr($id . '-group'); ?>"><?php esc_html_e('Group', 'sobre-api-content'); ?></label>

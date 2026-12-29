@@ -483,3 +483,20 @@
 .sobre-api-group:last-child [data-sobre-move-group="down"] {
 	visibility: hidden;
 }
+
+/* Settings of a field in three blocks: where the value comes from, its name, the options of its type (only when the type has some) */
+.sobre-api-panel .form-table {
+	border-collapse: collapse;
+}
+
+.sobre-api-panel .form-table tbody + tbody {
+	border-top: 1px solid #dcdcde;
+}
+
+.sobre-api-panel .form-table .sobre-api-options {
+	border-top: 0;
+}
+
+.sobre-api-panel:has(.sobre-api-type :is([value="image"], [value="featured_image"], [value="publication_date"], [value="taxonomy"], [value="parent"]):checked) .form-table .sobre-api-options {
+	border-top: 1px solid #dcdcde;
+}
