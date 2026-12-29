@@ -56,7 +56,7 @@ final class Mapping {
 		if ($items && is_array($items[0]) && !empty($route['joins'])) {
 			$items[0] = self::with_joins($items[0], $api_id, $api, $route_id, $route);
 		}
-		$paths = $items && is_array($items[0]) ? Client::paths($items[0]) : [];
+		$paths = Client::paths_of($items);
 		$lists = is_wp_error($data) ? [] : array_filter(Client::paths($data), function ($path) {
 			return $path[0] === 'list';
 		});

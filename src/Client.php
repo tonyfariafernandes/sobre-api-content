@@ -298,6 +298,23 @@ final class Client {
 		return $data === [] || array_keys($data) === range(0, count($data) - 1);
 	}
 
+	/**
+	 * Paths of all the items of a page, for the mapping screen: some APIs leave out the empty fields (Airtable), so a
+	 * field missing from the first item may be in the next ones. Each path keeps the first non-empty example found.
+	 */
+	public static function paths_of(array $items, int $max = 100): array {
+		$paths = [];
+		foreach (array_slice($items, 0, $max) as $item) {
+			foreach (is_array($item) ? self::paths($item) : [] as $path => $info) {
+				if (!isset($paths[$path]) || ($paths[$path][1] === '' && $info[1] !== '')) {
+					$paths[$path] = $info;
+				}
+			}
+		}
+
+		return $paths;
+	}
+
 	/** Paths of an item with a sample value, for the mapping screen: path => [type, sample]. The keys of a list of objects are shown without the number of the entry (see value()). */
 	public static function paths($data, string $prefix = '', int $depth = 0): array {
 		$paths = [];
