@@ -138,6 +138,9 @@ English, French included (`languages/`).
 
 ## Changelog
 
+### 1.3.2
+* WordPress 7.2+: an imported post shows "Sobre API" and its route in the summary of the editor (Entity Fields API, no meta box), with a native popover for the administrators: where the fields come from, and links to the imports and to the mapping. Before 7.2, the meta box stays.
+
 ### 1.3.1
 * The screen of the plugin names its author, like the other Sobre plugins.
 

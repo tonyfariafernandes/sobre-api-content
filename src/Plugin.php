@@ -23,9 +23,9 @@ final class Plugin {
 		new Webhook();
 		new Health();
 
+		new Admin\MetaBox();
 		if (is_admin()) {
 			new Admin\Page();
-			new Admin\MetaBox();
 		}
 	}
 }

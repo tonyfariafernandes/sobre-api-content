@@ -4,7 +4,7 @@ Tags: api, import, rest api, airtable, block bindings
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -143,6 +143,9 @@ Requests go through `wp_safe_remote_get()`, which refuses local addresses. Allow
 English, French.
 
 == Changelog ==
+
+= 1.3.2 =
+* WordPress 7.2+: an imported post shows "Sobre API" and its route in the summary of the editor (Entity Fields API, no meta box), with a native popover for the administrators: where the fields come from, and links to the imports and to the mapping. Before 7.2, the meta box stays.
 
 = 1.3.1 =
 * The screen of the plugin names its author, like the other Sobre plugins.
