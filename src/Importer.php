@@ -89,11 +89,10 @@ final class Importer {
 						$item = Client::with_joins($item, $route, $api_id, $api, $run, $cache, $calls);
 					}
 					$posts = [];
-					$item_terms = [];
 					foreach ($routes as $language => $localized) {
 						// The source language keeps the key of a site in one language: the posts imported before stay the same
 						$suffix = $language === $source ? '' : (string) $language;
-						[$action, $post_id, $images, $terms] = is_array($item) ? self::item($item, $api_id, $route_id, $localized, $run, $suffix, (string) $language) + [3 => []] : ['skipped', 0, true, []];
+						[$action, $post_id, $images] = is_array($item) ? self::item($item, $api_id, $route_id, $localized, $run, $suffix, (string) $language) : ['skipped', 0, true];
 						// Unchanged items too: the parent may have been imported (or imported again) since
 						foreach ($post_id ? $parents : [] as $field) {
 							// The identifier of the parent is the same in every language; its post is the one of this language
@@ -107,22 +106,14 @@ final class Importer {
 							if ($language !== '') {
 								Languages::set_post($post_id, (string) $language);
 								$posts[$language] = $post_id;
-								// Unchanged post, several languages: its terms are read again (nothing written) to link them
-								if ($action === 'unchanged' && count($routes) > 1) {
-									$terms = self::item_terms($item, $localized, $run, (string) $language);
-								}
-								foreach ($terms as $taxonomy => $ids) {
-									$item_terms[$taxonomy][$language] = $ids;
+								// Unchanged post of another language: its terms follow the translations made in Polylang since
+								if ($action === 'unchanged' && $suffix !== '') {
+									self::translated_terms_of($post_id, $item, $localized, $run, (string) $language);
 								}
 							}
 						}
 					}
 					Languages::link_posts($posts);
-					foreach ($item_terms as $taxonomy => $by_language) {
-						if (Languages::translatable_taxonomy($taxonomy)) {
-							Languages::link_terms($by_language);
-						}
-					}
 				}
 				if ($calls > $before) {
 					/* translators: 1: route name, 2: number of calls */
@@ -269,7 +260,7 @@ final class Importer {
 			delete_post_meta($post_id, self::HASH);
 		}
 
-		return [$action, $post_id, $complete, $terms];
+		return [$action, $post_id, $complete];
 	}
 
 	/**
@@ -280,7 +271,7 @@ final class Importer {
 		// The group of a field only tidies the mapping screen: moving a field does not rewrite the posts
 		// The columns of the other languages neither: editing them does not rewrite the posts of this language
 		$values = [$title, $identifier, $route['post_type'], array_map(function ($field) {
-			unset($field['group'], $field['langs'], $field['langs_image'], $field['source_language']);
+			unset($field['group'], $field['langs'], $field['langs_image'], $field['source_language'], $field['source_path']);
 			return $field;
 		}, $route['fields'])];
 		foreach ($route['fields'] as $field) {
@@ -332,16 +323,26 @@ final class Importer {
 		}
 	}
 
-	/** Terms of the taxonomy fields of an item in one language, without giving them to a post: taxonomy => IDs. */
-	private static function item_terms(array $item, array $route, string $run, string $language): array {
+	/**
+	 * A post of another language left unchanged: the terms of its translated taxonomies are given again when they differ,
+	 * so that a translation made in Polylang after an import is used without waiting for the item to change.
+	 */
+	private static function translated_terms_of(int $post_id, array $item, array $route, string $run, string $language): void {
 		$terms = [];
 		foreach ($route['fields'] as $field) {
-			if ($field['type'] === 'taxonomy' && !empty($field['taxonomy']) && is_object_in_taxonomy($route['post_type'], $field['taxonomy'])) {
+			if ($field['type'] === 'taxonomy' && !empty($field['taxonomy']) && !empty($field['source_language']) && Languages::translatable_taxonomy($field['taxonomy']) && is_object_in_taxonomy($route['post_type'], $field['taxonomy'])) {
 				$terms[$field['taxonomy']] = array_merge($terms[$field['taxonomy']] ?? [], self::terms(Client::field($item, $field), $field, $item, $run, $language));
 			}
 		}
-
-		return $terms;
+		foreach ($terms as $taxonomy => $ids) {
+			$ids = array_values(array_unique($ids));
+			$current = wp_get_object_terms($post_id, $taxonomy, ['fields' => 'ids', 'lang' => '']);
+			sort($ids);
+			sort($current);
+			if (is_array($current) && array_map('intval', $current) !== $ids) {
+				wp_set_object_terms($post_id, $ids, $taxonomy);
+			}
+		}
 	}
 
 	/** Key of an item: route and identifier, plus the language for the languages other than the source. */
@@ -415,6 +416,9 @@ final class Importer {
 	 * Sub-category: Leather goods), and a value split by the separator ("Fashion > Leather goods") goes level by level.
 	 */
 	private static function terms($value, array $field, array $item, string $run, string $language = ''): array {
+		if ($language !== '' && ($field['source_language'] ?? '') !== '' && $field['source_language'] !== $language && Languages::translatable_taxonomy($field['taxonomy'])) {
+			return self::translations($value, $field, $item, $run, $language);
+		}
 		$names = [];
 		foreach (is_array($value) && Client::is_list($value) ? $value : [$value] as $entry) {
 			if (is_array($entry) && !empty($field['object_key'])) {
@@ -504,23 +508,8 @@ final class Importer {
 	 *
 	 * @return array{term_id: int}|null
 	 */
-	private static function term(string $name, string $taxonomy, ?int $parent, bool $create, string $language, string $source = ''): ?array {
+	private static function term(string $name, string $taxonomy, ?int $parent, bool $create, string $language): ?array {
 		if ($language !== '' && Languages::translatable_taxonomy($taxonomy)) {
-			// A field without its own column in this language: the names are the ones of the source language, so its
-			// terms are the translations of the terms of the source language (a new one, linked, when there is none)
-			if ($source !== '' && $source !== $language) {
-				$original = Languages::find_term($name, $taxonomy, $source, null);
-				$id = $original ? Languages::term_translation($original, $language) : 0;
-				if (!$id && $create) {
-					$term = Languages::create_term($name, $taxonomy, $language, (int) $parent);
-					$id = is_array($term) ? (int) $term['term_id'] : 0;
-					if ($id && $original) {
-						Languages::link_terms([$source => [$original], $language => [$id]]);
-					}
-				}
-
-				return $id ? ['term_id' => $id] : null;
-			}
 			$id = Languages::find_term($name, $taxonomy, $language, $parent);
 			if (!$id && $create) {
 				$term = Languages::create_term($name, $taxonomy, $language, (int) $parent);
@@ -535,6 +524,63 @@ final class Importer {
 		}
 
 		return is_array($term) ? ['term_id' => (int) $term['term_id']] : null;
+	}
+
+	/** Names of the terms in a value: a text, a list of texts, or a list of objects with the given key. */
+	private static function names($value, array $field): array {
+		$names = [];
+		foreach (is_array($value) && Client::is_list($value) ? $value : [$value] as $entry) {
+			if (is_array($entry) && !empty($field['object_key'])) {
+				$entry = Client::value($entry, $field['object_key']);
+			}
+			if (is_scalar($entry) && trim((string) $entry) !== '') {
+				$name = sanitize_text_field(trim((string) $entry));
+				// "Clothes > Women": the deepest term
+				if (($field['separator'] ?? '') !== '' && strpos($name, $field['separator']) !== false) {
+					$levels = array_values(array_filter(array_map('trim', explode($field['separator'], $name)), 'strlen'));
+					$name = (string) end($levels);
+				}
+				$names[] = $name;
+			}
+		}
+
+		return $names;
+	}
+
+	/**
+	 * Terms of a post in another language than the one of the mapping, in a taxonomy translated by Polylang: Polylang is
+	 * the reference. Each term of the source language gives its translation in this language, as set in Polylang. A
+	 * term without translation is reported; the post then gets the term of its own column at the same place (found or
+	 * created in this language, not linked), or nothing when the field has no column in this language.
+	 */
+	private static function translations($value, array $field, array $item, string $run, string $language): array {
+		$source = (string) $field['source_language'];
+		$sources = self::names(isset($field['source_path']) ? Client::value($item, $field['source_path']) : $value, $field);
+		$own = isset($field['source_path']) ? self::names($value, $field) : [];
+		$ids = [];
+		foreach ($sources as $i => $name) {
+			$original = Languages::find_term($name, $field['taxonomy'], $source, null);
+			$translation = $original ? Languages::term_translation($original, $language) : 0;
+			if ($translation) {
+				$ids[] = $translation;
+				continue;
+			}
+			static $said = [];
+			if (empty($said[$run . $field['taxonomy'] . $name . $language])) {
+				$said[$run . $field['taxonomy'] . $name . $language] = true;
+				$taxonomy = get_taxonomy($field['taxonomy']);
+				/* translators: 1: taxonomy, 2: term, 3: language */
+				Log::step($run, 'warning', sprintf(__('%1$s: "%2$s" has no translation in %3$s in Polylang. Translate the term once in Polylang: the next imports use it.', 'sobre-api-content'), $taxonomy ? $taxonomy->labels->name : $field['taxonomy'], $name, Languages::all()[$language] ?? $language));
+			}
+			if (isset($own[$i])) {
+				$term = self::term($own[$i], $field['taxonomy'], null, !empty($field['create']), $language);
+				if ($term) {
+					$ids[] = (int) $term['term_id'];
+				}
+			}
+		}
+
+		return $ids;
 	}
 
 	/** Query of the posts of an API. */

@@ -97,10 +97,13 @@ final class Languages {
 		foreach ($route['fields'] as $i => $field) {
 			$path = (string) ($field['langs'][$language] ?? '');
 			if ($path === '') {
-				// Same value: for terms, the translation of the terms of the source language (see Importer::term())
+				// Same value: for terms, the translations of the terms of the source language (Importer::translations())
 				$route['fields'][$i]['source_language'] = $source;
 				continue;
 			}
+			// The column of the source language stays known: the terms are the translations of its terms (Polylang)
+			$route['fields'][$i]['source_path'] = $field['path'];
+			$route['fields'][$i]['source_language'] = $source;
 			$route['fields'][$i]['path'] = $path;
 			$image = (string) ($field['langs_image'][$language] ?? '');
 			if ($image !== '') {
@@ -173,23 +176,4 @@ final class Languages {
 		return function_exists('pll_get_term') ? (int) pll_get_term($term_id, $language) : 0;
 	}
 
-	/** Links terms of the same rank in each language (Gamme FR "Pains" and Gamme EN "Breads"): language => term IDs. */
-	public static function link_terms(array $terms): void {
-		if (count($terms) < 2 || !function_exists('pll_save_term_translations')) {
-			return;
-		}
-		$counts = array_map('count', $terms);
-		if (count(array_unique($counts)) !== 1) {
-			return;
-		}
-		for ($i = 0; $i < reset($counts); $i++) {
-			$group = [];
-			foreach ($terms as $language => $ids) {
-				$group[$language] = (int) $ids[$i];
-			}
-			if (count(array_unique($group)) === count($group)) {
-				pll_save_term_translations($group);
-			}
-		}
-	}
 }
