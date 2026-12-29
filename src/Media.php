@@ -19,6 +19,7 @@ final class Media {
 	const POST = '_sobre_api_post';
 
 	const TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp', 'image/avif' => 'avif'];
+	const SVG = 'image/svg+xml';
 
 	public function __construct() {
 		add_action('before_delete_post', [self::class, 'delete_for_post']);
@@ -109,7 +110,9 @@ final class Media {
 		$name = sanitize_file_name(pathinfo((string) wp_parse_url($url, PHP_URL_PATH), PATHINFO_FILENAME)) ?: 'image';
 		$title = get_the_title($post_id);
 		$id = self::without_sizes(function () use ($tmp, $name, $extension, $post_id, $title) {
-			return media_handle_sideload(['name' => $name . '.' . $extension, 'tmp_name' => $tmp], $post_id, $title);
+			return self::with_svg($extension, function () use ($tmp, $name, $extension, $post_id, $title) {
+				return media_handle_sideload(['name' => $name . '.' . $extension, 'tmp_name' => $tmp], $post_id, $title);
+			});
 		});
 		if (is_wp_error($id)) {
 			wp_delete_file($tmp);
@@ -151,7 +154,7 @@ final class Media {
 		$stat = stat($dir);
 		chmod($target, $stat ? ($stat['mode'] & 0000666) : 0644); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- same rights as an upload
 		update_attached_file($id, $target);
-		wp_update_post(['ID' => $id, 'post_mime_type' => (string) array_search($extension, self::TYPES, true)]);
+		wp_update_post(['ID' => $id, 'post_mime_type' => $extension === 'svg' ? self::SVG : (string) array_search($extension, self::TYPES, true)]);
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 		$data = self::without_sizes(function () use ($id, $target) {
 			return wp_generate_attachment_metadata($id, $target);
@@ -173,14 +176,32 @@ final class Media {
 			return null;
 		}
 		$mime = wp_get_image_mime($tmp);
-		if (!isset(self::TYPES[$mime])) {
-			wp_delete_file($tmp);
-			Log::step($run, 'error', __('The file is not an image (JPEG, PNG, GIF, WebP or AVIF).', 'sobre-api-content'), ['url' => self::canonical($url)]);
-
-			return null;
+		if (isset(self::TYPES[$mime])) {
+			return [$tmp, self::TYPES[$mime]];
 		}
+		// An SVG: kept only once cleaned (it may hold scripts), and written back cleaned
+		$content = (string) file_get_contents($tmp); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local temporary file
+		if (self::is_svg($content)) {
+			$clean = self::sanitize_svg($content);
+			if ($clean === null) {
+				wp_delete_file($tmp);
+				Log::step($run, 'error', __('SVG not imported: no SVG cleaner is available. Activate Sobre Utilities or Safe SVG, or plug one with the filter sobre_api_content_sanitize_svg.', 'sobre-api-content'), ['url' => self::canonical($url)]);
 
-		return [$tmp, self::TYPES[$mime]];
+				return null;
+			}
+			if ($clean === '' || file_put_contents($tmp, $clean) === false) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- local temporary file
+				wp_delete_file($tmp);
+				Log::step($run, 'error', __('SVG not imported: it could not be cleaned safely.', 'sobre-api-content'), ['url' => self::canonical($url)]);
+
+				return null;
+			}
+
+			return [$tmp, 'svg'];
+		}
+		wp_delete_file($tmp);
+		Log::step($run, 'error', __('The file is not an image (JPEG, PNG, GIF, WebP, AVIF or SVG).', 'sobre-api-content'), ['url' => self::canonical($url)]);
+
+		return null;
 	}
 
 	/** Deletes an attachment if it belongs to this post. */
@@ -215,6 +236,57 @@ final class Media {
 		}
 
 		return ($parts['scheme'] ?? 'https') . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '') . ($parts['path'] ?? '');
+	}
+
+	/** Text that is an SVG document: an <svg> root, after a possible XML declaration, comments and doctype. */
+	public static function is_svg(string $content): bool {
+		$start = ltrim(substr($content, 0, 4096), "\xEF\xBB\xBF \t\r\n");
+		$start = preg_replace('/^(<\?xml[^>]*\?>|<!--.*?-->|<!DOCTYPE[^>]*>|\s)+/is', '', $start);
+
+		return stripos((string) $start, '<svg') === 0;
+	}
+
+	/**
+	 * An SVG cleaned by the cleaner available: a function plugged on the filter sobre_api_content_sanitize_svg, else the
+	 * library enshrined/svg-sanitize (bundled by Sobre Utilities and by Safe SVG). Null when there is no cleaner, '' when
+	 * the file is refused. A last check refuses what still holds a script.
+	 */
+	public static function sanitize_svg(string $svg): ?string {
+		$clean = apply_filters('sobre_api_content_sanitize_svg', null, $svg);
+		if (!is_string($clean)) {
+			if (!class_exists('enshrined\\svgSanitize\\Sanitizer')) {
+				return null;
+			}
+			$sanitizer = new \enshrined\svgSanitize\Sanitizer();
+			$sanitizer->removeRemoteReferences(true);
+			$clean = (string) $sanitizer->sanitize($svg);
+		}
+		if ($clean === '' || preg_match('/<script|javascript:|\son[a-z]+\s*=/i', $clean)) {
+			return '';
+		}
+
+		return $clean;
+	}
+
+	/** The upload of an SVG allowed while the plugin writes it (WordPress refuses the type by default). */
+	private static function with_svg(string $extension, callable $callback) {
+		if ($extension !== 'svg') {
+			return $callback();
+		}
+		$mimes = function ($mimes) {
+			return $mimes + ['svg' => self::SVG];
+		};
+		$check = function ($data, $file, $filename) {
+			return strtolower(pathinfo((string) $filename, PATHINFO_EXTENSION)) === 'svg' ? ['ext' => 'svg', 'type' => self::SVG, 'proper_filename' => false] : $data;
+		};
+		add_filter('upload_mimes', $mimes);
+		add_filter('wp_check_filetype_and_ext', $check, 10, 3);
+		try {
+			return $callback();
+		} finally {
+			remove_filter('upload_mimes', $mimes);
+			remove_filter('wp_check_filetype_and_ext', $check, 10);
+		}
 	}
 
 	private static function without_sizes(callable $callback) {
