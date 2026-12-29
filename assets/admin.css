@@ -517,3 +517,34 @@ select.is-missing {
 .sobre-api-mapping-list li.is-missing [data-sobre-path] {
 	color: #b26200;
 }
+
+/* Order of the fields: two small arrows, shown on the chosen line, on hover or with the keyboard */
+.sobre-api-field-move {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 0 6px;
+	visibility: hidden;
+}
+
+.sobre-api-mapping-list li:hover .sobre-api-field-move,
+.sobre-api-mapping-list li:focus-within .sobre-api-field-move,
+.sobre-api-mapping-list li:has(.sobre-api-field-item[aria-current="true"]) .sobre-api-field-move {
+	visibility: visible;
+}
+
+.sobre-api-field-move .button-link {
+	color: #646970;
+	text-decoration: none;
+	line-height: 1;
+}
+
+.sobre-api-field-move .button-link:hover,
+.sobre-api-field-move .button-link:focus {
+	color: var(--wp-admin-theme-color, #2271b1);
+}
+
+.sobre-api-mapping-list li:first-child [data-sobre-move-field="up"],
+.sobre-api-mapping-list li:last-child [data-sobre-move-field="down"] {
+	visibility: hidden;
+}

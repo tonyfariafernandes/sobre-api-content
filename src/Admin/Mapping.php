@@ -262,6 +262,10 @@ final class Mapping {
 				<code data-sobre-path><?php echo esc_html($field['path']); ?></code>
 				<span data-sobre-type><?php echo esc_html($types[$field['type']] ?? ''); ?></span>
 			</button>
+			<span class="sobre-api-field-move">
+				<button type="button" class="button-link" data-sobre-move-field="up" aria-label="<?php esc_attr_e('Move the field up', 'sobre-api-content'); ?>"><span class="dashicons dashicons-arrow-up-alt2" aria-hidden="true"></span></button>
+				<button type="button" class="button-link" data-sobre-move-field="down" aria-label="<?php esc_attr_e('Move the field down', 'sobre-api-content'); ?>"><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>
+			</span>
 		</li>
 		<?php
 	}

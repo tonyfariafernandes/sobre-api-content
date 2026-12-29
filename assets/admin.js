@@ -260,6 +260,21 @@
 			return;
 		}
 		// Up or down among the groups (saved in this order); the click does not fold or unfold the group
+		const moveItem = target.closest('[data-sobre-move-field]');
+		if (moveItem) {
+			const item = moveItem.closest('li');
+			const other = moveItem.dataset.sobreMoveField === 'up' ? item.previousElementSibling : item.nextElementSibling;
+			if (other) {
+				if (moveItem.dataset.sobreMoveField === 'up') {
+					other.before(item);
+				} else {
+					other.after(item);
+				}
+				syncOrder();
+				moveItem.focus();
+			}
+			return;
+		}
 		const moveGroup = target.closest('[data-sobre-move-group]');
 		if (moveGroup) {
 			event.preventDefault();
@@ -271,6 +286,7 @@
 				} else {
 					other.after(group);
 				}
+				syncOrder();
 				moveGroup.focus();
 			}
 			return;
@@ -432,6 +448,7 @@
 			item.querySelector('.sobre-api-pick').checked = false;
 			last = duplicateField(item, item.closest('ul').dataset.group || '');
 		});
+		syncOrder();
 		counts();
 		pickLabel();
 		if (last) {
@@ -439,8 +456,24 @@
 		}
 	}
 
+	// The fields are saved in the order of their panels: they follow the order of the list (fields without a group,
+	// then each group in its order), so what is seen is what is saved
+	function syncOrder() {
+		const end = document.querySelector('#sobre-api-field-panels .sobre-api-mapping-empty');
+		if (!end) {
+			return;
+		}
+		document.querySelectorAll('#sobre-api-field-list > li, #sobre-api-groups ul > li').forEach((item) => {
+			const panel = document.getElementById(item.dataset.sobreField);
+			if (panel) {
+				end.before(panel);
+			}
+		});
+	}
+
 	function moveField(item, group) {
 		groupList(group).appendChild(item);
+		syncOrder();
 		const panel = document.getElementById(item.dataset.sobreField);
 		if (panel) {
 			panel.querySelector('[data-sobre-group-select]').value = group;
