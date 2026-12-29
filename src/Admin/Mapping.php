@@ -213,7 +213,10 @@ final class Mapping {
 
 	/** Two columns: the list of the fields, and the settings of the chosen one. */
 	private static function fields(array $route, array $paths, array $targets): void {
-		$taxonomies = get_object_taxonomies($route['post_type'], 'objects');
+		// Only the taxonomies shown in the admin: not the internal ones of other plugins (Polylang: language, post_translations)
+		$taxonomies = array_filter(get_object_taxonomies($route['post_type'], 'objects'), function ($taxonomy) {
+			return $taxonomy->show_ui && $taxonomy->name !== 'post_format';
+		});
 		$types = Settings::type_labels();
 		?>
 		<div class="sobre-api-mapping">
@@ -447,7 +450,7 @@ final class Mapping {
 								<option value="<?php echo esc_attr($taxonomy->name); ?>" <?php selected($field['taxonomy'] ?? '', $taxonomy->name); ?>><?php echo esc_html($taxonomy->labels->name); ?></option>
 							<?php endforeach; ?>
 						</select>
-						<p class="description"><?php esc_html_e('The taxonomies of the post type of the route.', 'sobre-api-content'); ?></p>
+						<p class="description"><?php echo esc_html($taxonomies ? __('The taxonomies of the post type of the route.', 'sobre-api-content') : __('This post type has no taxonomy: register one in the theme or with a plugin.', 'sobre-api-content')); ?></p>
 						<p><label><input type="checkbox" name="<?php echo esc_attr($name . '[create]'); ?>" value="1" <?php checked($field['create'] ?? true); ?>> <?php esc_html_e('Create missing terms', 'sobre-api-content'); ?></label></p>
 						<p class="description"><?php esc_html_e('Unticked: only the terms that already exist are given to the post.', 'sobre-api-content'); ?></p>
 					</td>
