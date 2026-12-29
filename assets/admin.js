@@ -263,6 +263,10 @@
 			addGroup();
 			return;
 		}
+		if (target.closest('[data-sobre-duplicate]')) {
+			duplicatePicked();
+			return;
+		}
 		const removeGroup = target.closest('[data-sobre-remove-group]');
 		if (removeGroup) {
 			dropGroup(removeGroup.dataset.sobreRemoveGroup);
@@ -335,7 +339,85 @@
 			return;
 		}
 		const n = picked().length;
-		button.textContent = n === 0 ? button.dataset.empty : (n === 1 ? button.dataset.one : button.dataset.some.replace('%d', n));
+		button.textContent = n === 0 ? button.dataset.empty : button.dataset.some.replace('%d', n);
+		const copy = document.querySelector('[data-sobre-duplicate]');
+		copy.hidden = n === 0;
+		copy.textContent = copy.dataset.some.replace('%d', n);
+	}
+
+	/* Duplication: a copy takes the next number (card 1 gives card 2) in its label, its key and its path. */
+	function bump(text, number) {
+		const match = text.match(/(\d+)(?!.*\d)/);
+		if (match && (number === undefined || match[1] === number)) {
+			return text.slice(0, match.index) + (Number(match[1]) + 1) + text.slice(match.index + match[1].length);
+		}
+		return number === undefined ? null : text;
+	}
+
+	function keys(except) {
+		return [...document.querySelectorAll('.sobre-api-panel [name$="[key]"]')].filter((input) => input !== except).map((input) => input.value);
+	}
+
+	function duplicateField(item, group) {
+		const source = document.getElementById(item.dataset.sobreField);
+		const row = key();
+		groupList(group).insertAdjacentHTML('beforeend', copy('sobre-api-tpl-item', row));
+		const panels = document.getElementById('sobre-api-field-panels');
+		panels.querySelector('.sobre-api-mapping-empty').insertAdjacentHTML('beforebegin', copy('sobre-api-tpl-panel', row));
+		const added = document.getElementById('sobre-field-' + row);
+		// Every setting copied by its name, the number of the row aside
+		source.querySelectorAll('[name]').forEach((from) => {
+			const to = added.querySelector(`[name="${from.name.replace(/\[fields\]\[[^\]]+\]/, `[fields][${row}]`)}"]`);
+			if (!to) {
+				return;
+			}
+			if (to.type === 'checkbox' || to.type === 'radio') {
+				to.checked = from.checked;
+			} else {
+				if (to.tagName === 'SELECT' && ![...to.options].some((option) => option.value === from.value)) {
+					to.add(new Option(from.value, from.value));
+				}
+				to.value = from.value;
+			}
+		});
+		const label = added.querySelector('[data-sobre-label-input]');
+		const keyInput = added.querySelector('[name$="[key]"]');
+		const path = added.querySelector('[name$="[path]"]');
+		const number = (label.value.match(/(\d+)(?!.*\d)/) || [])[1];
+		label.value = number !== undefined ? bump(label.value) : (label.value ? label.value + ' 2' : '');
+		if (number !== undefined && path.value) {
+			const next = bump(path.value, number);
+			if (path.tagName === 'SELECT' && ![...path.options].some((option) => option.value === next)) {
+				path.add(new Option(next, next));
+			}
+			path.value = next;
+		}
+		if (keyInput && keyInput.value) {
+			let next = bump(keyInput.value) || keyInput.value + '_2';
+			while (keys(keyInput).includes(next)) {
+				next = bump(next);
+			}
+			keyInput.value = next;
+		}
+		const select = added.querySelector('[data-sobre-group-select]');
+		groupOptions(select);
+		select.value = group;
+		searches(added);
+		refresh(label);
+		return added;
+	}
+
+	function duplicatePicked() {
+		let last = null;
+		picked().forEach((item) => {
+			item.querySelector('.sobre-api-pick').checked = false;
+			last = duplicateField(item, item.closest('ul').dataset.group || '');
+		});
+		counts();
+		pickLabel();
+		if (last) {
+			show(last.id);
+		}
 	}
 
 	function moveField(item, group) {

@@ -159,7 +159,7 @@ final class Mapping {
 		<select id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>" class="regular-text" data-sobre-search<?php echo $required ? ' required' : ''; ?>>
 			<option value=""><?php echo esc_html($empty); ?></option>
 			<?php foreach ($paths as $path => [$kind, $sample]) : ?>
-				<option value="<?php echo esc_attr($path); ?>" data-sample="<?php echo esc_attr(self::sample_text($kind, $sample)); ?>" <?php selected($value, $path); ?>><?php echo esc_html($path); ?></option>
+				<option value="<?php echo esc_attr($path); ?>" data-sample="<?php echo esc_attr(self::sample_text($kind, $sample)); ?>"<?php selected($value, $path); ?>><?php echo esc_html($path); ?></option>
 			<?php endforeach; ?>
 		</select>
 		<?php
@@ -193,9 +193,10 @@ final class Mapping {
 				</div>
 				<p class="sobre-api-list-actions">
 					<button type="button" class="button" data-sobre-add-field><?php esc_html_e('Add a field', 'sobre-api-content'); ?></button>
-					<button type="button" class="button" data-sobre-add-group data-empty="<?php esc_attr_e('Add a group', 'sobre-api-content'); ?>" data-some="<?php /* translators: %d: number of ticked fields */ esc_attr_e('Group the %d fields', 'sobre-api-content'); ?>" data-one="<?php esc_attr_e('Group this field', 'sobre-api-content'); ?>"><?php esc_html_e('Add a group', 'sobre-api-content'); ?></button>
+					<button type="button" class="button" data-sobre-add-group data-empty="<?php echo esc_attr_x('Group', 'button: make a group', 'sobre-api-content'); ?>" data-some="<?php /* translators: %d: number of ticked fields */ echo esc_attr_x('Group (%d)', 'button: make a group of the ticked fields', 'sobre-api-content'); ?>" title="<?php esc_attr_e('Make a group, with the ticked fields if any', 'sobre-api-content'); ?>"><?php echo esc_html_x('Group', 'button: make a group', 'sobre-api-content'); ?></button>
+					<button type="button" class="button" data-sobre-duplicate hidden data-some="<?php /* translators: %d: number of ticked fields */ esc_attr_e('Duplicate (%d)', 'sobre-api-content'); ?>" title="<?php esc_attr_e('Copy the ticked fields; their numbers go up by one (card 1 gives card 2)', 'sobre-api-content'); ?>"><?php esc_html_e('Duplicate', 'sobre-api-content'); ?></button>
 				</p>
-				<p class="description"><?php esc_html_e('Groups only tidy this list: tick fields, then group them. They change nothing in the import.', 'sobre-api-content'); ?></p>
+				<p class="description"><?php esc_html_e('Tick fields (shift + click for several), then group or duplicate them. Groups only tidy this list and change nothing in the import. A copy takes the next number: Icon card 1 gives Icon card 2, in its label, key and path.', 'sobre-api-content'); ?></p>
 				<?php if (!$route['fields']) : ?>
 					<p class="description"><?php esc_html_e('Besides the title: post meta (text, number, image…), featured image, publication date, terms.', 'sobre-api-content'); ?></p>
 				<?php endif; ?>
