@@ -348,12 +348,11 @@ final class Settings {
 					$source = sanitize_text_field($field['label'] ?? '') !== '' ? $field['label'] : $path;
 					$key = trim(sanitize_key(preg_replace('/[^A-Za-z0-9]+/', '_', remove_accents(sanitize_text_field($source)))), '_');
 				}
-				if (self::reserved_key($key) || isset($keys[$key])) {
+				if (self::reserved_key($key)) {
 					/* translators: %s: field key */
-					$errors[] = sprintf(__('The field key "%s" is reserved or used twice: that field was not saved.', 'sobre-api-content'), $key);
+					$errors[] = sprintf(__('The field key "%s" is reserved by WordPress: that field was not saved.', 'sobre-api-content'), $key);
 					continue;
 				}
-				$keys[$key] = true;
 				$clean['key'] = $key;
 			}
 			$langs = $columns($field['langs'] ?? []);
@@ -400,6 +399,7 @@ final class Settings {
 			}
 			$route['fields'][] = $clean;
 		}
+		$route['fields'] = self::unique_keys($route['fields'], $errors);
 		if ($route['title_path'] === '') {
 			$errors[] = __('Choose the field of the title: without it, nothing can be imported.', 'sobre-api-content');
 		}
@@ -415,7 +415,40 @@ final class Settings {
 	}
 
 	/** Meta keys the plugin or WordPress uses itself. */
-	private static function reserved_key(string $key): bool {
+	/**
+	 * The keys of a route made unique: a key used twice, or taken by the attachment ID of an Image or File field
+	 * (<key>_attachment_id), gets the next free number (texte_cta_2) instead of losing the field. Each change is told.
+	 */
+	public static function unique_keys(array $fields, array &$errors): array {
+		$taken = [];
+		foreach ($fields as $field) {
+			if (in_array($field['type'], ['image', 'file'], true) && !empty($field['key'])) {
+				$taken[$field['key'] . '_attachment_id'] = $field['label'] ?? $field['key'];
+			}
+		}
+		foreach ($fields as $i => $field) {
+			$key = $field['key'] ?? '';
+			if ($key === '') {
+				continue;
+			}
+			if (isset($taken[$key])) {
+				$base = $key;
+				$n = 2;
+				while (isset($taken[$base . '_' . $n])) {
+					$n++;
+				}
+				$fields[$i]['key'] = $base . '_' . $n;
+				/* translators: 1: label of the field, 2: its key, 3: its new key */
+				$errors[] = sprintf(__('The field "%1$s": the key "%2$s" was already used in this route, it became "%3$s".', 'sobre-api-content'), $field['label'] ?? $key, $key, $fields[$i]['key']);
+				$key = $fields[$i]['key'];
+			}
+			$taken[$key] = $field['label'] ?? $key;
+		}
+
+		return $fields;
+	}
+
+		private static function reserved_key(string $key): bool {
 		return in_array($key, ['post_title', 'post_content', 'post_date'], true)
 			|| strpos($key, '_sobre_api') === 0 || strpos($key, '_wp_') === 0 || strpos($key, '_edit_') === 0 || $key === '_thumbnail_id';
 	}

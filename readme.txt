@@ -30,6 +30,7 @@ Everything is in Tools > Sobre API Content, in three tabs.
     * **List of items**: path of the list in the answer. Automatic: the answer itself, or its `data`, `records`, `items` or `results` key.
     * **Title** (required) and **identifier**: a field that never changes (`id`) finds the post again at each import. Without it, the title is used, so a renamed item becomes a new post.
     * **Other fields**, with a dotted path read in each item (`fields.Price`). In a list of objects, like Airtable attachments, a key is read in the first entry: `fields.Logo.url` (`fields.Logo.1.url` for the second one). For a list of values (`["value1", "value2"]`), an optional **index in the list** takes one of them (0 for the first); without it the whole list is used. Types, in two groups: the ones that fill the post (native content, excerpt, featured image, date, terms) and the custom fields (shown by binding a block to them):
+        * The key of a custom field is unique in the route: a key used twice shows in orange, and at the save gets the next number (`texte_cta_2`).
         * Text: post meta, plain text (a list of texts is joined with commas).
         * Text with HTML: post meta, filtered by `wp_kses_post()`.
         * Markdown, converted to HTML: post meta: headings (`### Title`), lists, paragraphs, bold, italics, inline code, links, then filtered by `wp_kses_post()`.

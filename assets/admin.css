@@ -528,7 +528,8 @@
 
 /* A path missing from the example of the API: in orange, explained by a tooltip */
 .sobre-api-combo.is-missing input,
-select.is-missing {
+select.is-missing,
+input[data-sobre-key].is-missing {
 	border-color: #dba617;
 	box-shadow: 0 0 0 1px #dba617;
 	background: #fcf9e8;

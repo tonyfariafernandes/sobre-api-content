@@ -25,6 +25,8 @@ Everything is in **Tools > Sobre API Content**, in three tabs.
 
 Types come in two groups in the list: the ones that **fill the post** (native content, excerpt, featured image, date, terms, shown by their own blocks), and the **custom fields** (a value of its own, shown by binding a block to it).
 
+A custom field is saved under its **key**, unique in the route: a key used twice (or taken by the attachment ID of an Image or File field, `<key>_attachment_id`) shows in orange on the screen, and at the save gets the next number (`texte_cta_2`) instead of losing the field. The same key in two routes is fine: each post keeps its own value.
+
 | Type | Saved as |
 |---|---|
 | Text | post meta, plain text (a list of texts is joined with commas) |

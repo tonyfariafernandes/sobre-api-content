@@ -576,6 +576,44 @@
 		return number === undefined ? null : text;
 	}
 
+	// The key of a field, as the save makes it: the one typed, else made from the label (Texte CTA gives texte_cta)
+	const metaTypes = ['text', 'html', 'markdown', 'url', 'number', 'date', 'json', 'image', 'file'];
+	function fieldKey(panel) {
+		const type = panel.querySelector('[name$="[type]"]');
+		if (!type || !metaTypes.includes(type.value)) {
+			return null;
+		}
+		const typed = panel.querySelector('[data-sobre-key]').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+		if (typed !== '') {
+			return typed;
+		}
+		const label = panel.querySelector('[data-sobre-label-input]').value;
+		return label.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').toLowerCase().replace(/^_+|_+$/g, '');
+	}
+
+	// A key used twice in the route (or taken by the attachment ID of an Image or File field): in orange, with the other field
+	function checkKeys() {
+		const panels = [...document.querySelectorAll('.sobre-api-panel')].filter((panel) => panel.querySelector('[data-sobre-key]'));
+		const owners = {};
+		const own = (key, panel) => (owners[key] = owners[key] || []).push(panel);
+		panels.forEach((panel) => {
+			const key = fieldKey(panel);
+			if (key) {
+				own(key, panel);
+				if (['image', 'file'].includes(panel.querySelector('[name$="[type]"]').value)) {
+					own(key + '_attachment_id', panel);
+				}
+			}
+		});
+		panels.forEach((panel) => {
+			const input = panel.querySelector('[data-sobre-key]');
+			const key = fieldKey(panel);
+			const other = key ? (owners[key] || []).find((owner) => owner !== panel) : null;
+			input.classList.toggle('is-missing', !!other);
+			input.title = other ? input.dataset.usedText.replace('%s', other.querySelector('[data-sobre-label-input]').value || fieldKey(other)) : '';
+		});
+	}
+
 	function keys(except) {
 		return [...document.querySelectorAll('.sobre-api-panel [name$="[key]"]')].filter((input) => input !== except).map((input) => input.value);
 	}
@@ -633,6 +671,7 @@
 		searches(added);
 		refresh(label);
 		added.querySelectorAll('select[data-sobre-search]').forEach(missing);
+		checkKeys();
 		// The columns of the other languages are copied too, with the next number
 		const toBoxes = added.querySelectorAll('.sobre-api-lang-values');
 		source.querySelectorAll('.sobre-api-lang-values').forEach((fromBox, i) => {
@@ -867,6 +906,17 @@
 		}
 		searches(document);
 		document.querySelectorAll('select[data-sobre-search]').forEach(missing);
+		checkKeys();
+		document.addEventListener('input', (event) => {
+			if (event.target.matches('[data-sobre-key], [data-sobre-label-input]')) {
+				checkKeys();
+			}
+		});
+		document.addEventListener('change', (event) => {
+			if (event.target.matches('.sobre-api-type select')) {
+				checkKeys();
+			}
+		});
 		const view = document.querySelector('[data-sobre-lang-view]');
 		if (view) {
 			shownLanguage = view.value;

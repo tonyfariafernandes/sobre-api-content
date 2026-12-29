@@ -461,7 +461,8 @@ final class Mapping {
 				<tr class="sobre-api-meta">
 					<th scope="row"><label for="<?php echo esc_attr($id . '-key'); ?>"><?php esc_html_e('Field key', 'sobre-api-content'); ?></label></th>
 					<td>
-						<input type="text" id="<?php echo esc_attr($id . '-key'); ?>" name="<?php echo esc_attr($name . '[key]'); ?>" value="<?php echo esc_attr($field['key'] ?? ''); ?>" class="regular-text code">
+						<?php /* translators: %s: label of another field */ ?>
+						<input type="text" id="<?php echo esc_attr($id . '-key'); ?>" name="<?php echo esc_attr($name . '[key]'); ?>" value="<?php echo esc_attr($field['key'] ?? ''); ?>" class="regular-text code" data-sobre-key data-used-text="<?php esc_attr_e('Already used in this route by the field "%s"', 'sobre-api-content'); ?>">
 						<p class="description"><?php esc_html_e('The value is saved as a custom field (post meta) under this key, shown in the REST API: usable in block bindings and with get_post_meta(). Lowercase letters, digits, - and _. Empty: made from the label (Opening hours gives opening_hours).', 'sobre-api-content'); ?></p>
 					</td>
 				</tr>

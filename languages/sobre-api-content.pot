@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T14:21:11+00:00\n"
+"POT-Creation-Date: 2026-12-29T14:51:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: sobre-api-content\n"
@@ -469,7 +469,7 @@ msgstr ""
 #. translators: %s: path found
 #: src/Admin/History.php:26
 #: src/Admin/Mapping.php:187
-#: src/Admin/Mapping.php:484
+#: src/Admin/Mapping.php:485
 msgid "Automatic"
 msgstr ""
 
@@ -1124,156 +1124,162 @@ msgid "A readable name, to find the field in this list. For a post meta, also it
 msgstr ""
 
 #: src/Admin/Mapping.php:462
-#: src/Admin/Mapping.php:469
+#: src/Admin/Mapping.php:470
 msgid "Field key"
 msgstr ""
 
+#. translators: %s: label of another field
 #: src/Admin/Mapping.php:465
+#, php-format
+msgid "Already used in this route by the field \"%s\""
+msgstr ""
+
+#: src/Admin/Mapping.php:466
 msgid "The value is saved as a custom field (post meta) under this key, shown in the REST API: usable in block bindings and with get_post_meta(). Lowercase letters, digits, - and _. Empty: made from the label (Opening hours gives opening_hours)."
 msgstr ""
 
-#: src/Admin/Mapping.php:470
+#: src/Admin/Mapping.php:471
 msgid "None: this type fills WordPress itself (the content, the excerpt, the terms, the featured image or the date of the post), not a custom field."
 msgstr ""
 
-#: src/Admin/Mapping.php:475
+#: src/Admin/Mapping.php:476
 msgid "Media Library"
 msgstr ""
 
-#: src/Admin/Mapping.php:477
+#: src/Admin/Mapping.php:478
 msgid "In the Media Library"
 msgstr ""
 
-#: src/Admin/Mapping.php:478
+#: src/Admin/Mapping.php:479
 msgid "The image is downloaded to the site, so it stays visible when the addresses of the API expire (Airtable: after a few hours). It is downloaded again only when the image changes (see Image identifier), under the same attachment ID, and deleted with the post. Unticked: only the address given by the API is kept."
 msgstr ""
 
-#: src/Admin/Mapping.php:482
+#: src/Admin/Mapping.php:483
 msgid "Image identifier"
 msgstr ""
 
-#: src/Admin/Mapping.php:485
+#: src/Admin/Mapping.php:486
 msgid "A value that stays the same as long as the image is the same, even when its address changes (Airtable gives a new address every few hours): the image is downloaded again only when this value changes. Airtable: fields.Logo.id. Automatic: the id next to the address (Logo.id for Logo.url) when there is one, else the address without its parameters."
 msgstr ""
 
-#: src/Admin/Mapping.php:491
-#: src/Admin/Mapping.php:495
+#: src/Admin/Mapping.php:492
+#: src/Admin/Mapping.php:496
 msgid "Fallback image"
 msgstr ""
 
-#: src/Admin/Mapping.php:495
+#: src/Admin/Mapping.php:496
 msgid "Choose an image"
 msgstr ""
 
-#: src/Admin/Mapping.php:496
+#: src/Admin/Mapping.php:497
 msgid "Remove the image"
 msgstr ""
 
-#: src/Admin/Mapping.php:497
+#: src/Admin/Mapping.php:498
 msgid "Used when the API sends no image for an item. Optional."
 msgstr ""
 
-#: src/Admin/Mapping.php:501
+#: src/Admin/Mapping.php:502
 msgid "Date format"
 msgstr ""
 
-#: src/Admin/Mapping.php:505
+#: src/Admin/Mapping.php:506
 msgid "Detected"
 msgstr ""
 
-#: src/Admin/Mapping.php:505
+#: src/Admin/Mapping.php:506
 msgid "Unix timestamp"
 msgstr ""
 
-#: src/Admin/Mapping.php:508
+#: src/Admin/Mapping.php:509
 msgid "Detected: ISO 8601 (2026-12-15T10:30:00Z) and most usual formats, or a Unix timestamp in seconds or milliseconds. Choose a format only for dates like 15/12/2026, which could be read the other way round."
 msgstr ""
 
-#: src/Admin/Mapping.php:512
+#: src/Admin/Mapping.php:513
 msgid "Route of the parents"
 msgstr ""
 
-#: src/Admin/Mapping.php:519
+#: src/Admin/Mapping.php:520
 msgid "The route of this API that imports the parent items (often this one). The value of the field is compared with the Identifier of that route (id for Airtable): set it in the mapping of that route."
 msgstr ""
 
-#: src/Admin/Mapping.php:523
+#: src/Admin/Mapping.php:524
 msgid "Taxonomy"
 msgstr ""
 
-#: src/Admin/Mapping.php:530
+#: src/Admin/Mapping.php:531
 msgid "The taxonomies of the post type of the route."
 msgstr ""
 
-#: src/Admin/Mapping.php:530
+#: src/Admin/Mapping.php:531
 msgid "This post type has no taxonomy: register one in the theme or with a plugin."
 msgstr ""
 
-#: src/Admin/Mapping.php:531
+#: src/Admin/Mapping.php:532
 msgid "Create missing terms"
 msgstr ""
 
-#: src/Admin/Mapping.php:532
+#: src/Admin/Mapping.php:533
 msgid "Unticked: only the terms that already exist are given to the post."
 msgstr ""
 
-#: src/Admin/Mapping.php:536
+#: src/Admin/Mapping.php:537
 msgid "Key in each object"
 msgstr ""
 
-#: src/Admin/Mapping.php:539
+#: src/Admin/Mapping.php:540
 msgid "When the API sends a list of objects, like [{\"name\": \"Full time\"}], the key of the term name in each object. Empty for a text or a list of texts."
 msgstr ""
 
-#: src/Admin/Mapping.php:543
+#: src/Admin/Mapping.php:544
 msgid "Field of the parent term"
 msgstr ""
 
-#: src/Admin/Mapping.php:545
+#: src/Admin/Mapping.php:546
 msgid "No parent"
 msgstr ""
 
-#: src/Admin/Mapping.php:546
+#: src/Admin/Mapping.php:547
 msgid "For a hierarchical taxonomy (like categories), when the API sends the parent in another field: Category \"Fashion\" and Sub-category \"Leather goods\". The terms of this line are placed under the term of that field (created if asked). The post gets them; map the parent field on its own line too if the post must also get the parent."
 msgstr ""
 
-#: src/Admin/Mapping.php:550
+#: src/Admin/Mapping.php:551
 msgid "Parent and child separator"
 msgstr ""
 
-#: src/Admin/Mapping.php:553
+#: src/Admin/Mapping.php:554
 msgid "For a hierarchical taxonomy (like categories), when the API sends the parent and the child in one value, like \"Clothes > Women\": the sign between them. The post gets the deepest term, placed under its parent (created if asked). Empty: each value is one term. Leave it empty when the names contain the sign, like \"Leather goods / Luggage\"."
 msgstr ""
 
-#: src/Admin/Mapping.php:559
+#: src/Admin/Mapping.php:560
 msgid "Group"
 msgstr ""
 
-#: src/Admin/Mapping.php:561
+#: src/Admin/Mapping.php:562
 msgid "No group"
 msgstr ""
 
-#: src/Admin/Mapping.php:567
+#: src/Admin/Mapping.php:568
 msgid "Remove this field? It is deleted when you save."
 msgstr ""
 
-#: src/Admin/Mapping.php:567
+#: src/Admin/Mapping.php:568
 msgid "Remove this field"
 msgstr ""
 
-#: src/Admin/Mapping.php:578
+#: src/Admin/Mapping.php:579
 msgid "Show the fields in the site"
 msgstr ""
 
-#: src/Admin/Mapping.php:580
+#: src/Admin/Mapping.php:581
 msgid "In Appearance > Editor, open the template of this post type (single), or a Query Loop that lists it (cards)."
 msgstr ""
 
-#: src/Admin/Mapping.php:581
+#: src/Admin/Mapping.php:582
 msgid "Select a Paragraph, Heading, Image or Button block, then in its settings, Attributes panel, bind its text, image or link to one of the fields above: they are listed by their label."
 msgstr ""
 
-#: src/Admin/Mapping.php:583
+#: src/Admin/Mapping.php:584
 msgid "The fields are native custom fields (post meta shown in the REST API): dates show in the date format of the site, HTML and Markdown fit in the block. For a long text, map it to the post content and use the Post Content block. In PHP: get_post_meta( $post_id, 'key', true )."
 msgstr ""
 
@@ -1671,15 +1677,21 @@ msgstr ""
 #. translators: %s: field key
 #: src/Settings.php:353
 #, php-format
-msgid "The field key \"%s\" is reserved or used twice: that field was not saved."
+msgid "The field key \"%s\" is reserved by WordPress: that field was not saved."
 msgstr ""
 
 #. translators: %s: label or path of the field
-#: src/Settings.php:389
+#: src/Settings.php:388
 #, php-format
 msgid "The field \"%s\" points to no route of this API: that field was not saved."
 msgstr ""
 
 #: src/Settings.php:404
 msgid "Choose the field of the title: without it, nothing can be imported."
+msgstr ""
+
+#. translators: 1: label of the field, 2: its key, 3: its new key
+#: src/Settings.php:442
+#, php-format
+msgid "The field \"%1$s\": the key \"%2$s\" was already used in this route, it became \"%3$s\"."
 msgstr ""

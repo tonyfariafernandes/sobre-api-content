@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: Sobre API Content 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sobre-api-"
 "content\n"
-"POT-Creation-Date: 2026-12-29T14:21:11+00:00\n"
+"POT-Creation-Date: 2026-12-29T14:51:16+00:00\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -559,7 +559,7 @@ msgid "First item"
 msgstr "Premier élément"
 
 #. translators: %s: path found
-#: src/Admin/History.php:26 src/Admin/Mapping.php:187 src/Admin/Mapping.php:484
+#: src/Admin/History.php:26 src/Admin/Mapping.php:187 src/Admin/Mapping.php:485
 msgid "Automatic"
 msgstr "Automatique"
 
@@ -1302,7 +1302,11 @@ msgid ""
 "keeps its address on the site, for the link of a button, and its attachment "
 "ID in <key>_attachment_id. Downloaded again only when it changes (see the "
 "identifier), deleted with the post."
-msgstr "Un document (PDF, Word, Excel…) téléchargé dans la médiathèque : le champ garde son adresse sur le site, pour le lien d’un bouton, et son ID de pièce jointe dans <clé>_attachment_id. Retéléchargé seulement s’il change (voir l’identifiant), supprimé avec la publication."
+msgstr ""
+"Un document (PDF, Word, Excel…) téléchargé dans la médiathèque : le champ "
+"garde son adresse sur le site, pour le lien d’un bouton, et son ID de pièce "
+"jointe dans <clé>_attachment_id. Retéléchargé seulement s’il change (voir "
+"l’identifiant), supprimé avec la publication."
 
 #: src/Admin/Mapping.php:410
 msgid ""
@@ -1388,11 +1392,17 @@ msgstr ""
 "Un nom lisible, pour retrouver le champ dans cette liste. Pour une "
 "métadonnée, c’est aussi sa description dans l’API REST."
 
-#: src/Admin/Mapping.php:462 src/Admin/Mapping.php:469
+#: src/Admin/Mapping.php:462 src/Admin/Mapping.php:470
 msgid "Field key"
 msgstr "Clé du champ"
 
+#. translators: %s: label of another field
 #: src/Admin/Mapping.php:465
+#, php-format
+msgid "Already used in this route by the field \"%s\""
+msgstr "Déjà utilisée dans cette route par le champ « %s »"
+
+#: src/Admin/Mapping.php:466
 msgid ""
 "The value is saved as a custom field (post meta) under this key, shown in "
 "the REST API: usable in block bindings and with get_post_meta(). Lowercase "
@@ -1404,7 +1414,7 @@ msgstr ""
 "get_post_meta(). Minuscules, chiffres, - et _. Vide : tirée du libellé "
 "(« Heures d’ouverture » donne heures_d_ouverture)."
 
-#: src/Admin/Mapping.php:470
+#: src/Admin/Mapping.php:471
 msgid ""
 "None: this type fills WordPress itself (the content, the excerpt, the terms, "
 "the featured image or the date of the post), not a custom field."
@@ -1413,15 +1423,15 @@ msgstr ""
 "termes, l’image mise en avant ou la date de la publication), pas un champ "
 "personnalisé."
 
-#: src/Admin/Mapping.php:475
+#: src/Admin/Mapping.php:476
 msgid "Media Library"
 msgstr "Médiathèque"
 
-#: src/Admin/Mapping.php:477
+#: src/Admin/Mapping.php:478
 msgid "In the Media Library"
 msgstr "Dans la médiathèque"
 
-#: src/Admin/Mapping.php:478
+#: src/Admin/Mapping.php:479
 msgid ""
 "The image is downloaded to the site, so it stays visible when the addresses "
 "of the API expire (Airtable: after a few hours). It is downloaded again only "
@@ -1435,11 +1445,11 @@ msgstr ""
 "même ID, et elle est supprimée avec la publication. Décoché : seule "
 "l’adresse donnée par l’API est gardée."
 
-#: src/Admin/Mapping.php:482
+#: src/Admin/Mapping.php:483
 msgid "Image identifier"
 msgstr "Identifiant de l’image"
 
-#: src/Admin/Mapping.php:485
+#: src/Admin/Mapping.php:486
 msgid ""
 "A value that stays the same as long as the image is the same, even when its "
 "address changes (Airtable gives a new address every few hours): the image is "
@@ -1453,35 +1463,35 @@ msgstr ""
 "fields.Logo.id. Automatique : l’id voisin de l’adresse (Logo.id pour "
 "Logo.url) s’il existe, sinon l’adresse sans ses paramètres."
 
-#: src/Admin/Mapping.php:491 src/Admin/Mapping.php:495
+#: src/Admin/Mapping.php:492 src/Admin/Mapping.php:496
 msgid "Fallback image"
 msgstr "Image de secours"
 
-#: src/Admin/Mapping.php:495
+#: src/Admin/Mapping.php:496
 msgid "Choose an image"
 msgstr "Choisir une image"
 
-#: src/Admin/Mapping.php:496
+#: src/Admin/Mapping.php:497
 msgid "Remove the image"
 msgstr "Retirer l’image"
 
-#: src/Admin/Mapping.php:497
+#: src/Admin/Mapping.php:498
 msgid "Used when the API sends no image for an item. Optional."
 msgstr "Utilisée quand l’API n’envoie pas d’image pour un élément. Facultatif."
 
-#: src/Admin/Mapping.php:501
+#: src/Admin/Mapping.php:502
 msgid "Date format"
 msgstr "Format de la date"
 
-#: src/Admin/Mapping.php:505
+#: src/Admin/Mapping.php:506
 msgid "Detected"
 msgstr "Détecté"
 
-#: src/Admin/Mapping.php:505
+#: src/Admin/Mapping.php:506
 msgid "Unix timestamp"
 msgstr "Horodatage Unix"
 
-#: src/Admin/Mapping.php:508
+#: src/Admin/Mapping.php:509
 msgid ""
 "Detected: ISO 8601 (2026-12-15T10:30:00Z) and most usual formats, or a Unix "
 "timestamp in seconds or milliseconds. Choose a format only for dates like "
@@ -1492,11 +1502,11 @@ msgstr ""
 "format seulement pour des dates comme 15/12/2026, qui pourraient être lues à "
 "l’envers."
 
-#: src/Admin/Mapping.php:512
+#: src/Admin/Mapping.php:513
 msgid "Route of the parents"
 msgstr "Route des parents"
 
-#: src/Admin/Mapping.php:519
+#: src/Admin/Mapping.php:520
 msgid ""
 "The route of this API that imports the parent items (often this one). The "
 "value of the field is compared with the Identifier of that route (id for "
@@ -1506,35 +1516,35 @@ msgstr ""
 "La valeur du champ est comparée à l’Identifiant de cette route (id pour "
 "Airtable) : réglez-le dans le mappage de cette route."
 
-#: src/Admin/Mapping.php:523
+#: src/Admin/Mapping.php:524
 msgid "Taxonomy"
 msgstr "Taxonomie"
 
-#: src/Admin/Mapping.php:530
+#: src/Admin/Mapping.php:531
 msgid "The taxonomies of the post type of the route."
 msgstr "Les taxonomies du type de publication de la route."
 
-#: src/Admin/Mapping.php:530
+#: src/Admin/Mapping.php:531
 msgid ""
 "This post type has no taxonomy: register one in the theme or with a plugin."
 msgstr ""
 "Ce type de publication n’a pas de taxonomie : déclarez-en une dans le thème "
 "ou avec une extension."
 
-#: src/Admin/Mapping.php:531
+#: src/Admin/Mapping.php:532
 msgid "Create missing terms"
 msgstr "Créer les termes manquants"
 
-#: src/Admin/Mapping.php:532
+#: src/Admin/Mapping.php:533
 msgid "Unticked: only the terms that already exist are given to the post."
 msgstr ""
 "Décoché : seuls les termes qui existent déjà sont donnés à la publication."
 
-#: src/Admin/Mapping.php:536
+#: src/Admin/Mapping.php:537
 msgid "Key in each object"
 msgstr "Clé dans chaque objet"
 
-#: src/Admin/Mapping.php:539
+#: src/Admin/Mapping.php:540
 msgid ""
 "When the API sends a list of objects, like [{\"name\": \"Full time\"}], the "
 "key of the term name in each object. Empty for a text or a list of texts."
@@ -1543,15 +1553,15 @@ msgstr ""
 "la clé du nom du terme dans chaque objet. Vide pour un texte ou une liste de "
 "textes."
 
-#: src/Admin/Mapping.php:543
+#: src/Admin/Mapping.php:544
 msgid "Field of the parent term"
 msgstr "Champ du terme parent"
 
-#: src/Admin/Mapping.php:545
+#: src/Admin/Mapping.php:546
 msgid "No parent"
 msgstr "Pas de parent"
 
-#: src/Admin/Mapping.php:546
+#: src/Admin/Mapping.php:547
 msgid ""
 "For a hierarchical taxonomy (like categories), when the API sends the parent "
 "in another field: Category \"Fashion\" and Sub-category \"Leather goods\". "
@@ -1565,11 +1575,11 @@ msgstr ""
 "champ (créé si demandé). La publication les reçoit ; ajoutez aussi une ligne "
 "pour le champ parent si la publication doit recevoir le parent."
 
-#: src/Admin/Mapping.php:550
+#: src/Admin/Mapping.php:551
 msgid "Parent and child separator"
 msgstr "Séparateur parent et enfant"
 
-#: src/Admin/Mapping.php:553
+#: src/Admin/Mapping.php:554
 msgid ""
 "For a hierarchical taxonomy (like categories), when the API sends the parent "
 "and the child in one value, like \"Clothes > Women\": the sign between them. "
@@ -1584,27 +1594,27 @@ msgstr ""
 "Laissez vide quand les noms contiennent le signe, comme « Maroquinerie / "
 "Bagagerie »."
 
-#: src/Admin/Mapping.php:559
+#: src/Admin/Mapping.php:560
 msgid "Group"
 msgstr "Groupe"
 
-#: src/Admin/Mapping.php:561
+#: src/Admin/Mapping.php:562
 msgid "No group"
 msgstr "Sans groupe"
 
-#: src/Admin/Mapping.php:567
+#: src/Admin/Mapping.php:568
 msgid "Remove this field? It is deleted when you save."
 msgstr "Retirer ce champ ? Il est supprimé à l’enregistrement."
 
-#: src/Admin/Mapping.php:567
+#: src/Admin/Mapping.php:568
 msgid "Remove this field"
 msgstr "Retirer ce champ"
 
-#: src/Admin/Mapping.php:578
+#: src/Admin/Mapping.php:579
 msgid "Show the fields in the site"
 msgstr "Afficher les champs sur le site"
 
-#: src/Admin/Mapping.php:580
+#: src/Admin/Mapping.php:581
 msgid ""
 "In Appearance > Editor, open the template of this post type (single), or a "
 "Query Loop that lists it (cards)."
@@ -1612,7 +1622,7 @@ msgstr ""
 "Dans Apparence > Éditeur, ouvrez le modèle de ce type de publication "
 "(single), ou une boucle de requête qui l’affiche (cartes)."
 
-#: src/Admin/Mapping.php:581
+#: src/Admin/Mapping.php:582
 msgid ""
 "Select a Paragraph, Heading, Image or Button block, then in its settings, "
 "Attributes panel, bind its text, image or link to one of the fields above: "
@@ -1622,7 +1632,7 @@ msgstr ""
 "réglages, panneau Attributs, liez son texte, son image ou son lien à l’un "
 "des champs ci-dessus : ils sont listés par leur libellé."
 
-#: src/Admin/Mapping.php:583
+#: src/Admin/Mapping.php:584
 msgid ""
 "The fields are native custom fields (post meta shown in the REST API): dates "
 "show in the date format of the site, HTML and Markdown fit in the block. For "
@@ -1988,7 +1998,9 @@ msgstr "Le nouveau fichier de l’image n’a pas pu être écrit."
 msgid ""
 "The file is not a document accepted by the Media Library (PDF, Word, Excel, "
 "PowerPoint, OpenDocument, text)."
-msgstr "Le fichier n’est pas un document accepté par la médiathèque (PDF, Word, Excel, PowerPoint, OpenDocument, texte)."
+msgstr ""
+"Le fichier n’est pas un document accepté par la médiathèque (PDF, Word, "
+"Excel, PowerPoint, OpenDocument, texte)."
 
 #: src/Media.php:203
 msgid ""
@@ -2105,13 +2117,11 @@ msgstr "Groupe %d"
 #: src/Settings.php:353
 #, php-format
 msgid ""
-"The field key \"%s\" is reserved or used twice: that field was not saved."
-msgstr ""
-"La clé de champ « %s » est réservée ou utilisée deux fois : ce champ n’a pas "
-"été enregistré."
+"The field key \"%s\" is reserved by WordPress: that field was not saved."
+msgstr "La clé de champ « %s » est réservée par WordPress : ce champ n’a pas été enregistré."
 
 #. translators: %s: label or path of the field
-#: src/Settings.php:389
+#: src/Settings.php:388
 #, php-format
 msgid ""
 "The field \"%s\" points to no route of this API: that field was not saved."
@@ -2122,3 +2132,11 @@ msgstr ""
 #: src/Settings.php:404
 msgid "Choose the field of the title: without it, nothing can be imported."
 msgstr "Choisissez le champ du titre : sans lui, rien ne peut être importé."
+
+#. translators: 1: label of the field, 2: its key, 3: its new key
+#: src/Settings.php:442
+#, php-format
+msgid ""
+"The field \"%1$s\": the key \"%2$s\" was already used in this route, it "
+"became \"%3$s\"."
+msgstr "Champ « %1$s » : la clé « %2$s » était déjà utilisée dans cette route, elle devient « %3$s »."
