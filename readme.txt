@@ -4,7 +4,7 @@ Tags: api, import, rest api, airtable, block bindings
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -143,6 +143,25 @@ Requests go through `wp_safe_remote_get()`, which refuses local addresses. Allow
 English, French.
 
 == Changelog ==
+
+= 1.3.0 =
+* Polylang: each item becomes one post per language, linked as translations, with a column per language for the title and each field, a "Language shown" view and filling from the markers (- FR, - EN). Terms take the translations set in Polylang; a term without translation is reported, the plugin never links terms itself.
+* New type File (document): PDF, office files and text downloaded to the Media Library, checked on the file itself.
+* SVG images accepted once cleaned (enshrined/svg-sanitize from Sobre Utilities or Safe SVG, or the filter sobre_api_content_sanitize_svg).
+* A field key used twice in a route shows in orange and gets the next number at the save, instead of losing the field.
+
+= 1.2.0 =
+* Mapping: example item shown as JSON, paths of every item of the first page, every Airtable column read from the schema, a path can be typed, paths missing from the example in orange.
+* Groups of fields (tick several, shift + click), reordered with arrows; fields reordered and duplicated with the next number.
+* A long mapping is sent in one field, so PHP max_input_vars no longer cuts it.
+
+= 1.1.0 =
+* Linked resources (one more call per item, same host) and parent post.
+* Import on demand by a secret address; cron help folded, shown at once when imports are late.
+* Simpler screens: cards for parameters and linked resources.
+
+= 1.0.1 =
+* Pagination: stops on a repeated page and suggests offset for token pagination.
 
 = 1.0.0 =
 * First version, rewritten from WP API Content Manager: native screens in Tools > Sobre API Content, an API and its routes on one page, a frequency per API, unchanged items skipped, images downloaded again only when they change, Markdown and HTML always filtered, history with its steps.
