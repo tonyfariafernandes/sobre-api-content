@@ -138,6 +138,9 @@ English, French included (`languages/`).
 
 ## Changelog
 
+### 1.3.1
+* The screen of the plugin names its author, like the other Sobre plugins.
+
 ### 1.3.0
 * Polylang: each item becomes one post per language, linked as translations, with a column per language for the title and each field, a "Language shown" view and filling from the markers (- FR, - EN). Terms take the translations set in Polylang; a term without translation is reported, the plugin never links terms itself.
 * New type File (document): PDF, office files and text downloaded to the Media Library, checked on the file itself.

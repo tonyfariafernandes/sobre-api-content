@@ -4,7 +4,7 @@ Tags: api, import, rest api, airtable, block bindings
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -143,6 +143,9 @@ Requests go through `wp_safe_remote_get()`, which refuses local addresses. Allow
 English, French.
 
 == Changelog ==
+
+= 1.3.1 =
+* The screen of the plugin names its author, like the other Sobre plugins.
 
 = 1.3.0 =
 * Polylang: each item becomes one post per language, linked as translations, with a column per language for the title and each field, a "Language shown" view and filling from the markers (- FR, - EN). Terms take the translations set in Polylang; a term without translation is reported, the plugin never links terms itself.

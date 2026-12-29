@@ -98,7 +98,12 @@ final class Page {
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e('Sobre API Content', 'sobre-api-content'); ?></h1>
-			<p class="description"><?php esc_html_e('Imports the contents of REST APIs into WordPress posts, on a schedule.', 'sobre-api-content'); ?></p>
+			<p class="description">
+				<?php
+				/* translators: %s: link to the author's site */
+				printf(esc_html__('Imports the contents of REST APIs into WordPress posts, on a schedule, by %s.', 'sobre-api-content'), '<a href="https://adoptunsite.fr/" target="_blank" rel="noopener">Adopt\'un site</a>');
+				?>
+			</p>
 			<?php $this->message($message); ?>
 			<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e('Sections', 'sobre-api-content'); ?>">
 				<?php foreach ($tabs as $key => $label) : ?>

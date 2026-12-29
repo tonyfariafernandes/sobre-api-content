@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: Sobre API Content 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sobre-api-"
 "content\n"
-"POT-Creation-Date: 2026-12-29T14:51:16+00:00\n"
+"POT-Creation-Date: 2026-12-29T15:58:50+00:00\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1681,21 +1681,22 @@ msgstr "Imports"
 msgid "History"
 msgstr "Historique"
 
-#: src/Admin/Page.php:101
-msgid "Imports the contents of REST APIs into WordPress posts, on a schedule."
-msgstr ""
-"Importe les contenus d’API REST dans des publications WordPress, selon une "
-"fréquence."
+#. translators: %s: link to the author's site
+#: src/Admin/Page.php:104
+#, php-format
+msgid ""
+"Imports the contents of REST APIs into WordPress posts, on a schedule, by %s."
+msgstr "Importe les contenus d’API REST dans des publications WordPress, selon une fréquence, par %s."
 
-#: src/Admin/Page.php:103
+#: src/Admin/Page.php:108
 msgid "Sections"
 msgstr "Sections"
 
-#: src/Admin/Page.php:123
+#: src/Admin/Page.php:128
 msgid "API saved."
 msgstr "API enregistrée."
 
-#: src/Admin/Page.php:124
+#: src/Admin/Page.php:129
 msgid ""
 "API saved, but not its token: an address was pasted instead of the key. The "
 "addresses go in the routes."
@@ -1703,7 +1704,7 @@ msgstr ""
 "API enregistrée, mais pas son jeton : une adresse a été collée à la place de "
 "la clé. Les adresses se mettent dans les routes."
 
-#: src/Admin/Page.php:125
+#: src/Admin/Page.php:130
 msgid ""
 "API deleted. Its imported contents are kept: delete them first from the "
 "Imports tab if needed."
@@ -1711,11 +1712,11 @@ msgstr ""
 "API supprimée. Ses contenus importés sont gardés : supprimez-les d’abord "
 "depuis l’onglet Imports si besoin."
 
-#: src/Admin/Page.php:126
+#: src/Admin/Page.php:131
 msgid "Field mapping saved. The contents will be updated at the next import."
 msgstr "Mappage enregistré. Les contenus seront mis à jour au prochain import."
 
-#: src/Admin/Page.php:127
+#: src/Admin/Page.php:132
 msgid ""
 "Nothing was saved: the server cut the sending of this long mapping (PHP "
 "max_input_vars). Turn JavaScript on, or raise max_input_vars on the server."
@@ -1724,11 +1725,11 @@ msgstr ""
 "(max_input_vars de PHP). Activez JavaScript, ou augmentez max_input_vars sur "
 "le serveur."
 
-#: src/Admin/Page.php:128
+#: src/Admin/Page.php:133
 msgid "Field mapping saved, with problems: see below."
 msgstr "Mappage enregistré, avec des problèmes : voir ci-dessous."
 
-#: src/Admin/Page.php:129
+#: src/Admin/Page.php:134
 msgid ""
 "Import started in the background: you can leave this page. Its result shows "
 "below when it is finished, and in the History tab."
@@ -1736,26 +1737,26 @@ msgstr ""
 "Import lancé en tâche de fond : vous pouvez quitter cette page. Son résultat "
 "s’affiche ci-dessous quand il est terminé, et dans l’onglet Historique."
 
-#: src/Admin/Page.php:130
+#: src/Admin/Page.php:135
 msgid ""
 "Import finished: see the result below and the details in the History tab."
 msgstr ""
 "Import terminé : voir le résultat ci-dessous et le détail dans l’onglet "
 "Historique."
 
-#: src/Admin/Page.php:131
+#: src/Admin/Page.php:136
 msgid "Another import is running: try again in a few minutes."
 msgstr "Un autre import est en cours : réessayez dans quelques minutes."
 
-#: src/Admin/Page.php:132
+#: src/Admin/Page.php:137
 msgid "Imported contents deleted."
 msgstr "Contenus importés supprimés."
 
-#: src/Admin/Page.php:133
+#: src/Admin/Page.php:138
 msgid "History cleared."
 msgstr "Historique vidé."
 
-#: src/Admin/Page.php:134
+#: src/Admin/Page.php:139
 msgid ""
 "API saved, without some linked resources: each line needs a name, the field "
 "of the identifier and an address with {id}, on the same host as the route "
@@ -1765,7 +1766,7 @@ msgstr ""
 "nom, le champ de l’identifiant et une adresse avec {id}, sur le même hôte "
 "que la route (le jeton de l’API n’est jamais envoyé à un autre site)."
 
-#: src/Admin/Page.php:135
+#: src/Admin/Page.php:140
 msgid "This API or route no longer exists."
 msgstr "Cette API ou cette route n’existe plus."
 
@@ -2118,7 +2119,9 @@ msgstr "Groupe %d"
 #, php-format
 msgid ""
 "The field key \"%s\" is reserved by WordPress: that field was not saved."
-msgstr "La clé de champ « %s » est réservée par WordPress : ce champ n’a pas été enregistré."
+msgstr ""
+"La clé de champ « %s » est réservée par WordPress : ce champ n’a pas été "
+"enregistré."
 
 #. translators: %s: label or path of the field
 #: src/Settings.php:388
@@ -2139,4 +2142,6 @@ msgstr "Choisissez le champ du titre : sans lui, rien ne peut être importé."
 msgid ""
 "The field \"%1$s\": the key \"%2$s\" was already used in this route, it "
 "became \"%3$s\"."
-msgstr "Champ « %1$s » : la clé « %2$s » était déjà utilisée dans cette route, elle devient « %3$s »."
+msgstr ""
+"Champ « %1$s » : la clé « %2$s » était déjà utilisée dans cette route, elle "
+"devient « %3$s »."
