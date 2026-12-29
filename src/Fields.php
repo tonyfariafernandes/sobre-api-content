@@ -57,7 +57,7 @@ final class Fields {
 					'show_in_rest' => true,
 					'auth_callback' => $auth,
 				]);
-				if ($field['type'] === 'image') {
+				if (in_array($field['type'], ['image', 'file'], true)) {
 					register_post_meta($post_type, $key . '_attachment_id', [
 						/* translators: %s: label of an image field */
 						'label' => sprintf(__('%s (attachment ID)', 'sobre-api-content'), $label),

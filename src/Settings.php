@@ -27,7 +27,7 @@ final class Settings {
 	];
 
 	/** Field types saved as post meta (usable in block bindings), then the ones that fill the post itself. */
-	const META_TYPES = ['text', 'html', 'markdown', 'url', 'number', 'date', 'json', 'image'];
+	const META_TYPES = ['text', 'html', 'markdown', 'url', 'number', 'date', 'json', 'image', 'file'];
 	const POST_TYPES = ['content_markdown', 'content_html', 'excerpt', 'featured_image', 'publication_date', 'taxonomy', 'parent'];
 	/** Linked resources of a route: at most this many lines. */
 	const MAX_JOINS = 5;
@@ -70,6 +70,7 @@ final class Settings {
 			'date' => __('Date', 'sobre-api-content'),
 			'json' => __('JSON (kept as is)', 'sobre-api-content'),
 			'image' => __('Image', 'sobre-api-content'),
+			'file' => __('File (document)', 'sobre-api-content'),
 			'content_markdown' => __('Post content, from Markdown', 'sobre-api-content'),
 			'content_html' => __('Post content, from HTML', 'sobre-api-content'),
 			'excerpt' => __('Post excerpt (plain text)', 'sobre-api-content'),
@@ -371,6 +372,8 @@ final class Settings {
 			$clean['label'] = sanitize_text_field($field['label'] ?? '') ?: ($clean['key'] ?? '');
 			if (in_array($type, ['image', 'featured_image'], true)) {
 				$clean['fallback'] = absint($field['fallback'] ?? 0);
+			}
+			if (in_array($type, ['image', 'featured_image', 'file'], true)) {
 				$clean['image_key'] = self::path($field['image_key'] ?? '');
 			}
 			if ($type === 'image') {

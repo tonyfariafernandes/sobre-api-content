@@ -35,6 +35,7 @@ Types come in two groups in the list: the ones that **fill the post** (native co
 | Date | post meta, as sent; shown in the date format of the site through block bindings |
 | JSON (kept as is) | post meta, JSON text |
 | Image | post meta: the address of the image, and the attachment ID in `<key>_attachment_id` when it is in the Media Library (option, on by default); fallback image |
+| File (document) | post meta: the address on the site of a document downloaded to the Media Library (PDF, Word, Excel, PowerPoint, OpenDocument, text, checked on the file itself), for the link of a button, and its attachment ID in `<key>_attachment_id`; downloaded again only when it changes, deleted with the post |
 | Post content, from Markdown | the content of the post (Post Content block), converted like above |
 | Post content, from HTML | the content of the post, filtered by `wp_kses_post()` |
 | Post excerpt (plain text) | the excerpt of the post (Post Excerpt block, for the cards): plain text without any sign of Markdown nor tag |
@@ -58,7 +59,7 @@ With Polylang, a route of a translated post type has a **Languages** setting (wi
 * **One language**: every item becomes a post in the chosen language.
 * **Every language in each item, one column per language** (Airtable: "Title - FR", "Title - EN"): the mapping is done once, in the **language of the mapping**. Above the mapping, **Language shown** switches to another language: the screen then only shows, for the title and each field, its **column in that language** (one choice per field, whatever the number of languages); the rest of the mapping is set once, in the language of the mapping. An empty column gives the same value in every language (price, image). **Fill with the markers** fills the empty columns from the markers set in the route (`- FR`, `- EN`: `fields.Title - FR` gives `fields.Title - EN`), without touching the ones already set; a column the API does not have shows in orange. Without a title column, a language is not imported.
 * Each item becomes one post per ticked language, linked as translations of each other. A language whose title is empty in an item is skipped for that item. The posts of the language of the mapping keep the key of a site in one language: turning the languages on later keeps the posts already imported.
-* Terms of a taxonomy translated by Polylang are created in the language of the post, and linked as translations rank by rank (Range FR "Pains" with Range EN "Breads" when both columns list them in the same order).
+* **Terms** of a taxonomy translated by Polylang: Polylang is the reference. A post in another language gets the translations of the terms of the language of the mapping, as set in Polylang (Terms > translations column). A term without translation is reported in the history; the post then gets the term of its own column in its language (created if asked, never linked), or nothing for a field without column in that language. The plugin never links terms itself: translate a term once in Polylang, the next imports use it, even for posts that did not change.
 * An item that disappears from the API is deleted in every language.
 
 ### Imports
@@ -96,7 +97,7 @@ The last 50 imports, newest first: their result, their errors shown at once, the
   * each image belongs to its post (one file per post and per field) and is deleted with it;
   * it is downloaded again only when the image changes: the value of the **image identifier** chosen in the mapping, else the `id` next to its address (Airtable: `fields.Logo.id` next to `fields.Logo.url`), else its address without query string. Addresses that change at each request (Airtable, signed addresses) do not download the image again;
   * when the file changes, the attachment keeps its ID;
-  * only real images are kept (JPEG, PNG, GIF, WebP, AVIF), checked on the file itself;
+  * only real images are kept (JPEG, PNG, GIF, WebP, AVIF), checked on the file itself; an **SVG** is kept once cleaned (scripts and events removed) by the library enshrined/svg-sanitize, bundled by Sobre Utilities and Safe SVG, or by a cleaner plugged on the filter `sobre_api_content_sanitize_svg`; without a cleaner, it is refused;
   * no intermediate sizes by default, to keep the imports light (filter `sobre_api_content_image_sizes`). An image not downloaded counts as an error and is tried again at the next import.
 * Requests go through `wp_safe_remote_get()`: addresses of the local network are refused.
 
@@ -127,6 +128,7 @@ Each imported post has a small "Imported from an API" box on its edit screen.
 ## Filters
 
 * `sobre_api_content_image_sizes` (bool, default `false`): generate the intermediate sizes of the imported images.
+* `sobre_api_content_sanitize_svg` (`null`, string `$svg`): return the cleaned SVG, or `''` to refuse it, to use another cleaner than enshrined/svg-sanitize.
 
 ## Translations
 

@@ -202,6 +202,7 @@
 .sobre-api-panel:has(.sobre-api-type [value="date"]:checked) .sobre-api-desc-date,
 .sobre-api-panel:has(.sobre-api-type [value="json"]:checked) .sobre-api-desc-json,
 .sobre-api-panel:has(.sobre-api-type [value="image"]:checked) .sobre-api-desc-image,
+.sobre-api-panel:has(.sobre-api-type [value="file"]:checked) .sobre-api-desc-file,
 .sobre-api-panel:has(.sobre-api-type [value="content_markdown"]:checked) .sobre-api-desc-content_markdown,
 .sobre-api-panel:has(.sobre-api-type [value="content_html"]:checked) .sobre-api-desc-content_html,
 .sobre-api-panel:has(.sobre-api-type [value="excerpt"]:checked) .sobre-api-desc-excerpt,
@@ -215,6 +216,7 @@
 .sobre-api-panel:has(.sobre-api-type :is([value="content_markdown"], [value="content_html"], [value="excerpt"], [value="featured_image"], [value="publication_date"], [value="taxonomy"], [value="parent"]):checked) .sobre-api-opt-native,
 .sobre-api-panel:has(.sobre-api-type [value="image"]:checked) .sobre-api-opt-image,
 .sobre-api-panel:has(.sobre-api-type :is([value="image"], [value="featured_image"]):checked) .sobre-api-opt-fallback,
+.sobre-api-panel:has(.sobre-api-type [value="file"]:checked) .sobre-api-opt-identity,
 .sobre-api-panel:has(.sobre-api-type [value="publication_date"]:checked) .sobre-api-opt-date,
 .sobre-api-panel:has(.sobre-api-type [value="taxonomy"]:checked) .sobre-api-opt-taxonomy,
 .sobre-api-panel:has(.sobre-api-type [value="parent"]:checked) .sobre-api-opt-parent {
@@ -515,7 +517,7 @@
 	border-top: 0;
 }
 
-.sobre-api-panel:has(.sobre-api-type :is([value="image"], [value="featured_image"], [value="publication_date"], [value="taxonomy"], [value="parent"]):checked) .form-table .sobre-api-options {
+.sobre-api-panel:has(.sobre-api-type :is([value="image"], [value="featured_image"], [value="file"], [value="publication_date"], [value="taxonomy"], [value="parent"]):checked) .form-table .sobre-api-options {
 	border-top: 1px solid #dcdcde;
 }
 
@@ -705,6 +707,6 @@ select.is-missing {
 }
 
 /* The image identifier of a language only for the fields of image type */
-.sobre-api-is-lang .sobre-api-panel:not(:has(.sobre-api-type :is([value="image"], [value="featured_image"]):checked)) .sobre-api-lang-row-image {
+.sobre-api-is-lang .sobre-api-panel:not(:has(.sobre-api-type :is([value="image"], [value="featured_image"], [value="file"]):checked)) .sobre-api-lang-row-image {
 	display: none;
 }

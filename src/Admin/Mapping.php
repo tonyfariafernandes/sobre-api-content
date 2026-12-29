@@ -406,6 +406,7 @@ final class Mapping {
 			'date' => __('Kept as sent. Shown in the date format of the site through block bindings.', 'sobre-api-content'),
 			'json' => __('Kept as JSON text, for a use in PHP (json_decode).', 'sobre-api-content'),
 			'image' => __('The address of an image, in a field. With "In the Media Library", the image is downloaded and its attachment ID is also saved, in <key>_attachment_id.', 'sobre-api-content'),
+			'file' => __('A document (PDF, Word, Excel…) downloaded to the Media Library: the field keeps its address on the site, for the link of a button, and its attachment ID in <key>_attachment_id. Downloaded again only when it changes (see the identifier), deleted with the post.', 'sobre-api-content'),
 			'featured_image' => __('Downloaded to the Media Library and set as the featured image. Downloaded again only when the image changes (see Image identifier): the file is replaced under the same attachment ID, so the references to it stay valid, and its metadata and cache are updated. Deleted with the post.', 'sobre-api-content'),
 			'publication_date' => __('The date of the post. A future date schedules the post.', 'sobre-api-content'),
 			'taxonomy' => __('The terms of the post in a taxonomy of its post type: a text, a list of texts or a list of objects. They replace the terms of the post at each import.', 'sobre-api-content'),
@@ -477,7 +478,7 @@ final class Mapping {
 						<p class="description"><?php esc_html_e('The image is downloaded to the site, so it stays visible when the addresses of the API expire (Airtable: after a few hours). It is downloaded again only when the image changes (see Image identifier), under the same attachment ID, and deleted with the post. Unticked: only the address given by the API is kept.', 'sobre-api-content'); ?></p>
 					</td>
 				</tr>
-				<tr class="sobre-api-opt sobre-api-opt-fallback">
+				<tr class="sobre-api-opt sobre-api-opt-fallback sobre-api-opt-identity">
 					<th scope="row"><label for="<?php echo esc_attr($id . '-image-key'); ?>"><?php esc_html_e('Image identifier', 'sobre-api-content'); ?></label></th>
 					<td>
 						<?php self::path($id . '-image-key', $name . '[image_key]', $field['image_key'] ?? '', $paths, __('Automatic', 'sobre-api-content')); ?>

@@ -246,6 +246,9 @@ final class Importer {
 				case 'image':
 					$complete = Media::field($post_id, $item, $field, $run) && $complete;
 					break;
+				case 'file':
+					$complete = Media::document($post_id, $item, $field, $run) && $complete;
+					break;
 				default:
 					self::meta($post_id, $field, $value);
 			}
@@ -275,7 +278,7 @@ final class Importer {
 			return $field;
 		}, $route['fields'])];
 		foreach ($route['fields'] as $field) {
-			$images = $field['type'] === 'featured_image' || ($field['type'] === 'image' && !empty($field['library']));
+			$images = in_array($field['type'], ['featured_image', 'file'], true) || ($field['type'] === 'image' && !empty($field['library']));
 			$values[] = $images ? Media::identity($item, $field) : Client::field($item, $field);
 			if (!empty($field['parent_path'])) {
 				$values[] = Client::value($item, $field['parent_path']);

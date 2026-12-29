@@ -21,6 +21,9 @@ final class Media {
 	const TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp', 'image/avif' => 'avif'];
 	const SVG = 'image/svg+xml';
 
+	/** A document is being downloaded (type File): the check of the file is the one of documents, not of images. */
+	private static bool $documents = false;
+
 	public function __construct() {
 		add_action('before_delete_post', [self::class, 'delete_for_post']);
 	}
@@ -154,7 +157,8 @@ final class Media {
 		$stat = stat($dir);
 		chmod($target, $stat ? ($stat['mode'] & 0000666) : 0644); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- same rights as an upload
 		update_attached_file($id, $target);
-		wp_update_post(['ID' => $id, 'post_mime_type' => $extension === 'svg' ? self::SVG : (string) array_search($extension, self::TYPES, true)]);
+		$type = wp_check_filetype('file.' . $extension);
+		wp_update_post(['ID' => $id, 'post_mime_type' => $extension === 'svg' ? self::SVG : (string) ($type['type'] ?: array_search($extension, self::TYPES, true))]);
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 		$data = self::without_sizes(function () use ($id, $target) {
 			return wp_generate_attachment_metadata($id, $target);
@@ -174,6 +178,17 @@ final class Media {
 			Log::step($run, 'error', $tmp->get_error_message(), ['url' => self::canonical($url)]);
 
 			return null;
+		}
+		if (self::$documents) {
+			$extension = self::document_type($tmp);
+			if ($extension === '') {
+				wp_delete_file($tmp);
+				Log::step($run, 'error', __('The file is not a document accepted by the Media Library (PDF, Word, Excel, PowerPoint, OpenDocument, text).', 'sobre-api-content'), ['url' => self::canonical($url)]);
+
+				return null;
+			}
+
+			return [$tmp, $extension];
 		}
 		$mime = wp_get_image_mime($tmp);
 		if (isset(self::TYPES[$mime])) {
@@ -236,6 +251,40 @@ final class Media {
 		}
 
 		return ($parts['scheme'] ?? 'https') . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '') . ($parts['path'] ?? '');
+	}
+
+	/**
+	 * A document field (type File): the file downloaded to the Media Library, its address on the site in the field and
+	 * its attachment ID in <key>_attachment_id. Downloaded again only when it changes (identifier), under the same ID,
+	 * and deleted with the post, like the images.
+	 */
+	public static function document(int $post_id, array $item, array $field, string $run): bool {
+		self::$documents = true;
+		try {
+			return self::field($post_id, $item, ['library' => true, 'fallback' => 0] + $field, $run);
+		} finally {
+			self::$documents = false;
+		}
+	}
+
+	/**
+	 * Extension of a document read on the file itself, among the documents the Media Library accepts (PDF, office files,
+	 * text): '' for anything else, so never a script, an executable, an archive or an HTML page.
+	 */
+	public static function document_type(string $file): string {
+		$mime = function_exists('finfo_open') ? (string) (new \finfo(FILEINFO_MIME_TYPE))->file($file) : '';
+		$types = wp_get_ext_types();
+		$accepted = array_merge($types['document'] ?? [], $types['spreadsheet'] ?? [], $types['interactive'] ?? [], ['txt', 'csv']);
+		foreach (get_allowed_mime_types() as $extensions => $type) {
+			if ($type === $mime) {
+				foreach (explode('|', $extensions) as $extension) {
+					if (in_array($extension, $accepted, true)) {
+						return $extension;
+					}
+				}
+			}
+		}
+		return '';
 	}
 
 	/** Text that is an SVG document: an <svg> root, after a possible XML declaration, comments and doctype. */

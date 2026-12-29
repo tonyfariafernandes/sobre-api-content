@@ -38,6 +38,7 @@ Everything is in Tools > Sobre API Content, in three tabs.
         * Date: post meta, as sent; shown in the date format of the site through block bindings.
         * JSON (kept as is): post meta, JSON text.
         * Image: post meta: the address of the image, and the attachment ID in `<key>_attachment_id` when it is in the Media Library (option, on by default); fallback image.
+        * File (document): post meta: the address on the site of a document downloaded to the Media Library (PDF, office files, text, checked on the file itself), and its attachment ID in `<key>_attachment_id`.
         * Post content, from Markdown: the content of the post (Post Content block), converted like above.
         * Post content, from HTML: the content of the post, filtered by `wp_kses_post()`.
         * Post excerpt (plain text): the excerpt of the post (Post Excerpt block, for the cards): plain text without any sign of Markdown nor tag.
@@ -58,7 +59,7 @@ Everything is in Tools > Sobre API Content, in three tabs.
 
 * With Polylang, a route of a translated post type has a Languages setting: one language, or every language in each item, one column per language ("Title - FR", "Title - EN").
 * The mapping is done once, in the language of the mapping; switching the language shown gives, for the title and each field, its column in that language (empty: the same value in every language). The markers of the route (`- FR`, `- EN`) fill the empty columns in one click.
-* Each item becomes one post per language, linked as translations; terms of a translated taxonomy are created in the language of the post and linked rank by rank; an item that disappears is deleted in every language.
+* Each item becomes one post per language, linked as translations; terms of a translated taxonomy are the translations set in Polylang (a term without translation is reported, the plugin never links terms itself); an item that disappears is deleted in every language.
 
 = Imports =
 
@@ -95,7 +96,7 @@ The last 50 imports, newest first: their result, their errors shown at once, the
     * each image belongs to its post (one file per post and per field) and is deleted with it;
     * it is downloaded again only when the image changes: the value of the **image identifier** chosen in the mapping, else the `id` next to its address (Airtable: `fields.Logo.id` next to `fields.Logo.url`), else its address without query string. Addresses that change at each request (Airtable, signed addresses) do not download the image again;
     * when the file changes, the attachment keeps its ID;
-    * only real images are kept (JPEG, PNG, GIF, WebP, AVIF), checked on the file itself;
+    * only real images are kept (JPEG, PNG, GIF, WebP, AVIF), checked on the file itself; an SVG once cleaned by enshrined/svg-sanitize (Sobre Utilities, Safe SVG) or the filter `sobre_api_content_sanitize_svg`;
     * no intermediate sizes by default, to keep the imports light (filter `sobre_api_content_image_sizes`). An image not downloaded counts as an error and is tried again at the next import.
 * Requests go through `wp_safe_remote_get()`: addresses of the local network are refused.
 
@@ -134,6 +135,7 @@ Requests go through `wp_safe_remote_get()`, which refuses local addresses. Allow
 * Imported images: meta `_sobre_api_post` (their post) and `_sobre_api_image` (identity of the image).
 * Block bindings: the native `core/post-meta` source; the plugin formats its values through the `block_bindings_source_value` filter.
 * Filter `sobre_api_content_image_sizes` (bool, default `false`): generate the intermediate sizes of the imported images.
+* Filter `sobre_api_content_sanitize_svg` (`null`, string `$svg`): return the cleaned SVG, or `''` to refuse it.
 
 == Translations ==
 
