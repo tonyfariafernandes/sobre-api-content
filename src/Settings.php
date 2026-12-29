@@ -176,7 +176,9 @@ final class Settings {
 			'items_path' => $saved['items_path'] ?? '',
 			'key_path' => $saved['key_path'] ?? '',
 			'title_path' => $saved['title_path'] ?? '',
+			// The mapping is saved by its own form: kept as it is when the route is saved
 			'fields' => $saved['fields'] ?? [],
+			'groups' => $saved['groups'] ?? [],
 			'joins' => [],
 		];
 		$names = [];
