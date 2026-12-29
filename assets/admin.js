@@ -342,7 +342,7 @@
 				const url = new URL(window.location.href);
 				url.searchParams.delete('sobre-api-message');
 				window.location.replace(url.toString());
-			}, waiting.dataset.sobreRefresh * 1000);
+			}, refresh.dataset.sobreRefresh * 1000);
 		}
 		searches(document);
 		const first = document.querySelector('.sobre-api-field-item');
