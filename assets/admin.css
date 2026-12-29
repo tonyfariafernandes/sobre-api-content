@@ -355,3 +355,131 @@
 	line-height: 1.5;
 	white-space: pre;
 }
+
+/* Groups of fields in the mapping list: folding headers, a box to tick each field */
+.sobre-api-mapping-list li {
+	display: flex;
+	align-items: flex-start;
+}
+
+.sobre-api-pick {
+	flex: none;
+	margin: 12px 0 0 10px !important;
+}
+
+#sobre-api-field-list:not(:has(li)) {
+	display: none;
+}
+
+.sobre-api-group {
+	margin-top: 10px;
+	border: 1px solid #c3c4c7;
+	background: #fff;
+}
+
+.sobre-api-group > summary {
+	display: flex;
+	gap: 8px;
+	align-items: baseline;
+	padding: 10px 12px;
+	cursor: pointer;
+	background: #f6f7f7;
+}
+
+.sobre-api-group-count {
+	color: #646970;
+	font-size: 12px;
+}
+
+.sobre-api-group-body {
+	padding: 10px 12px 12px;
+	border-top: 1px solid #f0f0f1;
+}
+
+.sobre-api-group-name {
+	margin: 0 0 10px;
+}
+
+.sobre-api-group-name label {
+	display: block;
+	margin-bottom: 4px;
+	font-weight: 600;
+}
+
+.sobre-api-mapping-list .sobre-api-group ul {
+	border-color: #dcdcde;
+}
+
+.sobre-api-group-actions {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	margin: 10px 0 0;
+}
+
+.sobre-api-list-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.sobre-api-panel-group {
+	margin: 16px 0;
+	padding-top: 12px;
+	border-top: 1px solid #dcdcde;
+}
+
+.sobre-api-panel-group label {
+	margin-right: 8px;
+	font-weight: 600;
+}
+
+.sobre-api-mapping-list li .sobre-api-field-item {
+	flex: 1;
+	min-width: 0;
+}
+
+/* The mark of the chosen field on the left edge of its line, away from its box */
+.sobre-api-mapping-list li .sobre-api-field-item,
+.sobre-api-mapping-list li .sobre-api-field-item:hover,
+.sobre-api-mapping-list li .sobre-api-field-item[aria-current="true"] {
+	border-left: 0;
+	background: none;
+}
+
+.sobre-api-mapping-list li {
+	border-left: 4px solid transparent;
+}
+
+.sobre-api-mapping-list li:hover,
+.sobre-api-mapping-list li:has(.sobre-api-field-item[aria-current="true"]) {
+	border-left-color: var(--wp-admin-theme-color, #2271b1);
+	background: #f6f7f7;
+}
+
+.sobre-api-mapping-list li .sobre-api-pick {
+	margin-left: 12px !important;
+}
+
+/* Order of the groups: two arrows in the header, like the boxes of the dashboard */
+.sobre-api-group-move {
+	display: inline-flex;
+	order: 3;
+	margin-left: auto;
+}
+
+.sobre-api-group-move .button-link {
+	color: #646970;
+	text-decoration: none;
+}
+
+.sobre-api-group-move .button-link:hover,
+.sobre-api-group-move .button-link:focus {
+	color: var(--wp-admin-theme-color, #2271b1);
+}
+
+.sobre-api-group:first-child [data-sobre-move-group="up"],
+.sobre-api-group:last-child [data-sobre-move-group="down"] {
+	visibility: hidden;
+}

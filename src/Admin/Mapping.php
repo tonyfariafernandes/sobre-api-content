@@ -172,14 +172,30 @@ final class Mapping {
 		?>
 		<div class="sobre-api-mapping">
 			<div class="sobre-api-mapping-list">
-				<ul id="sobre-api-field-list">
+				<?php $groups = $route['groups'] ?? []; ?>
+				<ul id="sobre-api-field-list" data-group="">
 					<?php
 					foreach ($route['fields'] as $i => $field) {
-						self::item((string) $i, $field, $types);
+						if (!isset($groups[$field['group'] ?? ''])) {
+							self::item((string) $i, $field, $types);
+						}
 					}
 					?>
 				</ul>
-				<p><button type="button" class="button" data-sobre-add-field><?php esc_html_e('Add a field', 'sobre-api-content'); ?></button></p>
+				<div id="sobre-api-groups">
+					<?php
+					foreach ($groups as $group => $name) {
+						self::group($group, $name, array_filter($route['fields'], function ($field) use ($group) {
+							return ($field['group'] ?? '') === $group;
+						}), $types);
+					}
+					?>
+				</div>
+				<p class="sobre-api-list-actions">
+					<button type="button" class="button" data-sobre-add-field><?php esc_html_e('Add a field', 'sobre-api-content'); ?></button>
+					<button type="button" class="button" data-sobre-add-group data-empty="<?php esc_attr_e('Add a group', 'sobre-api-content'); ?>" data-some="<?php /* translators: %d: number of ticked fields */ esc_attr_e('Group the %d fields', 'sobre-api-content'); ?>" data-one="<?php esc_attr_e('Group this field', 'sobre-api-content'); ?>"><?php esc_html_e('Add a group', 'sobre-api-content'); ?></button>
+				</p>
+				<p class="description"><?php esc_html_e('Groups only tidy this list: tick fields, then group them. They change nothing in the import.', 'sobre-api-content'); ?></p>
 				<?php if (!$route['fields']) : ?>
 					<p class="description"><?php esc_html_e('Besides the title: post meta (text, number, image…), featured image, publication date, terms.', 'sobre-api-content'); ?></p>
 				<?php endif; ?>
@@ -187,21 +203,57 @@ final class Mapping {
 			<div class="sobre-api-mapping-panels" id="sobre-api-field-panels">
 				<?php
 				foreach ($route['fields'] as $i => $field) {
-					self::panel((string) $i, $field, $paths, $taxonomies, $targets);
+					self::panel((string) $i, $field, $paths, $taxonomies, $targets, $groups);
 				}
 				?>
 				<p class="description sobre-api-mapping-empty"><?php esc_html_e('Choose a field in the list, or add one.', 'sobre-api-content'); ?></p>
 			</div>
 		</div>
 		<template id="sobre-api-tpl-item"><?php self::item('__ROW__', ['path' => '', 'type' => 'text'], $types); ?></template>
-		<template id="sobre-api-tpl-panel"><?php self::panel('__ROW__', ['path' => '', 'type' => 'text'], $paths, $taxonomies, $targets); ?></template>
+		<template id="sobre-api-tpl-group"><?php self::group('__GROUP__', '', [], $types); ?></template>
+		<template id="sobre-api-tpl-panel"><?php self::panel('__ROW__', ['path' => '', 'type' => 'text'], $paths, $taxonomies, $targets, $groups); ?></template>
+		<?php
+	}
+
+	/** A group of fields: a folding header with its name and number of fields, its name to edit, and its fields. */
+	private static function group(string $group, string $name, array $fields, array $types): void {
+		$id = 'sobre-group-' . $group;
+		?>
+		<details class="sobre-api-group" data-group="<?php echo esc_attr($group); ?>">
+			<summary>
+				<strong data-sobre-group-title data-empty="<?php esc_attr_e('New group', 'sobre-api-content'); ?>"><?php echo esc_html($name !== '' ? $name : __('New group', 'sobre-api-content')); ?></strong>
+				<span class="sobre-api-group-move">
+					<button type="button" class="button-link" data-sobre-move-group="up" aria-label="<?php esc_attr_e('Move the group up', 'sobre-api-content'); ?>"><span class="dashicons dashicons-arrow-up-alt2" aria-hidden="true"></span></button>
+					<button type="button" class="button-link" data-sobre-move-group="down" aria-label="<?php esc_attr_e('Move the group down', 'sobre-api-content'); ?>"><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>
+				</span>
+				<span class="sobre-api-group-count" data-one="<?php esc_attr_e('1 field', 'sobre-api-content'); ?>" data-some="<?php /* translators: %d: number of fields */ esc_attr_e('%d fields', 'sobre-api-content'); ?>" data-none="<?php esc_attr_e('no field', 'sobre-api-content'); ?>"></span>
+			</summary>
+			<div class="sobre-api-group-body">
+				<p class="sobre-api-group-name">
+					<label for="<?php echo esc_attr($id . '-name'); ?>"><?php esc_html_e('Name of the group', 'sobre-api-content'); ?></label>
+					<input type="text" id="<?php echo esc_attr($id . '-name'); ?>" name="<?php echo esc_attr('mapping[groups][' . $group . ']'); ?>" value="<?php echo esc_attr($name); ?>" class="widefat" placeholder="<?php esc_attr_e('Product card', 'sobre-api-content'); ?>" data-sobre-group-name>
+				</p>
+				<ul data-group="<?php echo esc_attr($group); ?>">
+					<?php
+					foreach ($fields as $i => $field) {
+						self::item((string) $i, $field, $types);
+					}
+					?>
+				</ul>
+				<p class="sobre-api-group-actions">
+					<button type="button" class="button-link" data-sobre-add-field="<?php echo esc_attr($group); ?>"><?php esc_html_e('Add a field here', 'sobre-api-content'); ?></button>
+					<button type="button" class="button-link button-link-delete" data-sobre-remove-group="<?php echo esc_attr($group); ?>"><?php esc_html_e('Remove the group (its fields are kept)', 'sobre-api-content'); ?></button>
+				</p>
+			</div>
+		</details>
 		<?php
 	}
 
 	/** Entry of the list of fields: its label, its path and its type, updated while typing. */
 	private static function item(string $row, array $field, array $types): void {
 		?>
-		<li>
+		<li data-sobre-field="<?php echo esc_attr('sobre-field-' . $row); ?>">
+			<input type="checkbox" class="sobre-api-pick" aria-label="<?php echo esc_attr(sprintf(/* translators: %s: label of the field */ __('Select "%s"', 'sobre-api-content'), ($field['label'] ?? '') !== '' ? $field['label'] : $field['path'])); ?>">
 			<button type="button" class="sobre-api-field-item" data-sobre-show="<?php echo esc_attr('sobre-field-' . $row); ?>">
 				<strong data-sobre-label data-empty="<?php esc_attr_e('New field', 'sobre-api-content'); ?>"><?php echo esc_html(($field['label'] ?? '') !== '' ? $field['label'] : ($field['path'] !== '' ? $field['path'] : __('New field', 'sobre-api-content'))); ?></strong>
 				<code data-sobre-path><?php echo esc_html($field['path']); ?></code>
@@ -212,7 +264,7 @@ final class Mapping {
 	}
 
 	/** Settings of a field, one under the other, each with its explanation. */
-	private static function panel(string $row, array $field, array $paths, array $taxonomies, array $targets): void {
+	private static function panel(string $row, array $field, array $paths, array $taxonomies, array $targets, array $groups = []): void {
 		$name = 'mapping[fields][' . $row . ']';
 		$id = 'sobre-field-' . $row;
 		$fallback = (int) ($field['fallback'] ?? 0);
@@ -366,6 +418,15 @@ final class Mapping {
 					</td>
 				</tr>
 			</table>
+			<p class="sobre-api-panel-group">
+				<label for="<?php echo esc_attr($id . '-group'); ?>"><?php esc_html_e('Group', 'sobre-api-content'); ?></label>
+				<select id="<?php echo esc_attr($id . '-group'); ?>" name="<?php echo esc_attr($name . '[group]'); ?>" data-sobre-group-select>
+					<option value=""><?php esc_html_e('No group', 'sobre-api-content'); ?></option>
+					<?php foreach ($groups as $group => $group_name) : ?>
+						<option value="<?php echo esc_attr($group); ?>" <?php selected($field['group'] ?? '', $group); ?>><?php echo esc_html($group_name); ?></option>
+					<?php endforeach; ?>
+				</select>
+			</p>
 			<p><button type="button" class="button-link button-link-delete" data-sobre-remove-field="<?php echo esc_attr($id); ?>" data-confirm="<?php esc_attr_e('Remove this field? It is deleted when you save.', 'sobre-api-content'); ?>"><?php esc_html_e('Remove this field', 'sobre-api-content'); ?></button></p>
 		</div>
 		<?php

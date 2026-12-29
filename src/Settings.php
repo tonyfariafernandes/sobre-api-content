@@ -235,6 +235,15 @@ final class Settings {
 		$route['title_path'] = self::path($input['title_path'] ?? '');
 		$route['fields'] = [];
 		$keys = [];
+		// Groups of fields: only to tidy the mapping screen, never read by the import
+		$route['groups'] = [];
+		foreach (array_slice((array) ($input['groups'] ?? []), 0, 30, true) as $group => $name) {
+			$group = sanitize_key((string) $group);
+			if ($group !== '' && $group !== '__group__') {
+				/* translators: %d: number of the group */
+				$route['groups'][$group] = sanitize_text_field((string) $name) ?: sprintf(__('Group %d', 'sobre-api-content'), count($route['groups']) + 1);
+			}
+		}
 		foreach ((array) ($input['fields'] ?? []) as $field) {
 			$path = self::path($field['path'] ?? '');
 			$type = sanitize_key($field['type'] ?? '');
@@ -259,6 +268,10 @@ final class Settings {
 				}
 				$keys[$key] = true;
 				$clean['key'] = $key;
+			}
+			$group = sanitize_key($field['group'] ?? '');
+			if ($group !== '' && isset($route['groups'][$group])) {
+				$clean['group'] = $group;
 			}
 			// Every field has a label, to find it in the list; it also describes the post meta in the REST API
 			$clean['label'] = sanitize_text_field($field['label'] ?? '') ?: ($clean['key'] ?? '');

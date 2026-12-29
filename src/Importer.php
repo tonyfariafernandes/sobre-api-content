@@ -241,7 +241,11 @@ final class Importer {
 	 * its address, which may change at each request) and the mapping itself. The other fields of the API are ignored.
 	 */
 	private static function hash(array $item, string $title, string $identifier, array $route): string {
-		$values = [$title, $identifier, $route['post_type'], $route['fields']];
+		// The group of a field only tidies the mapping screen: moving a field does not rewrite the posts
+		$values = [$title, $identifier, $route['post_type'], array_map(function ($field) {
+			unset($field['group']);
+			return $field;
+		}, $route['fields'])];
 		foreach ($route['fields'] as $field) {
 			$images = $field['type'] === 'featured_image' || ($field['type'] === 'image' && !empty($field['library']));
 			$values[] = $images ? Media::identity($item, $field) : Client::field($item, $field);

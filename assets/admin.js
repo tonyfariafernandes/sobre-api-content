@@ -201,13 +201,19 @@
 			}
 			return;
 		}
-		if (target.closest('[data-sobre-add-field]')) {
+		const addField = target.closest('[data-sobre-add-field]');
+		if (addField) {
 			const row = key();
-			document.getElementById('sobre-api-field-list').insertAdjacentHTML('beforeend', copy('sobre-api-tpl-item', row));
+			const group = addField.dataset.sobreAddField || '';
+			groupList(group).insertAdjacentHTML('beforeend', copy('sobre-api-tpl-item', row));
 			const panels = document.getElementById('sobre-api-field-panels');
 			// After the other panels: the fields are saved in the order of the list
 			panels.querySelector('.sobre-api-mapping-empty').insertAdjacentHTML('beforebegin', copy('sobre-api-tpl-panel', row));
 			const added = document.getElementById('sobre-field-' + row);
+			const select = added.querySelector('[data-sobre-group-select]');
+			groupOptions(select);
+			select.value = group;
+			counts();
 			searches(added);
 			show(added.id);
 			const path = added.querySelector('input, select');
@@ -231,8 +237,35 @@
 			const panel = document.getElementById(drop.dataset.sobreRemoveField);
 			entry(panel).closest('li').remove();
 			panel.remove();
+			counts();
+			pickLabel();
 			const next = document.querySelector('.sobre-api-field-item');
 			show(next ? next.dataset.sobreShow : '');
+			return;
+		}
+		// Up or down among the groups (saved in this order); the click does not fold or unfold the group
+		const moveGroup = target.closest('[data-sobre-move-group]');
+		if (moveGroup) {
+			event.preventDefault();
+			const group = moveGroup.closest('.sobre-api-group');
+			const other = moveGroup.dataset.sobreMoveGroup === 'up' ? group.previousElementSibling : group.nextElementSibling;
+			if (other) {
+				if (moveGroup.dataset.sobreMoveGroup === 'up') {
+					other.before(group);
+				} else {
+					other.after(group);
+				}
+				moveGroup.focus();
+			}
+			return;
+		}
+		if (target.closest('[data-sobre-add-group]')) {
+			addGroup();
+			return;
+		}
+		const removeGroup = target.closest('[data-sobre-remove-group]');
+		if (removeGroup) {
+			dropGroup(removeGroup.dataset.sobreRemoveGroup);
 			return;
 		}
 		const media = target.closest('[data-sobre-media]');
@@ -259,6 +292,87 @@
 			document.getElementById(clear.dataset.preview).innerHTML = '';
 		}
 	});
+
+	/* Groups of fields: only the tidying of the list, saved with the mapping and never read by the import. */
+	function groupList(group) {
+		return group ? document.querySelector(`#sobre-api-groups ul[data-group="${group}"]`) : document.getElementById('sobre-api-field-list');
+	}
+
+	function groupOptions(select) {
+		const current = select.value;
+		select.querySelectorAll('option:not([value=""])').forEach((option) => option.remove());
+		document.querySelectorAll('#sobre-api-groups [data-sobre-group-name]').forEach((input) => {
+			const group = input.closest('.sobre-api-group').dataset.group;
+			select.add(new Option(input.value || input.closest('.sobre-api-group').querySelector('[data-sobre-group-title]').dataset.empty, group));
+		});
+		select.value = current;
+	}
+
+	function allGroupOptions() {
+		document.querySelectorAll('[data-sobre-group-select]').forEach((select) => {
+			if (!select.closest('template')) {
+				groupOptions(select);
+			}
+		});
+	}
+
+	function counts() {
+		document.querySelectorAll('#sobre-api-groups .sobre-api-group').forEach((group) => {
+			const count = group.querySelector('.sobre-api-group-count');
+			const n = group.querySelectorAll('ul > li').length;
+			count.textContent = n === 0 ? count.dataset.none : (n === 1 ? count.dataset.one : count.dataset.some.replace('%d', n));
+		});
+	}
+
+	function picked() {
+		return [...document.querySelectorAll('.sobre-api-pick:checked')].map((box) => box.closest('li'));
+	}
+
+	// The button says what it will do: an empty group, or a group of the ticked fields
+	function pickLabel() {
+		const button = document.querySelector('[data-sobre-add-group]');
+		if (!button) {
+			return;
+		}
+		const n = picked().length;
+		button.textContent = n === 0 ? button.dataset.empty : (n === 1 ? button.dataset.one : button.dataset.some.replace('%d', n));
+	}
+
+	function moveField(item, group) {
+		groupList(group).appendChild(item);
+		const panel = document.getElementById(item.dataset.sobreField);
+		if (panel) {
+			panel.querySelector('[data-sobre-group-select]').value = group;
+		}
+	}
+
+	function addGroup() {
+		const group = 'g' + key();
+		document.getElementById('sobre-api-groups').insertAdjacentHTML('beforeend', copy('sobre-api-tpl-group', '').split('__GROUP__').join(group));
+		const details = document.querySelector(`#sobre-api-groups .sobre-api-group[data-group="${group}"]`);
+		allGroupOptions();
+		picked().forEach((item) => {
+			item.querySelector('.sobre-api-pick').checked = false;
+			moveField(item, group);
+		});
+		counts();
+		pickLabel();
+		details.open = true;
+		const name = details.querySelector('[data-sobre-group-name]');
+		name.value = name.closest('.sobre-api-group').querySelector('[data-sobre-group-title]').dataset.empty;
+		details.querySelector('[data-sobre-group-title]').textContent = name.value;
+		allGroupOptions();
+		name.focus();
+		name.select();
+	}
+
+	function dropGroup(group) {
+		const details = document.querySelector(`#sobre-api-groups .sobre-api-group[data-group="${group}"]`);
+		[...details.querySelectorAll('ul > li')].forEach((item) => moveField(item, ''));
+		details.remove();
+		allGroupOptions();
+		counts();
+	}
 
 	/* A long action (import, reading the API): a spinner and a message, and no second click. */
 	function busy(element) {
@@ -316,10 +430,46 @@
 
 	document.addEventListener('input', (event) => {
 		refresh(event.target);
+		if (event.target.matches('[data-sobre-group-name]')) {
+			const title = event.target.closest('.sobre-api-group').querySelector('[data-sobre-group-title]');
+			title.textContent = event.target.value || title.dataset.empty;
+			allGroupOptions();
+		}
 	});
 	document.addEventListener('change', (event) => {
 		refresh(event.target);
 		pagination(event.target);
+		if (event.target.matches('.sobre-api-pick')) {
+			pickLabel();
+		}
+		if (event.target.matches('[data-sobre-group-select]')) {
+			const panel = event.target.closest('.sobre-api-panel');
+			moveField(document.querySelector(`li[data-sobre-field="${panel.id}"]`), event.target.value);
+			counts();
+		}
+	});
+	// Shift + click on a box: every box between it and the last one clicked takes its state, in the order of the screen
+	let lastPick = null;
+	document.addEventListener('click', (event) => {
+		const box = event.target.closest('.sobre-api-pick');
+		if (!box) {
+			return;
+		}
+		const boxes = [...document.querySelectorAll('.sobre-api-pick')];
+		if (event.shiftKey && lastPick && boxes.includes(lastPick)) {
+			const [from, to] = [boxes.indexOf(lastPick), boxes.indexOf(box)].sort((a, b) => a - b);
+			boxes.slice(from, to + 1).forEach((other) => {
+				other.checked = box.checked;
+			});
+			pickLabel();
+		}
+		lastPick = box;
+	});
+	document.addEventListener('keydown', (event) => {
+		if (event.key === 'Enter' && event.target.matches('[data-sobre-group-name]')) {
+			event.preventDefault();
+			event.target.blur();
+		}
 	});
 
 	// Usual name of the parameter for the chosen pagination: page for a page number, offset for a token (Airtable)
@@ -345,6 +495,7 @@
 			}, refresh.dataset.sobreRefresh * 1000);
 		}
 		searches(document);
+		counts();
 		const first = document.querySelector('.sobre-api-field-item');
 		if (document.getElementById('sobre-api-field-panels')) {
 			show(first ? first.dataset.sobreShow : '');
