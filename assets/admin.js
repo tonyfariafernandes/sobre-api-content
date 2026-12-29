@@ -146,6 +146,22 @@
 		});
 	}
 
+	// A path that the example of the API does not have: the field and the line of the list in orange, a short tooltip
+	function missing(select) {
+		const option = select.options[select.selectedIndex];
+		const absent = !!(option && option.value && option.dataset.missing);
+		const box = select.closest('.sobre-api-combo') || select;
+		box.classList.toggle('is-missing', absent);
+		const input = box.querySelector('input') || select;
+		input.title = absent ? select.dataset.missingText : '';
+		const panel = select.closest('.sobre-api-panel');
+		const line = panel && document.querySelector(`li[data-sobre-field="${panel.id}"]`);
+		if (line && /\[path\]$/.test(select.name)) {
+			line.classList.toggle('is-missing', absent);
+			line.querySelector('[data-sobre-path]').title = absent ? select.dataset.missingText : '';
+		}
+	}
+
 	function searches(root) {
 		root.querySelectorAll('select[data-sobre-search]').forEach(search);
 	}
@@ -388,7 +404,9 @@
 		if (number !== undefined && path.value) {
 			const next = bump(path.value, number);
 			if (path.tagName === 'SELECT' && ![...path.options].some((option) => option.value === next)) {
-				path.add(new Option(next, next));
+				const option = new Option(next, next);
+				option.dataset.missing = '1';
+				path.add(option);
 			}
 			path.value = next;
 		}
@@ -404,6 +422,7 @@
 		select.value = group;
 		searches(added);
 		refresh(label);
+		added.querySelectorAll('select[data-sobre-search]').forEach(missing);
 		return added;
 	}
 
@@ -521,6 +540,9 @@
 	document.addEventListener('change', (event) => {
 		refresh(event.target);
 		pagination(event.target);
+		if (event.target.matches('select[data-sobre-search]')) {
+			missing(event.target);
+		}
 		if (event.target.matches('.sobre-api-pick')) {
 			pickLabel();
 		}
@@ -577,6 +599,7 @@
 			}, refresh.dataset.sobreRefresh * 1000);
 		}
 		searches(document);
+		document.querySelectorAll('select[data-sobre-search]').forEach(missing);
 		counts();
 		const first = document.querySelector('.sobre-api-field-item');
 		if (document.getElementById('sobre-api-field-panels')) {

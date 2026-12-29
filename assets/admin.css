@@ -505,3 +505,15 @@
 .sobre-api-list-actions .button[hidden] {
 	display: none;
 }
+
+/* A path missing from the example of the API: in orange, explained by a tooltip */
+.sobre-api-combo.is-missing input,
+select.is-missing {
+	border-color: #dba617;
+	box-shadow: 0 0 0 1px #dba617;
+	background: #fcf9e8;
+}
+
+.sobre-api-mapping-list li.is-missing [data-sobre-path] {
+	color: #b26200;
+}

@@ -946,6 +946,10 @@ msgid_plural "%d entries"
 msgstr[0] "%d entrée"
 msgstr[1] "%d entrées"
 
+#: src/Admin/Mapping.php:161
+msgid "Not found in the items of the first page of the API: check its name"
+msgstr "Introuvable dans les fiches de la première page de l’API : vérifiez son nom"
+
 #: src/Admin/Mapping.php:197
 msgid "Add a field"
 msgstr "Ajouter un champ"

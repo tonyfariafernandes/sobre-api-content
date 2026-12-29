@@ -152,14 +152,16 @@ final class Mapping {
 
 			return;
 		}
-		if ($value !== '' && !isset($paths[$value])) {
+		// A saved path that the example of the API does not have (column renamed, or empty in every item of the page)
+		$missing = $value !== '' && !isset($paths[$value]);
+		if ($missing) {
 			$paths = [$value => ['', '']] + $paths;
 		}
 		?>
-		<select id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>" class="regular-text" data-sobre-search<?php echo $required ? ' required' : ''; ?>>
+		<select id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>" class="regular-text" data-sobre-search data-missing-text="<?php esc_attr_e('Not found in the items of the first page of the API: check its name', 'sobre-api-content'); ?>"<?php echo $required ? ' required' : ''; ?>>
 			<option value=""><?php echo esc_html($empty); ?></option>
 			<?php foreach ($paths as $path => [$kind, $sample]) : ?>
-				<option value="<?php echo esc_attr($path); ?>" data-sample="<?php echo esc_attr(self::sample_text($kind, $sample)); ?>"<?php selected($value, $path); ?>><?php echo esc_html($path); ?></option>
+				<option value="<?php echo esc_attr($path); ?>" data-sample="<?php echo esc_attr(self::sample_text($kind, $sample)); ?>"<?php echo $missing && $path === $value ? ' data-missing="1"' : ''; ?> <?php selected($value, $path); ?>><?php echo esc_html($path); ?></option>
 			<?php endforeach; ?>
 		</select>
 		<?php
