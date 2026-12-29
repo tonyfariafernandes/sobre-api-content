@@ -36,6 +36,23 @@ final class Mapping {
 		return $data;
 	}
 
+	/** Columns of an Airtable table, kept 12 hours (the schema changes rarely), read again with the API. */
+	private static function schema(string $api_id, array $api, string $route_id, array $route) {
+		if (!Client::airtable_table($route['url'] ?? '')) {
+			return null;
+		}
+		$key = 'sobre_api_content_schema_' . md5($api_id . '/' . $route_id . '/' . ($route['url'] ?? ''));
+		$fields = empty($_GET['refresh']) ? get_transient($key) : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reads the API again, changes nothing
+		if (!is_array($fields)) {
+			$fields = Client::airtable_fields($api_id, $api, $route);
+			if (is_array($fields)) {
+				set_transient($key, $fields, 12 * HOUR_IN_SECONDS);
+			}
+		}
+
+		return $fields;
+	}
+
 	/** The first item with its linked resources (@name), kept 10 minutes like the sample, for the lists of paths. */
 	private static function with_joins(array $item, string $api_id, array $api, string $route_id, array $route): array {
 		$key = 'sobre_api_content_joined_' . md5($api_id . '/' . $route_id . '/' . wp_json_encode($route['joins']) . '/' . wp_json_encode($item));
@@ -57,6 +74,11 @@ final class Mapping {
 			$items[0] = self::with_joins($items[0], $api_id, $api, $route_id, $route);
 		}
 		$paths = Client::paths_of($items);
+		// Airtable: every column of the table from its schema, the examples from the records when they have a value
+		$schema = self::schema($api_id, $api, $route_id, $route);
+		if (is_array($schema)) {
+			$paths += Client::airtable_paths($schema);
+		}
 		$lists = is_wp_error($data) ? [] : array_filter(Client::paths($data), function ($path) {
 			return $path[0] === 'list';
 		});
@@ -95,7 +117,29 @@ final class Mapping {
 				<pre class="sobre-api-json"><?php echo esc_html((string) wp_json_encode(Client::shorten(Client::merged($items)), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)); ?></pre>
 			</details>
 		<?php endif; ?>
-		<p><a href="<?php echo esc_url(Page::url(['api' => $api_id, 'route' => $route_id, 'refresh' => 1])); ?>" data-sobre-busy="<?php esc_attr_e('Reading the API…', 'sobre-api-content'); ?>"><?php esc_html_e('Read the API again', 'sobre-api-content'); ?></a></p>
+		<p>
+			<a href="<?php echo esc_url(Page::url(['api' => $api_id, 'route' => $route_id, 'refresh' => 1])); ?>" data-sobre-busy="<?php esc_attr_e('Reading the API…', 'sobre-api-content'); ?>"><?php esc_html_e('Read the API again', 'sobre-api-content'); ?></a>
+			<?php if (is_array($schema)) : ?>
+				<span class="description">
+					<?php
+					/* translators: %d: number of columns */
+					echo esc_html(sprintf(_n('All the %d column of the Airtable table are listed, from its schema.', 'All the %d columns of the Airtable table are listed, from its schema.', count($schema), 'sobre-api-content'), count($schema)));
+					?>
+				</span>
+			<?php elseif (is_wp_error($schema)) : ?>
+				<span class="description"><?php esc_html_e('Only the columns filled in the first page are listed: add the scope schema.bases:read to the token to list them all.', 'sobre-api-content'); ?></span>
+			<?php endif; ?>
+		</p>
+		<?php
+		// The lists of paths, sent once for every choice of a path on the page (not one copy per field)
+		foreach (['items' => $paths, 'lists' => $lists] as $set => $list) {
+			$values = [];
+			foreach ($list as $path => [$kind, $sample]) {
+				$values[(string) $path] = self::sample_text($kind, $sample);
+			}
+			printf('<script type="application/json" id="%s">%s</script>', esc_attr('sobre-api-paths-' . $set), wp_json_encode((object) $values, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE)); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON with < and & escaped
+		}
+		?>
 
 		<form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
 			<?php Page::form_fields(self::SAVE, ['api' => $api_id, 'route' => $route_id]); ?>
@@ -106,7 +150,7 @@ final class Mapping {
 						<?php
 						$found = is_wp_error($data) ? '' : Client::list_path($data);
 						/* translators: %s: path found */
-						self::path('sobre-map-items', 'mapping[items_path]', $route['items_path'], $lists, $found !== '' ? sprintf(__('Automatic (%s)', 'sobre-api-content'), $found) : __('Automatic', 'sobre-api-content'));
+						self::path('sobre-map-items', 'mapping[items_path]', $route['items_path'], $lists, $found !== '' ? sprintf(__('Automatic (%s)', 'sobre-api-content'), $found) : __('Automatic', 'sobre-api-content'), false, 'lists');
 						?>
 						<p class="description"><?php esc_html_e('The list to go through, in the answer of the API: each of its entries becomes a post. Automatic: the answer itself, or its data, records, items or results key.', 'sobre-api-content'); ?></p>
 					</td>
@@ -146,26 +190,23 @@ final class Mapping {
 	 * Choice of a path, in a list with a search box (the script turns the select into one), with the example value
 	 * of each path. A text field when the API could not be read.
 	 */
-	private static function path(string $id, string $name, string $value, array $paths, string $empty, bool $required = false): void {
+	private static function path(string $id, string $name, string $value, array $paths, string $empty, bool $required = false, string $set = 'items'): void {
 		if (!$paths) {
 			printf('<input type="text" id="%s" name="%s" value="%s" class="regular-text code"%s>', esc_attr($id), esc_attr($name), esc_attr($value), $required ? ' required' : '');
 
 			return;
 		}
-		// A saved path that the example of the API does not have (column renamed, or empty in every item of the page)
-		$missing = $value !== '' && !isset($paths[$value]);
-		if ($missing) {
-			$paths = [$value => ['', '']] + $paths;
-		}
+		// Only the chosen path in the select: the script offers the others from the list of the page (data-sobre-paths)
 		?>
-		<select id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>" class="regular-text" data-sobre-search data-missing-text="<?php esc_attr_e('Not found in the items of the first page of the API: check its name', 'sobre-api-content'); ?>"<?php echo $required ? ' required' : ''; ?>>
+		<select id="<?php echo esc_attr($id); ?>" name="<?php echo esc_attr($name); ?>" class="regular-text" data-sobre-search data-sobre-paths="<?php echo esc_attr($set); ?>" data-missing-text="<?php esc_attr_e('Not found in the API: check its name', 'sobre-api-content'); ?>" data-use="<?php /* translators: %s: path typed */ esc_attr_e('Use "%s"', 'sobre-api-content'); ?>"<?php echo $required ? ' required' : ''; ?>>
 			<option value=""><?php echo esc_html($empty); ?></option>
-			<?php foreach ($paths as $path => [$kind, $sample]) : ?>
-				<option value="<?php echo esc_attr($path); ?>" data-sample="<?php echo esc_attr(self::sample_text($kind, $sample)); ?>"<?php echo $missing && $path === $value ? ' data-missing="1"' : ''; ?> <?php selected($value, $path); ?>><?php echo esc_html($path); ?></option>
-			<?php endforeach; ?>
+			<?php if ($value !== '') : ?>
+				<option value="<?php echo esc_attr($value); ?>" selected><?php echo esc_html($value); ?></option>
+			<?php endif; ?>
 		</select>
 		<?php
 	}
+
 
 	/** Two columns: the list of the fields, and the settings of the chosen one. */
 	private static function fields(array $route, array $paths, array $targets): void {

@@ -15,7 +15,29 @@
 		return html.split('__ROW__').join(row).split('__ROUTE__').join(route || row);
 	}
 
-	/* Lists with a search box: the select stays in the form, a text field filters its options. */
+	/* The paths offered by the API, sent once in the page and shared by every choice of a path: path => example. */
+	const pathLists = {};
+	function pathsOf(select) {
+		const set = select.dataset.sobrePaths;
+		if (!set) {
+			return null;
+		}
+		if (!(set in pathLists)) {
+			const data = document.getElementById('sobre-api-paths-' + set);
+			pathLists[set] = data ? JSON.parse(data.textContent) : {};
+		}
+
+		return pathLists[set];
+	}
+
+	// The chosen path must be an option of the select, which only holds it (the list of the page offers the others)
+	function ensureOption(select, value) {
+		if (value && ![...select.options].some((option) => option.value === value)) {
+			select.add(new Option(value, value));
+		}
+	}
+
+	/* Lists with a search box: the select stays in the form, a text field filters the paths. */
 	function search(select) {
 		if (select.dataset.sobreReady) {
 			return;
@@ -56,31 +78,51 @@
 			input.value = select.value;
 		}
 
+		function entry(value, text, sample, typed) {
+			const item = document.createElement('li');
+			item.setAttribute('role', 'option');
+			item.dataset.value = value;
+			const path = document.createElement(value && !typed ? 'code' : 'em');
+			path.textContent = text;
+			item.appendChild(path);
+			if (sample) {
+				const example = document.createElement('span');
+				example.textContent = sample;
+				item.appendChild(example);
+			}
+			if (value === select.value && !typed) {
+				item.setAttribute('aria-selected', 'true');
+			}
+			list.appendChild(item);
+		}
+
+		// The empty choice, then the paths of the page (or the options of a plain select) that contain the words typed;
+		// a path typed that is not offered can be used as it is (an API whose example does not show it)
 		function open(filter) {
 			const words = filter.toLowerCase();
+			const paths = pathsOf(select);
 			list.innerHTML = '';
 			active = -1;
-			Array.from(select.options).forEach((option) => {
-				const sample = option.dataset.sample || '';
-				if (words && (option.value + ' ' + sample).toLowerCase().indexOf(words) === -1) {
-					return;
+			const typed = filter.trim();
+			if (!words && select.options[0] && !select.options[0].value) {
+				entry('', select.options[0].text, '', false);
+			}
+			const values = paths ? Object.entries(paths) : [...select.options].filter((option) => option.value).map((option) => [option.value, option.dataset.sample || '']);
+			let shown = 0;
+			for (const [value, sample] of values) {
+				if (words && (value + ' ' + sample).toLowerCase().indexOf(words) === -1) {
+					continue;
 				}
-				const item = document.createElement('li');
-				item.setAttribute('role', 'option');
-				item.dataset.value = option.value;
-				const path = document.createElement(option.value ? 'code' : 'em');
-				path.textContent = option.text;
-				item.appendChild(path);
-				if (sample) {
-					const example = document.createElement('span');
-					example.textContent = sample;
-					item.appendChild(example);
+				// A long list is cut: typing narrows it
+				if (++shown > 300) {
+					break;
 				}
-				if (option.value === select.value) {
-					item.setAttribute('aria-selected', 'true');
-				}
-				list.appendChild(item);
-			});
+				entry(value, value, sample, false);
+			}
+			// Last: the path typed as it is, when the list does not offer it (Enter takes the first path found)
+			if (paths && typed && !(typed in paths)) {
+				entry(typed, select.dataset.use.replace('%s', typed), '', true);
+			}
 			list.hidden = false;
 			input.setAttribute('aria-expanded', 'true');
 		}
@@ -92,6 +134,7 @@
 		}
 
 		function choose(value) {
+			ensureOption(select, value);
 			select.value = value;
 			select.dispatchEvent(new Event('change', { bubbles: true }));
 			close();
@@ -148,8 +191,8 @@
 
 	// A path that the example of the API does not have: the field and the line of the list in orange, a short tooltip
 	function missing(select) {
-		const option = select.options[select.selectedIndex];
-		const absent = !!(option && option.value && option.dataset.missing);
+		const paths = pathsOf(select);
+		const absent = !!(select.value && paths && !(select.value in paths));
 		const box = select.closest('.sobre-api-combo') || select;
 		box.classList.toggle('is-missing', absent);
 		const input = box.querySelector('input') || select;
@@ -420,9 +463,7 @@
 		if (number !== undefined && path.value) {
 			const next = bump(path.value, number);
 			if (path.tagName === 'SELECT' && ![...path.options].some((option) => option.value === next)) {
-				const option = new Option(next, next);
-				option.dataset.missing = '1';
-				path.add(option);
+				path.add(new Option(next, next));
 			}
 			path.value = next;
 		}

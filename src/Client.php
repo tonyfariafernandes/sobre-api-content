@@ -299,6 +299,73 @@ final class Client {
 	}
 
 	/**
+	 * Base and table of an Airtable route (https://api.airtable.com/v0/<base>/<table>), or null for another API.
+	 *
+	 * @return array{0: string, 1: string}|null
+	 */
+	public static function airtable_table(string $url): ?array {
+		$parts = wp_parse_url($url);
+		if (strtolower($parts['host'] ?? '') !== 'api.airtable.com' || !preg_match('#^/v0/(app[A-Za-z0-9]+)/([^/]+)/?$#', $parts['path'] ?? '', $m)) {
+			return null;
+		}
+
+		return [$m[1], rawurldecode($m[2])];
+	}
+
+	/**
+	 * Columns of an Airtable table, from the schema of its base (the token needs schema.bases:read): name => type, even
+	 * the columns empty in every record. Null for another API, an error when the schema cannot be read.
+	 */
+	public static function airtable_fields(string $api_id, array $api, array $route) {
+		$table = self::airtable_table($route['url'] ?? '');
+		if (!$table) {
+			return null;
+		}
+		$token = self::token($api_id, $api);
+		if (is_wp_error($token)) {
+			return $token;
+		}
+		$data = self::get('https://api.airtable.com/v0/meta/bases/' . rawurlencode($table[0]) . '/tables', $token);
+		if (is_wp_error($data)) {
+			return $data;
+		}
+		foreach ((array) ($data['tables'] ?? []) as $found) {
+			if (is_array($found) && in_array($table[1], [$found['id'] ?? '', $found['name'] ?? ''], true)) {
+				$fields = [];
+				foreach ((array) ($found['fields'] ?? []) as $field) {
+					if (is_array($field) && isset($field['name']) && is_string($field['name'])) {
+						$fields[$field['name']] = (string) ($field['type'] ?? '');
+					}
+				}
+
+				return $fields;
+			}
+		}
+
+		return new \WP_Error('sobre_api_schema', __('Table not found in the schema of the base.', 'sobre-api-content'));
+	}
+
+	/** Paths of the columns of an Airtable table, in the shape of its records (fields.Name; fields.Photos.url for attachments). */
+	public static function airtable_paths(array $fields): array {
+		$paths = [];
+		foreach ($fields as $name => $type) {
+			$path = 'fields.' . $name;
+			if ($type === 'multipleAttachments') {
+				$paths[$path] = ['list', ''];
+				foreach (['url', 'id', 'filename'] as $key) {
+					$paths[$path . '.' . $key] = ['text', ''];
+				}
+			} elseif (in_array($type, ['multipleRecordLinks', 'multipleSelects', 'multipleLookupValues', 'multipleCollaborators'], true)) {
+				$paths[$path] = ['list', ''];
+			} else {
+				$paths[$path] = [in_array($type, ['number', 'currency', 'percent', 'rating', 'autoNumber', 'count', 'duration'], true) ? 'number' : 'text', ''];
+			}
+		}
+
+		return $paths;
+	}
+
+	/**
 	 * One example item made from the items of a page: the first one, completed with the keys found only in the next ones
 	 * (an API that leaves out the empty fields), objects merged level by level, a list kept from the first item that has
 	 * one that is not empty. For the mapping screen.

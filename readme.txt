@@ -51,6 +51,7 @@ Everything is in Tools > Sobre API Content, in three tabs.
 * Linked resource (in the route): an alias (`customer`), the field of the identifier (`customer_id`) and the route of the resource, with `{id}` in place of its identifier: the resource is asked for each identifier and nested under `@customer` in the item, so the mapping reads `@customer.name`. Same host and same authentication as the route; the identifier is encoded in the address; each resource asked once per import, 500 calls at most per import; 5 lines at most per route.
 * Example, Airtable linked records: add the linked resource with the alias `cat` (field `fields.Categories`, route `https://api.airtable.com/v0/<base>/Categories/{id}`), then map `@cat` to Terms of a taxonomy with `fields.Nom` as Key in each object: the products get real WordPress categories.
 * Parent post (a field type): the identifier of the parent item, in the same route or another one; the post is placed under the post imported from it. Set at the end of the import, once every route is imported.
+* Paths offered in the mapping: the fields of the items of the first page; for an Airtable route, every column of the table from the schema of its base (token scope `schema.bases:read`), kept 12 hours. A path can also be typed as it is; a path the API does not offer shows in orange.
 * For developers: a linked resource is a join done by the plugin, embedded under `@name`; nothing is flattened. When the API offers expansion (`expand=customer`, `_embed`), use it instead: no extra call.
 
 = Imports =
