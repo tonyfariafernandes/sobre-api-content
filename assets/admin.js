@@ -460,12 +460,18 @@
 		const path = added.querySelector('[name$="[path]"]');
 		const number = (label.value.match(/(\d+)(?!.*\d)/) || [])[1];
 		label.value = number !== undefined ? bump(label.value) : (label.value ? label.value + ' 2' : '');
-		if (number !== undefined && path.value) {
-			const next = bump(path.value, number);
-			if (path.tagName === 'SELECT' && ![...path.options].some((option) => option.value === next)) {
-				path.add(new Option(next, next));
-			}
-			path.value = next;
+		// Every path of the field that carries the same number goes up too: the path, the image identifier, the parent term
+		if (number !== undefined) {
+			added.querySelectorAll('[name$="[path]"], [name$="[image_key]"], [name$="[parent_path]"]').forEach((input) => {
+				if (!input.value) {
+					return;
+				}
+				const next = bump(input.value, number);
+				if (input.tagName === 'SELECT') {
+					ensureOption(input, next);
+				}
+				input.value = next;
+			});
 		}
 		if (keyInput && keyInput.value) {
 			let next = bump(keyInput.value) || keyInput.value + '_2';
