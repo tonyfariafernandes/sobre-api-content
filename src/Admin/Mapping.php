@@ -277,15 +277,29 @@ final class Mapping {
 	 */
 	private static function fill(string $api_id, string $route_id, array $route): array {
 		global $wpdb;
-		$from = "FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = %s AND s.meta_value = %s INNER JOIN {$wpdb->postmeta} r ON r.post_id = p.ID AND r.meta_key = %s AND r.meta_value = %s";
-		$args = [Importer::SOURCE, $api_id, Importer::ROUTE, $route_id];
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- counts only, on the admin screen of the route
-		$fill = ['' => (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) $from WHERE p.post_status <> 'trash'", $args))];
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- counts only, on the admin screen of the route
+		$fill = ['' => (int) $wpdb->get_var($wpdb->prepare(
+			"SELECT COUNT(*) FROM {$wpdb->posts} p
+			INNER JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = %s AND s.meta_value = %s
+			INNER JOIN {$wpdb->postmeta} r ON r.post_id = p.ID AND r.meta_key = %s AND r.meta_value = %s
+			WHERE p.post_status <> 'trash'",
+			Importer::SOURCE,
+			$api_id,
+			Importer::ROUTE,
+			$route_id
+		))];
 		$keys = array_values(array_unique(array_filter(array_column($route['fields'] ?? [], 'key'))));
 		if ($fill[''] && $keys) {
-			$in = implode(',', array_fill(0, count($keys), '%s'));
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- same
-			$rows = $wpdb->get_results($wpdb->prepare("SELECT m.meta_key, COUNT(DISTINCT p.ID) AS n $from INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID WHERE p.post_status <> 'trash' AND m.meta_key IN ($in) AND m.meta_value <> '' GROUP BY m.meta_key", array_merge($args, $keys)));
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- same
+			$rows = $wpdb->get_results($wpdb->prepare(
+				"SELECT m.meta_key, COUNT(DISTINCT p.ID) AS n FROM {$wpdb->posts} p
+				INNER JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = %s AND s.meta_value = %s
+				INNER JOIN {$wpdb->postmeta} r ON r.post_id = p.ID AND r.meta_key = %s AND r.meta_value = %s
+				INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID
+				WHERE p.post_status <> 'trash' AND m.meta_key IN (" . implode(',', array_fill(0, count($keys), '%s')) . ") AND m.meta_value <> ''
+				GROUP BY m.meta_key",
+				array_merge([Importer::SOURCE, $api_id, Importer::ROUTE, $route_id], $keys)
+			));
 			foreach ((array) $rows as $row) {
 				$fill[$row->meta_key] = (int) $row->n;
 			}
