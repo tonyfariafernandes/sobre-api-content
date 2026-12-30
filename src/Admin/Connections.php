@@ -245,6 +245,8 @@ final class Connections {
 							<?php endforeach; ?>
 						</select>
 						<p class="description"><?php esc_html_e('Register the post type in your theme or with a plugin before, if it does not exist yet.', 'sobre-api-content'); ?></p>
+						<p><label><input type="checkbox" name="<?php echo esc_attr($name . '[hide_empty]'); ?>" value="1" <?php checked($route['hide_empty'] ?? true); ?>> <?php esc_html_e('Hide the blocks bound to an empty field', 'sobre-api-content'); ?></label></p>
+						<p class="description"><?php esc_html_e('On the site, a block of the template bound to a field left empty by the API is left out of the page, and so is a group or a column left empty by it. The editor still shows every block.', 'sobre-api-content'); ?></p>
 					</td>
 				</tr>
 				<?php if (Languages::active()) : ?>

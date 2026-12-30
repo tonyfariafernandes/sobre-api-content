@@ -19,6 +19,7 @@ final class Plugin {
 
 		new Cron();
 		new Fields();
+		new EmptyBlocks();
 		new Media();
 		new Webhook();
 		new Health();

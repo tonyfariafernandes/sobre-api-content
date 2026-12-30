@@ -166,6 +166,7 @@ final class Settings {
 			'name' => sanitize_text_field($input['name'] ?? ''),
 			'url' => esc_url_raw(trim($input['url'] ?? ''), ['https', 'http']),
 			'post_type' => sanitize_key($input['post_type'] ?? ''),
+			'hide_empty' => !empty($input['hide_empty']),
 			'parameters' => [],
 			'pagination' => [
 				'type' => $type,
