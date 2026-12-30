@@ -2238,3 +2238,17 @@ msgid ""
 msgstr ""
 "Champ « %1$s » : la clé « %2$s » était déjà utilisée dans cette route, elle "
 "devient « %3$s »."
+
+#: src/Admin/Connections.php:248
+msgid "Hide the blocks bound to an empty field"
+msgstr "Masquer les blocs liés à un champ vide"
+
+#: src/Admin/Connections.php:249
+msgid "On the site, a block of the template bound to a field left empty by the API is left out of the page, and so is a group or a column left empty by it. The editor still shows every block."
+msgstr "Sur le site, un bloc du modèle lié à un champ que l’API laisse vide est retiré de la page, tout comme un groupe ou une colonne qu’il laisse vide. L’éditeur montre toujours tous les blocs."
+
+#. translators: 1: posts where the field has a value, 2: imported posts
+#: src/Admin/Mapping.php:435
+#, php-format
+msgid "Filled in %1$d of %2$d posts"
+msgstr "Rempli dans %1$d publications sur %2$d"

@@ -113,6 +113,8 @@ The fields are native custom fields: post meta registered for their post type, w
 
 Through block bindings, dates show in the date format of the site, and HTML or Markdown fields fit in the bound block: paragraphs become line breaks, headings bold lines, list items lines. For a long text, map it to the **post content** and use the Post Content block; for the cards, map it to the **post excerpt** (plain text). In PHP: `get_post_meta( $post_id, 'price', true )`.
 
+**Empty fields.** Many APIs do not fill every field of every item. On the site, a block bound to a field that is empty on the post shown (text, button text or link, image address) is left out of the page, like a block hidden with the Hide option of the editor: nothing in the HTML, not a CSS rule. A group, columns, buttons, details or cover left empty by it go too; the summary of a Details block does not count. A container that holds no bound block (spacer, decoration) is never touched. On for each route, turned off with "Hide the blocks bound to an empty field" in the settings of the route. The editor still shows every block. In the field mapping, each field shows in how many imported posts it is filled: the blocks of a field seldom filled will often be left out.
+
 Each imported post has a small "Imported from an API" box on its edit screen.
 
 ## Frequently asked questions
@@ -138,6 +140,10 @@ Each imported post has a small "Imported from an API" box on its edit screen.
 English, French included (`languages/`).
 
 ## Changelog
+
+### 1.5.0
+* Empty fields: a block bound to a field left empty by the API is left out of the page on the site (not hidden in CSS), with the group, columns, buttons, details or cover left empty by it. On for each route, can be turned off in its settings.
+* Field mapping: each field shows in how many imported posts it is filled.
 
 ### 1.4.0
 * Polylang: a route per language, its posts linked as translations by a translation key shared by the routes of the API (case A).
