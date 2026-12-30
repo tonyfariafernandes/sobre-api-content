@@ -172,6 +172,10 @@
 	font-size: 12px;
 }
 
+.sobre-api-field-item .sobre-api-fill.is-empty {
+	color: #996800;
+}
+
 .sobre-api-mapping-panels {
 	padding: 0 16px;
 	background: #fff;

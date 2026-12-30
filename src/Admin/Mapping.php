@@ -9,6 +9,7 @@
 namespace Sobre\ApiContent\Admin;
 
 use Sobre\ApiContent\Client;
+use Sobre\ApiContent\Importer;
 use Sobre\ApiContent\Languages;
 use Sobre\ApiContent\Settings;
 
@@ -20,6 +21,9 @@ final class Mapping {
 
 	/** The route imports several languages (Polylang): only then the rows of the columns of each language are drawn. */
 	private static bool $multilingual = false;
+
+	/** Imported posts of the route that fill each custom field: key => count, '' => number of imported posts. */
+	private static array $fill = [];
 
 	public static function hooks(): void {
 		add_action('admin_post_' . self::SAVE, [self::class, 'save']);
@@ -78,6 +82,7 @@ final class Mapping {
 			$items[0] = self::with_joins($items[0], $api_id, $api, $route_id, $route);
 		}
 		$paths = Client::paths_of($items);
+		self::$fill = self::fill($api_id, $route_id, $route);
 		// Airtable: every column of the table from its schema, the examples from the records when they have a value
 		$schema = self::schema($api_id, $api, $route_id, $route);
 		if (is_array($schema)) {
@@ -266,6 +271,29 @@ final class Mapping {
 	}
 
 
+	/**
+	 * How many imported posts of the route fill each custom field, in one query: shows which blocks of a template will
+	 * often be empty (and left out of the page, see EmptyBlocks).
+	 */
+	private static function fill(string $api_id, string $route_id, array $route): array {
+		global $wpdb;
+		$from = "FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = %s AND s.meta_value = %s INNER JOIN {$wpdb->postmeta} r ON r.post_id = p.ID AND r.meta_key = %s AND r.meta_value = %s";
+		$args = [Importer::SOURCE, $api_id, Importer::ROUTE, $route_id];
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- counts only, on the admin screen of the route
+		$fill = ['' => (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) $from WHERE p.post_status <> 'trash'", $args))];
+		$keys = array_values(array_unique(array_filter(array_column($route['fields'] ?? [], 'key'))));
+		if ($fill[''] && $keys) {
+			$in = implode(',', array_fill(0, count($keys), '%s'));
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- same
+			$rows = $wpdb->get_results($wpdb->prepare("SELECT m.meta_key, COUNT(DISTINCT p.ID) AS n $from INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID WHERE p.post_status <> 'trash' AND m.meta_key IN ($in) AND m.meta_value <> '' GROUP BY m.meta_key", array_merge($args, $keys)));
+			foreach ((array) $rows as $row) {
+				$fill[$row->meta_key] = (int) $row->n;
+			}
+		}
+
+		return $fill;
+	}
+
 	/** Two columns: the list of the fields, and the settings of the chosen one. */
 	private static function fields(array $route, array $paths, array $targets): void {
 		// Only the taxonomies shown in the admin: not the internal ones of other plugins (Polylang: language, post_translations)
@@ -399,6 +427,15 @@ final class Mapping {
 				<strong data-sobre-label data-empty="<?php esc_attr_e('New field', 'sobre-api-content'); ?>"><?php echo esc_html(($field['label'] ?? '') !== '' ? $field['label'] : ($field['path'] !== '' ? $field['path'] : __('New field', 'sobre-api-content'))); ?></strong>
 				<code data-sobre-path data-same="<?php esc_attr_e('same value', 'sobre-api-content'); ?>"><?php echo esc_html($field['path']); ?></code>
 				<span data-sobre-type><?php echo esc_html($types[$field['type']] ?? ''); ?></span>
+				<?php if (($field['key'] ?? '') !== '' && !empty(self::$fill[''])) : ?>
+					<?php $filled = self::$fill[$field['key']] ?? 0; ?>
+					<span class="sobre-api-fill<?php echo $filled ? '' : ' is-empty'; ?>">
+						<?php
+						/* translators: 1: posts where the field has a value, 2: imported posts */
+						echo esc_html(sprintf(__('Filled in %1$d of %2$d posts', 'sobre-api-content'), $filled, self::$fill['']));
+						?>
+					</span>
+				<?php endif; ?>
 			</button>
 			<span class="sobre-api-field-move">
 				<button type="button" class="button-link" data-sobre-move-field="up" aria-label="<?php esc_attr_e('Move the field up', 'sobre-api-content'); ?>"><span class="dashicons dashicons-arrow-up-alt2" aria-hidden="true"></span></button>
